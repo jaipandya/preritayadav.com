@@ -259,6 +259,8 @@ function workItemToMarkdown(data: WorkItem): string {
       for (const image of data.atAGlanceImages ?? []) {
         lines.push(`![${image.alt}](${image.src})`);
         lines.push("");
+        lines.push(`*${image.caption}*`);
+        lines.push("");
       }
     }
 

@@ -6,11 +6,11 @@ import { itemIds } from "@/lib/contentOverrides";
 import { workPageLabels } from "@/lib/workPageContent";
 import { caseStudySections } from "@/lib/caseStudySections";
 import { renderedCaseStudyNavLabel } from "@/lib/renderedChrome";
-import { Content, ContentList, ContentParagraphs } from "@/components/rendered/Content";
+import { Content, ContentItem, ContentList, ContentParagraphs } from "@/components/rendered/Content";
 import { Mark } from "@/components/rendered/Mark";
 import { BackLink } from "@/components/rendered/BackLink";
 import { FloatingBack } from "@/components/rendered/FloatingBack";
-import { CaseStudyGallery } from "@/components/ui/CaseStudyGallery";
+import { CaseStudyGallery, CaseStudyLeadImage } from "@/components/ui/CaseStudyGallery";
 
 export function generateStaticParams() {
   return workItems.map((item) => ({ slug: item.slug }));
@@ -30,6 +30,9 @@ export default async function RenderedWorkDetail({ params }: { params: Promise<{
 
   const k = (path: string) => `work.${slug}.${path}`;
   const sections = caseStudySections(work);
+  // The first screenshot leads the page, right under the header; the gallery shows the rest.
+  const gallery = sections.find((s) => s.kind === "gallery");
+  const lead = gallery?.images[0];
   const index = workItems.findIndex((w) => w.slug === slug);
   const neighbours = [workItems[index - 1], workItems[index + 1]].filter(Boolean);
 
@@ -78,6 +81,16 @@ export default async function RenderedWorkDetail({ params }: { params: Promise<{
         </dl>
       </header>
 
+      {gallery && lead && (
+        <ContentItem id={itemIds.caseStudyImage(slug, 0)}>
+          <CaseStudyLeadImage
+            image={lead}
+            className="r-lead r-wide"
+            caption={<Content k={gallery.captions[0].key} fallback={gallery.captions[0].fallback} />}
+          />
+        </ContentItem>
+      )}
+
       <div className="r-case-body">
         {sections.map((section) => {
           if (section.kind === "text") {
@@ -123,8 +136,13 @@ export default async function RenderedWorkDetail({ params }: { params: Promise<{
               <h2 className="r-label">
                 <Content k={section.heading.key} fallback={section.heading.fallback} />
               </h2>
-              <div className="r-tray">
-                <CaseStudyGallery images={section.images} itemId={(i) => itemIds.caseStudyImage(slug, i)} />
+              <div className="r-tray r-wide">
+                <CaseStudyGallery
+                  images={section.images}
+                  from={1}
+                  itemId={(i) => itemIds.caseStudyImage(slug, i)}
+                  caption={(i) => <Content k={section.captions[i].key} fallback={section.captions[i].fallback} />}
+                />
               </div>
             </section>
           );

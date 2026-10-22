@@ -17,7 +17,7 @@ export type Section =
   | { kind: "text"; id: string; heading?: Field; body: Field }
   | { kind: "list"; id: string; heading: Field; list: ListField }
   | { kind: "process"; id: string; heading: Field; steps: Field[] }
-  | { kind: "gallery"; id: string; heading: Field; images: NonNullable<WorkItem["atAGlanceImages"]> };
+  | { kind: "gallery"; id: string; heading: Field; images: NonNullable<WorkItem["atAGlanceImages"]>; captions: Field[] };
 
 type OwnTitle = "overviewTitle" | "challengeTitle" | "processTitle";
 
@@ -46,7 +46,15 @@ export function caseStudySections(work: WorkItem): Section[] {
       : [];
   const gallery = (): Section[] =>
     work.atAGlanceImages?.length
-      ? [{ kind: "gallery", id: "glance", heading: label("atAGlance"), images: work.atAGlanceImages }]
+      ? [
+          {
+            kind: "gallery",
+            id: "glance",
+            heading: label("atAGlance"),
+            images: work.atAGlanceImages,
+            captions: work.atAGlanceImages.map((image, i) => ({ key: k(`atAGlanceImages.${i}.caption`), fallback: image.caption })),
+          },
+        ]
       : [];
   const learned = (): Section[] => text("learned", label("learned"), "learnings", work.learnings ?? "");
   const additional = (): Section[] =>

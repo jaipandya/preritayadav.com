@@ -105,6 +105,7 @@ Copy the structure and restraint of the reference, keep Prerita's content. Do no
 | Token | Value |
 | --- | --- |
 | `--r-col` | `540px` outer, 24px side padding, **492px text column**. Same on every page. |
+| `--r-wide` | `800px`. Case study screenshots only (`.r-wide`): centred on the text column, never wider than the viewport minus the 24px gutters, so on a phone they match the column. |
 | Padding top | 48px mobile, 72px from `sm` (640px). Article pages 64 / 96. |
 | Padding bottom | 128px (clears floating bar) |
 | `--r-section-gap` | 64px |
@@ -285,7 +286,10 @@ Meta (Role/Duration/Tools) and the Back label appear in every format. `summaryTa
 
 Other case study rules:
 
-- Gallery: a **media tray** as on the reference's Foursquare page. Tray is `#f5f5f5`, 16px radius, 16px padding, 40px above. Images inside keep their aspect ratio with a 10px radius and a 1px `rgba(0,0,0,.06)` ring. Rows of two or three images (the existing `row` field) sit side by side inside the tray with 12px gap. The existing `CaseStudyGallery` is reused and restyled via CSS only; images link to the full-size file. The tray fits the 492px column (no wider exception).
+- **Lead image**: the first screenshot (`atAGlanceImages[0]`) sits right under the header, 48px below the meta row, as a plain block (no tray) with a 16px radius, the 1px ring and its caption. It is loaded with `priority`. The gallery then starts at the second image. The lead keeps item id `work.<slug>.glance.0`, so deleting that image on the canvas removes the lead.
+- Gallery: a **media tray** as on the reference's Foursquare page. Tray is `#f5f5f5`, 20px radius, 20px padding, 40px above. Images inside keep their aspect ratio with a 12px radius and a 1px `rgba(0,0,0,.06)` ring, 20px apart. Rows of two or three images (the existing `row` field) sit side by side inside the tray with the same 20px gap (`GAP` in `CaseStudyGallery`, whose `sizes` assume the 20px tray padding and the 800px `--r-wide`). Images link to the full-size file.
+- **Captions**: every screenshot has a caption under it (`caption` in `atAGlanceImages`, key `work.<slug>.atAGlanceImages.<i>.caption`, bound on the canvas too). `.r-caption`: 14px, `--r-muted`, centred, 12px above.
+- **Wider than the text**: the lead image and the tray are `.r-wide` (up to 800px), because the slides carry their own small text that is unreadable at 452px. Headings and text stay in the 492px column.
 - Prev / next case studies at the bottom are two plain rows showing `CardTitle`-style company + title. They have no label of their own.
 - `<title>`, metadata, JSON-LD and `/md/*` stay on defaults.
 

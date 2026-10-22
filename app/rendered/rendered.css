@@ -20,6 +20,7 @@
   --r-mono: var(--font-r-mono), "SF Mono", ui-monospace, Menlo, monospace;
 
   --r-col: 540px;
+  --r-wide: 800px; /* case study screenshots: wider than the text column on large screens */
   --r-section-gap: 64px;
 
   background: var(--r-bg);
@@ -350,19 +351,42 @@ a.r-row:focus-visible { outline-offset: -2px; border-radius: 8px; }
 /* ---------- MEDIA TRAY ---------- */
 .r-tray {
   background: var(--r-tray);
-  border-radius: 16px;
-  padding: 16px;
+  border-radius: 20px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 20px;
 }
 .r-tray img {
-  border-radius: 10px;
+  border-radius: 12px;
   box-shadow: 0 0 0 1px var(--r-ring);
   background: var(--r-bg);
 }
-.r-tray a { border-radius: 10px; }
-.r-tray figcaption { margin-top: 12px; text-align: center; }
+.r-tray a { border-radius: 12px; }
+
+/* Screenshots break out of the 492px text column, centred on it, up to --r-wide. On a phone they keep the column width. */
+.r-wide {
+  width: min(var(--r-wide), 100vw - 48px);
+  margin-left: calc((100% - min(var(--r-wide), 100vw - 48px)) / 2);
+}
+
+/* The first screenshot, under the case study header: a plain block, no tray. */
+.r-lead { margin-top: 48px; }
+.r-lead a { border-radius: 16px; }
+.r-lead img {
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--r-ring);
+  background: var(--r-bg);
+}
+
+.r-caption {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--r-muted);
+  text-align: center;
+  text-wrap: balance;
+}
 
 /* ---------- PAGE END ---------- */
 .r-end { margin-top: var(--r-section-gap); }
@@ -530,8 +554,8 @@ a.r-row:active { background: #f3f3f3; }
   .r-bar-pencil:hover svg { transform: rotate(-14deg); }
 
   /* Screenshots open full size in a new tab: lift a little so they read as clickable. */
-  .r-tray a { cursor: zoom-in; }
-  .r-tray a:hover img { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 6px 18px rgba(0, 0, 0, 0.07); }
+  .r-tray a, .r-lead a { cursor: zoom-in; }
+  .r-tray a:hover img, .r-lead a:hover img { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 6px 18px rgba(0, 0, 0, 0.07); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   a.r-row[href^="/rendered"]::after { transform: translateX(-6px); transition: opacity 150ms ease, transform 200ms var(--r-ease); }
@@ -541,7 +565,7 @@ a.r-row:active { background: #f3f3f3; }
 .r-back { transition: color 150ms ease, transform 200ms var(--r-ease); }
 .r-bar-pencil svg { transform-origin: 20% 85%; transition: transform 200ms var(--r-ease); }
 .r-float-back svg { transition: transform 200ms var(--r-ease); }
-.r-tray a img { transition: transform 200ms var(--r-ease), box-shadow 200ms ease; }
+.r-tray a img, .r-lead a img { transition: transform 200ms var(--r-ease), box-shadow 200ms ease; }
 
 /* The back button slides in from the edge it points to, in step with its fade. */
 @media (prefers-reduced-motion: no-preference) {
@@ -627,7 +651,7 @@ a.r-row:active { background: #f3f3f3; }
 .r-portrait img { width: 100%; height: auto; }
 
 /* A field erased on the WIP canvas renders as empty text: hide the element instead of leaving a gap. */
-.rendered-root :is(h1, h2, h3, h4, p, a, li):empty {
+.rendered-root :is(h1, h2, h3, h4, p, a, li, figcaption):empty {
   display: none;
 }
 /* ...and the wrappers that would be left holding nothing but empty text. */

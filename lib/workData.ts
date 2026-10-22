@@ -22,7 +22,8 @@ export interface WorkItem {
   additionalSections?: { title: string; body: string }[];
   outcome: string;
   showAtAGlance?: boolean;
-  atAGlanceImages?: { src: string; alt: string; width: number; height: number; row?: number }[];
+  /** `caption` is shown under the image. The first image also leads the rendered page, under the header. */
+  atAGlanceImages?: { src: string; caption: string; alt: string; width: number; height: number; row?: number }[];
   learnings?: string;
   learningPoints?: string[];
   layoutVersion?: number;
@@ -80,24 +81,28 @@ const fitpass: WorkItem = {
   atAGlanceImages: [
     {
       src: "/work/fitpass-partner-app/clearer-view-of-the-day.webp",
+      caption: "A clearer view of the day",
       alt: "A clearer view of the day: the Partner App Today screen with workouts booked, earnings, people currently working out and today's schedule",
       width: 1600,
       height: 823,
     },
     {
       src: "/work/fitpass-partner-app/find-sessions-quickly.webp",
+      caption: "Find the right session quickly",
       alt: "Find the right session quickly: today's schedule filtered by workout type to show only Yoga sessions",
       width: 1600,
       height: 823,
     },
     {
       src: "/work/fitpass-partner-app/routine-tasks.webp",
+      caption: "Make routine tasks easier",
       alt: "Make routine tasks easier: the flow for adding a workout type with its days and timings to the gym schedule",
       width: 1600,
       height: 823,
     },
     {
       src: "/work/fitpass-partner-app/gym-information.webp",
+      caption: "Keep gym information up to date",
       alt: "Keep gym information up to date: the gym profile with photos, amenities and a photo update request",
       width: 1600,
       height: 823,
@@ -105,7 +110,7 @@ const fitpass: WorkItem = {
   ],
   learnings:
     "Operational products don't always need more features. They need a better way to bring the right information together.\n\nFor the Partner App, the biggest shift was moving from a collection of features to an experience organised around the partner's day.",
-  layoutVersion: 7,
+  layoutVersion: 8,
   featured: true,
   archived: false,
   layoutFormat: "process-heavy",
@@ -155,30 +160,34 @@ const abhiloans: WorkItem = {
   atAGlanceImages: [
     {
       src: "/work/abhiloans-onboarding/clear-start.webp",
+      caption: "A clear and compelling start",
       alt: "Clear and compelling start: the mobile welcome screen offering an instant loan in 4 hours against mutual funds, shares and bonds",
       width: 1600,
       height: 825,
     },
     {
       src: "/work/abhiloans-onboarding/quick-input.webp",
+      caption: "Quick input, instant insight",
       alt: "Quick input, instant insight: choosing mutual funds or shares and bonds, then entering a mobile and PAN number to check the loan amount",
       width: 1600,
       height: 825,
     },
     {
       src: "/work/abhiloans-onboarding/loan-type-choice.webp",
+      caption: "Clear choices between loan types",
       alt: "Clear choices with real clarity: the desktop step comparing an overdraft with a term loan, with progress steps on the left",
       width: 1600,
       height: 825,
     },
     {
       src: "/work/abhiloans-onboarding/emi-plans.webp",
+      caption: "Transparent repayment options",
       alt: "Transparent repayment options: EMI plans with total interest, processing fee and the amount received",
       width: 1600,
       height: 825,
     },
   ],
-  layoutVersion: 10,
+  layoutVersion: 11,
   featured: true,
   archived: false,
   layoutFormat: "before-after",
@@ -270,48 +279,55 @@ const epic: WorkItem = {
   atAGlanceImages: [
     {
       src: "/work/epic-explore/redesigned-explore.webp",
+      caption: "The redesigned Explore page, next to the old design",
       alt: "Redesigned Explore page: the old design next to the new design with a large featured book and category tabs",
       width: 1600,
       height: 901,
     },
     {
       src: "/work/epic-explore/browse-by-characters.webp",
+      caption: "Browse by characters",
       alt: "Browse by Characters carousel with familiar characters and top charts on Epic",
       width: 1600,
       height: 901,
     },
     {
       src: "/work/epic-explore/character-page-dedicated.webp",
+      caption: "A dedicated page for each character",
       alt: "Dedicated page for characters: the Scaredy Monster page with its books, videos and motion comics",
       width: 1600,
       height: 900,
     },
     {
       src: "/work/epic-explore/next-in-series.webp",
+      caption: "Next in series recommendation",
       alt: "Next in series recommendation: the hero section suggesting the next Scaredy Monster book",
       width: 1600,
       height: 901,
     },
     {
       src: "/work/epic-explore/top-charts.webp",
+      caption: "A distinct treatment for top charts",
       alt: "Distinct visual treatment for top charts: a ranked Top 10 row with large numbers, above topics for you",
       width: 1600,
       height: 901,
     },
     {
       src: "/work/epic-explore/themes-and-occasions.webp",
+      caption: "Discover books by theme or occasion",
       alt: "Discover books by theme or occasion: Halloween and Dino World collections with themed artwork",
       width: 1600,
       height: 901,
     },
     {
       src: "/work/epic-explore/new-releases.webp",
+      caption: "A sneak peek into new releases",
       alt: "Sneak peek into new releases: a Bark Park series preview and an audiobooks row",
       width: 1600,
       height: 901,
     },
   ],
-  layoutVersion: 10,
+  layoutVersion: 11,
   featured: false,
   archived: false,
   layoutFormat: "standard",
@@ -423,30 +439,34 @@ const superTeacher: WorkItem = {
   atAGlanceImages: [
     {
       src: "/work/super-teacher-fees/batch-overview.webp",
+      caption: "Fees for a batch at a glance",
       alt: "Super Teacher by Toppr x 10kdesigners: the fees tab of a batch with students paid, amount earned and all payments",
       width: 1600,
       height: 825,
     },
     {
       src: "/work/super-teacher-fees/fee-management-overview.webp",
+      caption: "Fee management overview",
       alt: "Fee management overview: earnings this month, batchwise earnings, all payments and fee structures across batches",
       width: 1600,
       height: 825,
     },
     {
       src: "/work/super-teacher-fees/batch-payments.webp",
+      caption: "Batch details and payments",
       alt: "Batch details and payments: a student's payment history with send reminder, mark as paid and restrict access actions",
       width: 1600,
       height: 825,
     },
     {
       src: "/work/super-teacher-fees/fee-structures.webp",
+      caption: "Fee structure management",
       alt: "Fee structure management: fee structures for each batch, all payments and a list of defaulters with quick actions",
       width: 1600,
       height: 825,
     },
   ],
-  layoutVersion: 7,
+  layoutVersion: 8,
   featured: false,
   archived: true,
   layoutFormat: "standard",
@@ -495,24 +515,27 @@ const zkagi: WorkItem = {
   atAGlanceImages: [
     {
       src: "/work/zkagi-landing/hero-section.webp",
+      caption: "Hero section",
       alt: "Hero section: the ZkAGI landing page introducing a privacy-conscious decentralised AGI built for enterprises",
       width: 1600,
       height: 950,
     },
     {
       src: "/work/zkagi-landing/products.webp",
+      caption: "Our products",
       alt: "Our products: cards for ZkSurfer, the Social Quest Engine, the AI Model Launchpad and the Privacy Ad Engine",
       width: 1600,
       height: 950,
     },
     {
       src: "/work/zkagi-landing/roadmap.webp",
+      caption: "Roadmap",
       alt: "Roadmap: a timeline of quarterly milestones marked completed, in progress or planned",
       width: 1600,
       height: 950,
     },
   ],
-  layoutVersion: 7,
+  layoutVersion: 8,
   featured: false,
   archived: true,
   layoutFormat: "narrative",
@@ -555,24 +578,28 @@ const mentorDashboard: WorkItem = {
   atAGlanceImages: [
     {
       src: "/work/toppr-mentor-dashboard/student-snapshot.webp",
+      caption: "A quick snapshot of student progress",
       alt: "A quick snapshot of student progress: overall attendance, attendance trends and subject-wise attendance",
       width: 1600,
       height: 825,
     },
     {
       src: "/work/toppr-mentor-dashboard/session-insights.webp",
+      caption: "Detailed session insights",
       alt: "Detailed session insights: each class with its date, the topic taught and whether the student attended",
       width: 1600,
       height: 825,
     },
     {
       src: "/work/toppr-mentor-dashboard/student-search.webp",
+      caption: "Find any student quickly",
       alt: "Find any student quickly: searching students by name or admission number, including an empty result state",
       width: 1600,
       height: 825,
     },
     {
       src: "/work/toppr-mentor-dashboard/topics-analysis.webp",
+      caption: "Identify strong and weak topics",
       alt: "Identify strong and weak topics: strong and focus areas per subject with homework scores",
       width: 1600,
       height: 825,
@@ -580,7 +607,7 @@ const mentorDashboard: WorkItem = {
   ],
   featured: false,
   archived: true,
-  layoutVersion: 6,
+  layoutVersion: 7,
   layoutFormat: "minimal",
 };
 

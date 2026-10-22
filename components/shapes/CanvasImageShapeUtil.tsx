@@ -16,6 +16,8 @@ import { optimizedImageUrl, steppedScreenScale } from "@/lib/canvasAssets";
 
 type CanvasImageShape = CanvasShape<"canvas-image">;
 
+const RADIUS = 12;
+
 /** URL of a screenshot at the size it shows at this zoom, through the Next.js image optimizer (lib/canvasAssets.ts). */
 export function canvasImageUrl(shape: CanvasImageShape, zoom: number, dpr: number) {
   const { src, w, naturalWidth } = shape.props;
@@ -30,7 +32,16 @@ function CanvasImage({ shape }: { shape: CanvasImageShape }) {
     { camera: true }
   );
   return (
-    <HTMLContainer style={{ width: w, height: h, position: "relative", overflow: "hidden" }}>
+    <HTMLContainer
+      style={{
+        width: w,
+        height: h,
+        position: "relative",
+        overflow: "hidden",
+        borderRadius: RADIUS,
+        boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.08)",
+      }}
+    >
       {/* eslint-disable-next-line @next/next/no-img-element -- already an optimizer URL, sized to the zoom */}
       <img
         src={url}
@@ -73,6 +84,6 @@ export class CanvasImageShapeUtil extends ShapeUtil<CanvasImageShape> {
   }
 
   indicator(shape: CanvasImageShape) {
-    return <rect width={shape.props.w} height={shape.props.h} />;
+    return <rect width={shape.props.w} height={shape.props.h} rx={RADIUS} />;
   }
 }

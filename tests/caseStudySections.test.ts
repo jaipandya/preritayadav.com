@@ -43,7 +43,7 @@ function sectionKeys(slug: string) {
     if (s.kind === "text") keys.push(...(s.heading ? [s.heading.key] : []), s.body.key);
     if (s.kind === "list") keys.push(s.heading.key, s.list.key);
     if (s.kind === "process") keys.push(s.heading.key, ...s.steps.map((x) => x.key));
-    if (s.kind === "gallery") keys.push(s.heading.key);
+    if (s.kind === "gallery") keys.push(s.heading.key, ...s.captions.map((c) => c.key));
   }
   return keys;
 }
