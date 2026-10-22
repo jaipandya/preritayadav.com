@@ -353,13 +353,18 @@ function layoutProcessHeavy(editor: Editor, data: WorkItem) {
 
   y = processTimeline(editor, data, y, data.process);
 
-  y = imagePlaceholders(editor, slug, y);
+  if (!data.atAGlanceImages?.length) {
+    y = imagePlaceholders(editor, slug, y);
+  }
 
   y = section(editor, slug, y, heading(data, "approach"), data.approach, { key: "approach" });
   y = bulletList(editor, slug, y, heading(data, "keyContributions"), data.keyContributions, "keyContributions");
   y = section(editor, slug, y, heading(data, "outcome"), data.outcome, { key: "outcome" });
   if (data.showAtAGlance) {
     y = glanceLabel(editor, data, y);
+    if (data.atAGlanceImages?.length) {
+      y = imageGallery(editor, data, y);
+    }
   }
   if (data.learnings) {
     y = section(editor, slug, y, heading(data, "learned"), data.learnings, { key: "learnings" });
@@ -433,11 +438,16 @@ function layoutNarrative(editor: Editor, data: WorkItem) {
   y = section(editor, slug, y, heading(data, "challenge", "challengeTitle"), data.challenge, { key: "challenge" });
   y = processTimeline(editor, data, y, data.process);
 
-  y = imagePlaceholders(editor, slug, y);
+  if (!data.atAGlanceImages?.length) {
+    y = imagePlaceholders(editor, slug, y);
+  }
 
   y = section(editor, slug, y, heading(data, "approach"), data.approach, { key: "approach" });
   y = bulletList(editor, slug, y, heading(data, "keyContributions"), data.keyContributions, "keyContributions");
   y = section(editor, slug, y, heading(data, "outcome"), data.outcome, { key: "outcome" });
+  if (data.atAGlanceImages?.length) {
+    y = imageGallery(editor, data, glanceLabel(editor, data, y));
+  }
   if (data.learnings) {
     y = section(editor, slug, y, heading(data, "learned"), data.learnings, { key: "learnings" });
   }
@@ -464,7 +474,7 @@ function layoutStandard(editor: Editor, data: WorkItem) {
   }
 
   const researchSections = !data.approach && data.keyContributions.length === 0 && !!data.additionalSections?.length;
-  if (researchSections) {
+  if (researchSections && !data.atAGlanceImages?.length) {
     y = imagePlaceholders(editor, slug, y);
   }
 
@@ -514,6 +524,9 @@ function layoutMinimal(editor: Editor, data: WorkItem) {
   y = bulletList(editor, slug, y, heading(data, "highlights"), data.keyContributions, "keyContributions");
 
   y = section(editor, slug, y, heading(data, "outcome"), data.outcome, { key: "outcome" });
+  if (data.atAGlanceImages?.length) {
+    y = imageGallery(editor, data, glanceLabel(editor, data, y));
+  }
 
   footerCta(editor, data, y);
 }

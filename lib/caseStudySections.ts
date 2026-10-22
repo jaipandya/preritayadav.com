@@ -67,6 +67,7 @@ export function caseStudySections(work: WorkItem): Section[] {
         ...text("approach", label("whatIDid"), "approach", work.approach),
         ...list("contributions", label("highlights"), "keyContributions", work.keyContributions),
         ...text("outcome", label("outcome"), "outcome", work.outcome),
+        ...gallery(),
       ];
 
     case "process-heavy":
@@ -102,6 +103,7 @@ export function caseStudySections(work: WorkItem): Section[] {
         ...text("approach", label("approach"), "approach", work.approach),
         ...list("contributions", label("keyContributions"), "keyContributions", work.keyContributions),
         ...text("outcome", label("outcome"), "outcome", work.outcome),
+        ...gallery(),
         ...learned(),
       ];
 

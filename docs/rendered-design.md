@@ -277,7 +277,7 @@ Body: one column, each section = mono label + body. No cards, no boxes. Process 
 | Contributions (list) | `labels.keyContributions` ; `keyContributions` | same | not shown | same | same (only if non-empty) | `labels.highlights` ; `keyContributions` |
 | Additional sections | not shown | not shown | not shown | not shown | `additionalSections.<i>.title` ; `.body` | not shown |
 | Outcome | `labels.outcome` ; `outcome` | same | not shown | same | same | same |
-| At a glance | `labels.atAGlance` if `showAtAGlance` | `labels.atAGlance` if images | not shown | not shown | `labels.atAGlance` if `showAtAGlance` | not shown |
+| At a glance | `labels.atAGlance` if `showAtAGlance` | `labels.atAGlance` if images | not shown | `labels.atAGlance` if images | `labels.atAGlance` if `showAtAGlance` | `labels.atAGlance` if images |
 | What I learned | `labels.learned` ; `learnings` | same | not shown | same | `labels.learned` ; `learningPoints` (list) else `learnings` | not shown |
 | Contact CTA | `labels.contactCta` | same | same | same | same | same |
 
