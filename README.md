@@ -176,6 +176,23 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ---
 
+## Tests
+
+```bash
+bun test                # content, saving and the canvas editor (fake DOM)
+bunx tsc --noEmit
+bun run lint
+```
+
+`tests/site.test.ts` checks what the built site serves: status codes, SEO tags, JSON-LD, share images, sitemap, `.md` copies and `noindex` headers. It is skipped unless `SITE_URL` points at a running build:
+
+```bash
+bun run build && bun run start
+SITE_URL=http://localhost:3000 bun test tests/site.test.ts
+```
+
+---
+
 ## Deploying
 
 Pushes to `main` auto-deploy to Vercel via the connected GitHub repo. To deploy manually:
