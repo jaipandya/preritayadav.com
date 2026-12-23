@@ -163,7 +163,7 @@ Tell Claude afterwards, so that the saved version on GitHub matches what is live
 | The canvas shows old text | Press **Reset** in its toolbar. Your browser kept your own version |
 | Claude says a check failed | Nothing went live. Ask "What does it mean, and can you fix it?" |
 | Claude asks you to sign in again | Normal. Sign in with your own account in the window that opens |
-| A red cross next to a version on GitHub | The automatic checks found a problem. Show it to Claude |
+| A red cross on GitHub | An automatic check found a problem. Show it to Claude |
 | The whole site is down | Tell Claude, and Jai |
 
 A good question at any time: **"What have I changed that is not live yet?"**

@@ -97,4 +97,4 @@ The same **Builds** page has **Disconnect**. `bun run deploy` keeps working eith
 - **The new version is broken.** In Cloudflare, open **preritayadav-com**, then **Deployments**. Find the last good version and choose **Rollback**. It takes a few seconds.
 - **"Authentication error" when deploying.** Run `bunx cf auth login --force` and tick the account that owns the site.
 - **A change does not show.** Reload the page. If the canvas still looks old, press **Reset** in its toolbar: the canvas keeps your own edits in your browser.
-- **A test fails.** The message names the file and what it expected. The checks also run on GitHub, under **Actions**.
+- **A test fails.** The message names the file and what it expected. The checks can also be run on GitHub: **Actions**, **Checks**, **Run workflow**.

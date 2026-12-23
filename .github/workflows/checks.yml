@@ -1,10 +1,10 @@
-# Runs on every push to main and every pull request. It only checks: nothing is deployed from here.
+# Runs on pull requests, and by hand from the Actions tab. Not on pushes to main: `bun run deploy` checks before it
+# publishes. Nothing is deployed from here.
 name: Checks
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
