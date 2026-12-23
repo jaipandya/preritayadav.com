@@ -1,0 +1,19 @@
+# One pull request a week with all small updates. Security fixes come on their own, right away.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+    ignore:
+      # typescript-eslint only supports versions below 6.1. Drop this once it supports newer ones.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions:
+        patterns: ["*"]

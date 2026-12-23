@@ -203,4 +203,4 @@ SITE_URL=http://localhost:4330 bun test tests/site.test.ts tests/browser.test.ts
 
 ## Deploying
 
-`bun run deploy` builds the site and uploads it to `preritayadav.com`. Pushing to GitHub does not deploy. See `docs/hosting.md`.
+**[docs/deploying.md](docs/deploying.md)** has every step, from a new computer to a live change. In short: `bun run deploy` checks, builds and publishes to [preritayadav.com](https://preritayadav.com). Pushing to GitHub runs the tests but does not publish.
