@@ -94,6 +94,11 @@ body:has(#main-content) {
   stroke-linejoin: round;
   color: hsl(0, 0%, 18%);
 }
+/* Hand drawn lines wobble a pixel or two past their box. Without this the browser cuts them there, which leaves gaps. */
+.cv-html-container svg,
+nav svg {
+  overflow: visible;
+}
 .cv-indicator {
   position: absolute;
   left: 0;
@@ -190,7 +195,8 @@ body:has(#main-content) {
 /* Hide toolbars and build buttons when build modal is active */
 body.is-building .canvas-ui-toolbar,
 body.is-building .build-button,
-body.is-building .build-float {
+body.is-building .build-float,
+body.is-building .build-inline {
   display: none !important;
 }
 /* The Build button follows the build: a spinner while it runs, a check and one soft pulse when it is ready. */
@@ -222,6 +228,38 @@ body.is-building .build-float {
   z-index: 600;
   pointer-events: auto;
 }
+/* The one in the address bar, on phones. */
+.build-inline { position: relative; }
+/* Opens on a tap: up from the corner, down from the address bar. */
+.build-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 1000;
+  width: max-content;
+  padding: 4px 0;
+  border: 1.5px solid var(--color-foreground);
+  border-radius: 10px 12px 3px 11px / 11px 10px 4px 12px;
+  background: var(--color-background);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  font-family: var(--font-loranthus);
+  font-size: 15px;
+}
+.build-inline .build-menu {
+  top: calc(100% + 8px);
+  bottom: auto;
+  border-radius: 10px 3px 12px 11px / 11px 4px 10px 12px;
+}
+.build-menu :is(a, button) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 18px;
+  color: inherit;
+  cursor: pointer;
+}
+.build-menu :is(a, button):is(:hover, :active) { background: #f5f5f0; }
 /* The space under the bubble belongs to it, so the mouse can cross from the button to the links. */
 .build-bubble {
   position: absolute;

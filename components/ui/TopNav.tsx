@@ -1,5 +1,6 @@
 import { usePathname } from "@/lib/navigation";
-import { useState, useEffect, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useDismiss } from "@/lib/useDismiss";
 import { wobblyRect } from "@/lib/variationSeed";
 import { sounds } from "@/lib/sounds";
 import { colors } from "@/lib/colors";
@@ -21,17 +22,8 @@ export function TopNav() {
   const [metaOpen, setMetaOpen] = useState(false);
   const metaRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!metaOpen) return;
-    function handlePress(e: PointerEvent) {
-      if (metaRef.current && !metaRef.current.contains(e.target as Node)) {
-        setMetaOpen(false);
-      }
-    }
-    // Not mousedown: Quickdraw cancels touches on the canvas, so browsers send no mouse events for them.
-    document.addEventListener("pointerdown", handlePress);
-    return () => document.removeEventListener("pointerdown", handlePress);
-  }, [metaOpen]);
+  const closeMeta = useCallback(() => setMetaOpen(false), []);
+  useDismiss(metaRef, metaOpen, closeMeta);
 
   function isActive(href: string) {
     if (href === "/") return pathname === "/";

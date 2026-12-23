@@ -1,11 +1,12 @@
-import { useCallback, useRef, useSyncExternalStore } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { clearBuilt, isBuilt, subscribeBuildFlag } from "@/lib/buildFlag";
 import { useBuildSession, type BuildPhase } from "@/lib/buildSession";
 import { colors } from "@/lib/colors";
 import { runBuild } from "@/lib/runBuild";
 import { usePathname } from "@/lib/navigation";
 import { renderedPath } from "@/lib/renderedPath";
-import { buildHint, lastBuild } from "@/lib/sketchChrome";
+import { buildHint, buildMenu, lastBuild } from "@/lib/sketchChrome";
+import { useDismiss } from "@/lib/useDismiss";
 
 function BuildSpinner({ size }: { size: number }) {
   // Same box as the icons, so swapping them never changes the button's height.
@@ -57,6 +58,8 @@ function buttonDescription(phase: BuildPhase, progress: number) {
 
 /**
  * Starts a build, or, while one is running or finished, brings its window back. The label follows the build.
+ * Once a build is finished, the last one can be opened or cleared: from the bubble on hover, or from a menu where there is
+ * no hover (phones and tablets) or no room for the bubble (the address bar).
  * The modal itself is `BuildOverlayHost`.
  */
 export function BuildButton({
@@ -71,19 +74,43 @@ export function BuildButton({
   const idle = phase === "idle";
   const busy = phase === "running" || phase === "stopping";
 
-  const handleClick = useCallback((e: React.MouseEvent<HTMLButtonElement>) => runBuild(e.currentTarget), []);
+  const built = useSyncExternalStore(subscribeBuildFlag, isBuilt, () => false);
+  const hasLastBuild = built && idle;
+
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const showMenu = menuOpen && hasLastBuild;
+  useDismiss(wrapRef, showMenu, closeMenu);
+
+  const build = () => {
+    setMenuOpen(false);
+    runBuild(buttonRef.current);
+  };
+  const clear = () => {
+    setMenuOpen(false);
+    clearBuilt();
+    // The control that was pressed is gone now.
+    buttonRef.current?.focus({ preventScroll: true });
+  };
+  const handleClick = () => {
+    const usesMenu = variant === "inline" || window.matchMedia("(hover: none)").matches;
+    if (hasLastBuild && usesMenu) setMenuOpen(!showMenu);
+    else build();
+  };
 
   const iconSize = variant === "floating" ? 14 : 12;
-  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const button = (
     <button
       ref={buttonRef}
-      className={variant === "floating" ? "build-button" : `build-button ${className}`}
+      className="build-button"
       data-phase={phase}
       data-variant={variant}
       onClick={handleClick}
       aria-label={buttonDescription(phase, progress)}
+      aria-expanded={showMenu || undefined}
       // The floating button has its own bubble. The small one sits in the address bar, with no room for it.
       title={variant === "inline" ? buttonDescription(phase, progress) : undefined}
       style={variant === "floating" ? {
@@ -109,6 +136,7 @@ export function BuildButton({
         transition: "background 0.15s, transform 0.15s, box-shadow 0.15s, width 0.2s ease",
         boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
       } : {
+        display: "flex",
         // Same rule: one widening when a build starts (wide enough for "Stopping..."), then no change.
         width: idle ? 60 : 84,
         boxSizing: "border-box",
@@ -163,38 +191,43 @@ export function BuildButton({
     </button>
   );
 
-  if (variant === "inline") return button;
   return (
-    <div className={`build-float ${className}`}>
+    <div ref={wrapRef} className={`${variant === "floating" ? "build-float" : "build-inline"} ${className}`}>
       {button}
-      <BuildBubble phase={phase} progress={progress} onCleared={() => buttonRef.current?.focus({ preventScroll: true })} />
+      {showMenu ? (
+        <BuildMenu onBuild={build} onClear={clear} />
+      ) : (
+        variant === "floating" && <BuildBubble description={buttonDescription(phase, progress)} hasLastBuild={hasLastBuild} onClear={clear} />
+      )}
+    </div>
+  );
+}
+
+/** Opens on a tap on Build, where hover is no help. */
+function BuildMenu({ onBuild, onClear }: { onBuild: () => void; onClear: () => void }) {
+  return (
+    <div className="build-menu">
+      <button type="button" onClick={onBuild}>{buildMenu.again}</button>
+      <a href={renderedPath(usePathname())}>{buildMenu.open}</a>
+      <button type="button" onClick={onClear}>{buildMenu.clear}</button>
     </div>
   );
 }
 
 /** Opens over the Build button on hover and keyboard focus: what the button does, and what to do with the last build. */
-function BuildBubble({ phase, progress, onCleared }: { phase: BuildPhase; progress: number; onCleared: () => void }) {
+function BuildBubble({ description, hasLastBuild, onClear }: { description: string; hasLastBuild: boolean; onClear: () => void }) {
   const pathname = usePathname();
-  const built = useSyncExternalStore(subscribeBuildFlag, isBuilt, () => false);
 
   return (
     <div className="build-bubble">
       <div>
         {/* The button's own label says this to screen readers. */}
-        <p aria-hidden="true">{buttonDescription(phase, progress)}</p>
-        {built && phase === "idle" && (
+        <p aria-hidden="true">{description}</p>
+        {hasLastBuild && (
           <p className="build-bubble-last">
             {lastBuild.label}{" "}
             <a href={renderedPath(pathname)}>{lastBuild.open}</a>
-            <button
-              type="button"
-              onClick={() => {
-                clearBuilt();
-                onCleared();
-              }}
-            >
-              {lastBuild.clear}
-            </button>
+            <button type="button" onClick={onClear}>{lastBuild.clear}</button>
           </p>
         )}
       </div>

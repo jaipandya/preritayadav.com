@@ -326,6 +326,24 @@ describe.skipIf(!SITE)("in Chrome", () => {
       await until("document.querySelector('.cv-shape[data-editing]')");
     });
 
+    test("once there is a build, a tap on Build offers to build again, open it or clear it", async () => {
+      await open("/robots.txt");
+      await evaluate("localStorage.setItem('prerita-build-done', '1')");
+      await openCanvas("/about");
+      await tap(await center(button("^Build$")));
+      await until(button("Clear last build"));
+      expect(await evaluate("document.querySelector('.build-menu a').pathname")).toBe("/rendered/about");
+      await tap({ x: 60, y: 700 });
+      await until("!document.querySelector('.build-menu')");
+      await tap(await center(button("^Build$")));
+      await tap(await center(button("Clear last build")));
+      await until("localStorage.getItem('prerita-build-done') === null && !document.querySelector('.build-menu')");
+      // Nothing to choose from now, so a tap builds.
+      await tap(await center(button("^Build$")));
+      await until(button("Stop build"));
+      expect(errors).toEqual([]);
+    });
+
     test("a tap on the canvas closes the Meta menu", async () => {
       await openCanvas("/");
       const link = "document.querySelector('a[href=\"/meta/typography\"]')";

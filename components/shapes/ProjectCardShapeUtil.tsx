@@ -255,13 +255,13 @@ function ProjectCardComponent({ shape }: { shape: ProjectCardShape }) {
         fontFamily: "'Loranthus', sans-serif",
         pointerEvents: "all",
         cursor: hasLink ? "pointer" : undefined,
-        overflow: "hidden",
       }}
     >
       <svg width={w} height={h} style={{ position: "absolute", top: 0, left: 0 }}>
         <path d={borderPath} fill="none" stroke={colors.ink} strokeWidth={1.5} />
       </svg>
-      <div style={{ padding: "16px 20px", position: "relative", zIndex: 1 }}>
+      {/* Long text is cut here and not on the card, which would cut its wobbly border too. */}
+      <div style={{ height: "100%", padding: "16px 20px", position: "relative", zIndex: 1, overflow: "hidden" }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 4 }}>
           <span style={{ fontSize: 14, opacity: 0.5 }}>{number}</span>
           {isEditing ? (
