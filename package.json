@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "wrangler dev --experimental-new-config --assets ./dist --port 4330",
+    "deploy": "bun run build && CLOUDFLARE_ACCOUNT_ID=e6303c1c4a0783307c895b30ed163202 cf deploy ./dist",
     "check": "astro check",
     "lint": "eslint",
     "test": "bun test"

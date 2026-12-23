@@ -30,12 +30,13 @@ This runs Cloudflare's own server, with the headers and redirects, on http://loc
 
 ## Deploy
 
-`accountId` in `cloudflare.config.ts` must be the ID of the account that owns the site. Until it is set it holds a placeholder that matches no account. `CLOUDFLARE_ACCOUNT_ID` wins over the config, so check that ID as well. Always check the login first with `bunx cf auth whoami`.
+The site lives in Prerita's Cloudflare account. Anyone who is a member of that account can deploy from their own computer:
 
 ```bash
-bun run build
-CLOUDFLARE_ACCOUNT_ID=<account id> bunx cf deploy ./dist --dry-run   # what would be uploaded
-CLOUDFLARE_ACCOUNT_ID=<account id> bunx cf deploy ./dist
+bunx cf auth login    # once, with your own Cloudflare login. Tick this account on the permission page
+bun run deploy        # builds, then uploads
 ```
+
+The account ID is in the `deploy` script and in `cloudflare.config.ts`, so a login that sees several accounts cannot deploy to the wrong one. It is not a secret. `CLOUDFLARE_ACCOUNT_ID` wins over the config file. `bunx cf auth whoami` lists the accounts your login can use.
 
 Limits on the free plan: 20,000 files and 25 MiB per file. The site has fewer than 500 files.

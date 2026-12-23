@@ -5,7 +5,7 @@ import { defineConfig } from "cf/config";
  * `accountId` pins the account that owns the site, for logins that can see several. CLOUDFLARE_ACCOUNT_ID in the environment wins over it.
  */
 export default defineConfig({
-  accountId: "SET-THIS-TO-THE-SITE-OWNERS-ACCOUNT-ID",
+  accountId: "e6303c1c4a0783307c895b30ed163202",
   worker: {
     name: "preritayadav-com",
     compatibilityDate: "2026-12-01",
