@@ -213,6 +213,45 @@ body.is-building .build-button {
   .build-button-spinner { animation-duration: 2.4s; }
   .build-button[data-phase="done"] { animation: none; }
 }
+/* Bubble over the Build button, on hover and keyboard focus. The button's label already says the same to screen readers. */
+.build-button[data-tooltip]::after {
+  content: attr(data-tooltip) / "";
+  position: absolute;
+  right: -1.5px;
+  bottom: calc(100% + 10px);
+  width: max-content;
+  max-width: 210px;
+  padding: 9px 13px;
+  border: 1.5px solid var(--color-foreground);
+  /* Uneven corners, like the hand drawn boxes on the canvas. */
+  border-radius: 10px 12px 3px 11px / 11px 10px 4px 12px;
+  background: var(--color-background);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  text-wrap: balance;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+}
+.build-button[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+@media (hover: hover) {
+  .build-button[data-tooltip]:hover::after {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0.2s;
+  }
+}
+
 /* Placeholder behind canvas images (case study screenshots). It is the same box as the image,
    so nothing shifts when the image arrives and covers it. The shimmer runs a few times and stops,
    so it never repaints behind an image that has loaded. */

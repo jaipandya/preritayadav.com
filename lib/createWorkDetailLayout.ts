@@ -49,6 +49,7 @@ function header(editor: Editor, data: WorkItem): number {
   let y = 40;
 
   createBackButton(editor, LEFT_PAD, y, `${data.slug}-back`, {
+    w: 140,
     label: workPageLabels.back,
     href: "/work",
     labelKey: workKey(data.slug, "labels.back"),

@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useBuildSession, type BuildPhase } from "@/lib/buildSession";
 import { colors } from "@/lib/colors";
 import { runBuild } from "@/lib/runBuild";
+import { buildHint } from "@/lib/sketchChrome";
 
 function BuildSpinner({ size }: { size: number }) {
   // Same box as the icons, so swapping them never changes the button's height.
@@ -47,7 +48,7 @@ function buttonDescription(phase: BuildPhase, progress: number) {
     case "done":
       return "Build ready. Show build output";
     default:
-      return "Build high-fidelity version";
+      return buildHint;
   }
 }
 
@@ -78,7 +79,9 @@ export function BuildButton({
       data-variant={variant}
       onClick={handleClick}
       aria-label={buttonDescription(phase, progress)}
-      title={buttonDescription(phase, progress)}
+      // The floating button shows its own bubble (globals.css). The small one sits in the address bar, with no room for it.
+      title={variant === "inline" ? buttonDescription(phase, progress) : undefined}
+      data-tooltip={variant === "floating" ? buttonDescription(phase, progress) : undefined}
       style={variant === "floating" ? {
         position: "fixed",
         bottom: 48,

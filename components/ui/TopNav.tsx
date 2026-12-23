@@ -109,10 +109,7 @@ export function TopNav() {
           onKeyDown={playMenuKeySound}
           style={{
             ...linkStyle(META_LINKS.some((l) => isActive(l.href))),
-            background: "none",
-            border: "none",
             cursor: "pointer",
-            padding: 0,
             display: "flex",
             alignItems: "center",
             gap: 3,

@@ -88,8 +88,8 @@ export function BrowserChrome({ children }: { children: React.ReactNode }) {
             <div
               style={{
                 flex: 1,
-                display: "flex",
-                alignItems: "center",
+                minWidth: 0,
+                alignSelf: "center",
                 fontSize: 13,
                 padding: "0 10px",
                 opacity: 0.6,
