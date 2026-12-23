@@ -184,11 +184,11 @@ bunx tsc --noEmit
 bun run lint
 ```
 
-`tests/site.test.ts` checks what the built site serves: status codes, SEO tags, JSON-LD, share images, sitemap, `.md` copies and `noindex` headers. It is skipped unless `SITE_URL` points at a running build:
+`tests/site.test.ts` checks what the built site serves: status codes, SEO tags, JSON-LD, share images, sitemap, `.md` copies and `noindex` headers. `tests/browser.test.ts` drives the site in Chrome: fonts, drawing, typing, saving, links and touch. Both are skipped unless `SITE_URL` points at a running build:
 
 ```bash
 bun run build && bun run start
-SITE_URL=http://localhost:3000 bun test tests/site.test.ts
+SITE_URL=http://localhost:3000 bun test tests/site.test.ts tests/browser.test.ts
 ```
 
 ---

@@ -1,0 +1,219 @@
+/**
+ * The built site in a real Chrome, over the DevTools protocol: what a fake DOM cannot see (fonts, real touch and
+ * mouse input, navigation, page errors). Skipped unless SITE_URL points at a running build:
+ *
+ *   bun run build && bun run start
+ *   SITE_URL=http://localhost:3000 bun test tests/browser.test.ts
+ *
+ * Set CHROME to use another Chrome than the shared Chrome for Testing.
+ */
+import { afterAll, beforeAll, beforeEach, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { join } from "node:path";
+
+const SITE = process.env.SITE_URL?.replace(/\/$/, "");
+const CHROME =
+  process.env.CHROME ??
+  join(homedir(), ".cache/puppeteer/chrome-stable/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing");
+
+setDefaultTimeout(30_000);
+
+let chrome: ReturnType<typeof Bun.spawn> | undefined;
+let profile: string | undefined;
+let socket: WebSocket | undefined;
+let nextId = 0;
+const pending = new Map<number, (message: { result?: unknown; error?: { message: string } }) => void>();
+/** Uncaught errors on the current page. */
+let errors: string[] = [];
+let requests: string[] = [];
+
+function send<T = Record<string, unknown>>(method: string, params: Record<string, unknown> = {}): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const id = ++nextId;
+    pending.set(id, (m) => {
+      pending.delete(id);
+      if (m.error) reject(new Error(`${method}: ${m.error.message}`));
+      else resolve(m.result as T);
+    });
+    socket!.send(JSON.stringify({ id, method, params }));
+  });
+}
+
+async function evaluate<T>(expression: string): Promise<T> {
+  const r = await send<{ result: { value: T } }>("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+  return r.result.value;
+}
+
+/** Wait until the expression is truthy in the page, and return its value. */
+async function until<T>(expression: string, timeout = 5_000): Promise<T> {
+  const end = Date.now() + timeout;
+  for (;;) {
+    // An element cannot be returned by value, so it counts as true. The page may be navigating: try again.
+    const value = await evaluate<T>(`((v) => (v instanceof Node ? true : v))(${expression})`).catch(() => null);
+    if (value) return value as T;
+    if (Date.now() > end) throw new Error(`Timed out waiting for: ${expression}`);
+    await Bun.sleep(50);
+  }
+}
+
+async function open(path: string) {
+  await send("Page.navigate", { url: "about:blank" });
+  await until("location.href === 'about:blank'");
+  errors = [];
+  requests = [];
+  await send("Page.navigate", { url: SITE + path });
+  await until(`location.pathname === ${JSON.stringify(path)} && document.readyState === "complete" && document.fonts.status === "loaded"`);
+}
+
+/** Open a canvas page with nothing saved, once its shapes are drawn. */
+async function openCanvas(path: string) {
+  await open(path);
+  await until("document.querySelector('.cv-shape')");
+}
+
+async function size(width: number, height: number, touch: boolean) {
+  await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: touch });
+  await send("Emulation.setTouchEmulationEnabled", { enabled: touch });
+}
+
+type Point = { x: number; y: number };
+const center = (element: string) =>
+  until<Point>(`(() => { const r = (${element})?.getBoundingClientRect(); return r && { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+
+const mouse = (type: string, x: number, y: number) =>
+  send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+
+async function drag(...points: Array<[number, number]>) {
+  await mouse("mousePressed", ...points[0]);
+  for (const p of points.slice(1)) await mouse("mouseMoved", ...p);
+  await mouse("mouseReleased", ...points[points.length - 1]);
+}
+
+async function tap({ x, y }: Point) {
+  await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+}
+
+async function key(k: string) {
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, text: k.length === 1 ? k : undefined });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: k });
+}
+
+/** Strokes and typed text saved for the current page. */
+const SAVED = `Object.keys(localStorage).filter((k) => k.startsWith("prerita-wip-"))
+  .flatMap((k) => Object.values(JSON.parse(localStorage[k]).document.store))
+  .filter((r) => r.type === "draw" || r.type === "text")
+  .map((r) => ({ type: r.type, color: r.props.color, text: r.props.text }))`;
+const CARD = "document.querySelector('.cv-shape[data-shape-type*=\"card\"]')";
+
+describe.skipIf(!SITE)("in Chrome", () => {
+  beforeAll(async () => {
+    profile = mkdtempSync(join(tmpdir(), "prerita-chrome-"));
+    chrome = Bun.spawn(
+      [CHROME, "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--use-mock-keychain", "--password-store=basic", "--no-first-run", "--mute-audio", "about:blank"],
+      { stdout: "ignore", stderr: "ignore" }
+    );
+    // Chrome writes the port it picked here.
+    let port = "";
+    for (let i = 0; i < 100 && !port; i++) {
+      await Bun.sleep(100);
+      port = (await Bun.file(join(profile, "DevToolsActivePort")).text().catch(() => "")).split("\n")[0];
+    }
+    if (!port) throw new Error("Chrome did not start");
+    const targets = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()) as Array<{ type: string; webSocketDebuggerUrl: string }>;
+    socket = new WebSocket(targets.find((t) => t.type === "page")!.webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => {
+      socket!.onopen = resolve;
+      socket!.onerror = reject;
+    });
+    socket.onmessage = ({ data }) => {
+      const m = JSON.parse(String(data));
+      if (m.id) pending.get(m.id)?.(m);
+      else if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+      else if (m.method === "Network.requestWillBeSent") requests.push(m.params.request.url);
+    };
+    for (const domain of ["Page", "Runtime", "Network"]) await send(`${domain}.enable`);
+  });
+
+  afterAll(async () => {
+    socket?.close();
+    chrome?.kill();
+    await chrome?.exited;
+    if (profile) rmSync(profile, { recursive: true, force: true });
+  });
+
+  beforeEach(async () => {
+    await size(1440, 900, false);
+    await open("/robots.txt");
+    await evaluate("localStorage.clear()");
+  });
+
+  test.each(["/", "/work", "/about", "/contact", "/work/fitpass-partner-app", "/meta/typography", "/meta/ui-components"])(
+    "%s draws its canvas without errors",
+    async (path) => {
+      await openCanvas(path);
+      expect(errors).toEqual([]);
+      // Quickdraw's own font is never used here, so it must not be downloaded.
+      expect(requests.filter((r) => /baskerville/i.test(r))).toEqual([]);
+    }
+  );
+
+  test("/rendered shows its content without errors", async () => {
+    await open("/rendered");
+    expect(await evaluate<string>("document.querySelector('main').textContent")).toContain("Prerita");
+    expect(errors).toEqual([]);
+  });
+
+  test("a click on a card in browse opens its case study", async () => {
+    await openCanvas("/work");
+    const { x, y } = await center(CARD);
+    await drag([x, y]);
+    await until("location.pathname.startsWith('/work/')");
+  });
+
+  test("a stroke and typed text are black, use the site's font and survive a reload", async () => {
+    await openCanvas("/contact");
+    await key("d");
+    await drag([1000, 300], [1020, 310], [1050, 300], [1090, 310]);
+    await key("t");
+    await drag([1000, 450]);
+    expect(await until<string>("(() => { const t = document.querySelector('.qd-text-edit'); return t && getComputedStyle(t).fontFamily; })()")).toContain("Loranthus");
+    await send("Input.insertText", { text: "typed note" });
+    await key("Escape");
+    const expected = [{ type: "draw", color: "black" }, { type: "text", color: "black", text: "typed note" }];
+    await until(`(${SAVED}).some((r) => r.text === "typed note")`);
+    expect(await evaluate<unknown[]>(SAVED)).toEqual(expected);
+    await openCanvas("/contact");
+    expect(await evaluate<unknown[]>(SAVED)).toEqual(expected);
+    expect(errors).toEqual([]);
+  });
+
+  describe("on a touch screen", () => {
+    beforeEach(() => size(390, 844, true));
+
+    test("a tap on a card in browse opens its case study", async () => {
+      await openCanvas("/work");
+      await tap(await center(CARD));
+      await until("location.pathname.startsWith('/work/')");
+    });
+
+    test("a double tap edits text in select", async () => {
+      await openCanvas("/contact");
+      const text = await center("document.querySelector('.cv-shape[data-shape-type=\"annotation\"]')");
+      await key("v");
+      await tap(text);
+      await tap(text);
+      await until("document.querySelector('.cv-shape[data-editing]')");
+    });
+
+    test("a tap on the canvas closes the Meta menu", async () => {
+      await openCanvas("/");
+      const link = "document.querySelector('a[href=\"/meta/typography\"]')";
+      await tap(await center("[...document.querySelectorAll('nav button')].find((b) => /meta/i.test(b.textContent))"));
+      await until(link);
+      await tap({ x: 60, y: 700 });
+      await until(`!${link}`);
+    });
+  });
+});

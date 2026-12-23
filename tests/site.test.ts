@@ -81,6 +81,10 @@ describe.skipIf(!SITE)("built site", () => {
     }
   );
 
+  test.each(["/blog/some-post", "/meta/typography", "/meta/ui-components"])("%s (placeholder or internal page) is kept out of search", async (path) => {
+    expect(meta(await html(path), "robots")).toContain("noindex");
+  });
+
   test.each(["/about", "/contact", "/work", ...workItems.map((w) => `/work/${w.slug}`)])(
     "%s.md serves the plain text copy, noindex",
     async (path) => {
