@@ -129,7 +129,7 @@ lib/
 The toolbar offers `browse`, `select`, `draw`, `text` and `eraser`, plus undo, redo and reset (`hand` is on the `h` key). Quickdraw's other tools (arrow, note, shapes, laser, highlighter) are not offered: their shortcuts are blocked in `lib/canvas/engine.ts`.
 
 - **Browse** is the default. It is Quickdraw's hand tool (drag pans) plus link handling in `WipCanvas.tsx`: clicking a navigable shape triggers Next.js routing. Shapes cannot be selected or modified in this mode.
-- **Select, draw, text, eraser, hand** are Quickdraw's own tools. They work on custom shapes too: select, move, resize, delete, erase, undo. Double click (or Enter, or the "Edit text" button on touch screens) edits a shape's text in place. With the text tool, clicking existing text edits it too; clicking anywhere else adds new text.
+- **Select, draw, text, eraser, hand** are Quickdraw's own tools. They work on custom shapes too: select, move, resize, delete, erase, undo. Double click or double tap (or Enter, or the "Edit text" button on touch screens) edits a shape's text in place. With the text tool, clicking existing text edits it too; clicking anywhere else adds new text.
 
 ---
 

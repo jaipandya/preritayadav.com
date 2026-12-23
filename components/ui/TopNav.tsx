@@ -30,13 +30,14 @@ export function TopNav() {
 
   useEffect(() => {
     if (!metaOpen) return;
-    function handleClick(e: MouseEvent) {
+    function handlePress(e: PointerEvent) {
       if (metaRef.current && !metaRef.current.contains(e.target as Node)) {
         setMetaOpen(false);
       }
     }
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
+    // Not mousedown: Quickdraw cancels touches on the canvas, so browsers send no mouse events for them.
+    document.addEventListener("pointerdown", handlePress);
+    return () => document.removeEventListener("pointerdown", handlePress);
   }, [metaOpen]);
 
   function isActive(href: string) {

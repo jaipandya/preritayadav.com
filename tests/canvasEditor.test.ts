@@ -301,6 +301,86 @@ describe("editing text in place", () => {
   });
 });
 
+describe("touch", () => {
+  const TOUCH: PointerOpts = { kind: "touch", id: 5 };
+
+  test("a double tap edits an editable shape", () => {
+    const s = setup();
+    const b = button(s.editor);
+    s.editor.setCurrentTool("select");
+    click(s, 110, 110, TOUCH);
+    expect(s.editor.getEditingShapeId()).toBeNull();
+    click(s, 112, 111, TOUCH);
+    expect(s.editor.getEditingShapeId()).toBe(b.id);
+  });
+
+  test("the browser's own dblclick after a double tap does not edit again", () => {
+    const s = setup();
+    button(s.editor);
+    s.editor.setCurrentTool("select");
+    click(s, 110, 110, TOUCH);
+    click(s, 110, 110, TOUCH);
+    s.editor.setEditingShape(null);
+    s.engine.dispatchEvent(new MouseEvent("dblclick", { clientX: 110, clientY: 110, bubbles: true }));
+    expect(s.editor.getEditingShapeId()).toBeNull();
+  });
+
+  test("a double tap on a shape without text, or in browse, edits nothing", () => {
+    const s = setup();
+    s.editor.createShape({ type: "hand-drawn-illustration", x: 100, y: 100, props: { w: 100, h: 100 } });
+    button(s.editor, 300, 100);
+    s.editor.setCurrentTool("select");
+    for (let i = 0; i < 2; i++) click(s, 150, 150, TOUCH);
+    expect(s.editor.getEditingShapeId()).toBeNull();
+    s.editor.setCurrentTool("browse");
+    for (let i = 0; i < 2; i++) click(s, 310, 110, TOUCH);
+    expect(s.editor.getEditingShapeId()).toBeNull();
+  });
+
+  test("two taps on different shapes only select", () => {
+    const s = setup();
+    button(s.editor, 100, 100);
+    const other = button(s.editor, 300, 100);
+    s.editor.setCurrentTool("select");
+    click(s, 110, 110, TOUCH);
+    click(s, 310, 110, TOUCH);
+    expect(s.editor.getEditingShapeId()).toBeNull();
+    expect(s.editor.getSelectedShapeIds()).toEqual([other.id]);
+  });
+});
+
+describe("typed text", () => {
+  /** Text placed with the text tool, no longer being edited. */
+  function typed(s: Setup, x = 300, y = 300) {
+    s.editor.setCurrentTool("text");
+    click(s, x, y);
+    const textarea = s.engine.querySelector("textarea")!;
+    textarea.value = "a note";
+    textarea.dispatchEvent(new Event("input"));
+    s.editor.setEditingShape(null);
+    return shapes(s.editor).find((x) => x.type === "text")!;
+  }
+
+  test("is black and uses the site's handwriting font", async () => {
+    const { FONTS } = await import("@quickdrawjs/core");
+    expect(typed(setup()).props).toMatchObject({ color: "black", font: "draw" });
+    expect(FONTS.draw).toContain("Loranthus");
+  });
+
+  test("a click on text that is already selected edits it", () => {
+    const s = setup();
+    const note = typed(s);
+    // Away from the corners: those are resize handles once the text is selected.
+    const middle: [number, number] = [note.x + 30, note.y + 14];
+    s.editor.select();
+    s.editor.setCurrentTool("select");
+    click(s, ...middle);
+    expect(s.editor.getEditingShapeId()).toBeNull();
+    click(s, ...middle);
+    expect(s.editor.getEditingShapeId()).toBe(note.id);
+  });
+});
+
 describe("pen and eraser", () => {
   test("the pen draws thin black strokes above custom shapes", () => {
     const s = setup();

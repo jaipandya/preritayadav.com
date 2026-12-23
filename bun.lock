@@ -5,7 +5,7 @@
     "": {
       "name": "preritayadav.com",
       "dependencies": {
-        "@quickdrawjs/core": "0.2.0",
+        "@quickdrawjs/core": "0.3.0",
         "howler": "^2.2.4",
         "next": "16.5.3",
         "react": "19.3.1",
@@ -216,7 +216,7 @@
 
     "@nolyfill/is-core-module": ["@nolyfill/is-core-module@1.0.39", "", {}, "sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA=="],
 
-    "@quickdrawjs/core": ["@quickdrawjs/core@0.2.0", "", {}, "sha512-87v/ZvyX4KYhCWqlR/js8poD6Pf1NuR4IB9RIkNxQ6g5XTUsH5vSePZkoXufVz0PRMFJv1Tmfv7RlqY9U79wMA=="],
+    "@quickdrawjs/core": ["@quickdrawjs/core@0.3.0", "", {}, "sha512-O2SxlmzBp/pT4gt2kDJWAr+CI6hQF6/bNxWfyZkt3mFGF5DS2c1bhb86X8wJ/eCVLLDxIDoGknxbrRSqlOWK+Q=="],
 
     "@rtsao/scc": ["@rtsao/scc@1.1.0", "", {}, "sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g=="],
 

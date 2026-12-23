@@ -7,7 +7,7 @@
  * double click), resizing, stacking. The shapes themselves are drawn by React under the transparent canvas
  * (see components/canvas/QuickdrawCanvas.tsx). `Editor` in ./editor.ts is the API the rest of the site uses.
  *
- * Methods prefixed with `_` override Quickdraw's internal ones (@quickdrawjs/core 0.2.0, src/editor.js).
+ * Methods prefixed with `_` override Quickdraw's internal ones (@quickdrawjs/core 0.3.0, src/editor.js).
  * Check them when upgrading Quickdraw.
  */
 import { Editor as QuickdrawEditor, FONTS, hitShape, type EditorOptions } from "@quickdrawjs/core";
@@ -144,9 +144,13 @@ export class SiteEngine extends QuickdrawEditor {
     });
   }
 
-  // Double click edits a custom shape's text, like it does Quickdraw's own text.
-  _dblClick(e: MouseEvent) {
+  // Double click edits a custom shape's text, like it does Quickdraw's own text. Quickdraw also calls this for a
+  // double tap (touch, pen), with only the client coordinates of the tap.
+  _dblClick(e: Pick<MouseEvent, "clientX" | "clientY"> & { type?: string }) {
     if (this.readonly || this.tool !== "select") return;
+    // Some browsers send dblclick after a double tap too: it was handled already.
+    const lastPointer = this.internal._lastPtr;
+    if (e.type === "dblclick" && lastPointer && lastPointer !== "mouse") return;
     const r = this.container.getBoundingClientRect();
     const p = this.screenToPage(e.clientX - r.left, e.clientY - r.top);
     const hit = this.hitTest(p.x, p.y);
