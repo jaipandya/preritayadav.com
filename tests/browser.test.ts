@@ -108,6 +108,9 @@ const SAVED = `Object.keys(localStorage).filter((k) => k.startsWith("prerita-wip
   .map((r) => ({ type: r.type, color: r.props.color, text: r.props.text }))`;
 const CARD = "document.querySelector('.cv-shape[data-shape-type*=\"card\"]')";
 
+/** The visible button with this text. */
+const button = (text: string) => `[...document.querySelectorAll("button")].find((b) => b.checkVisibility() && /${text}/i.test(b.textContent))`;
+
 describe.skipIf(!SITE)("in Chrome", () => {
   beforeAll(async () => {
     profile = mkdtempSync(join(tmpdir(), "prerita-chrome-"));
@@ -192,7 +195,6 @@ describe.skipIf(!SITE)("in Chrome", () => {
       const { x, y } = await center(element);
       await drag([x, y]);
     };
-    const button = (text: string) => `[...document.querySelectorAll("button")].find((b) => b.checkVisibility() && /${text}/i.test(b.textContent))`;
     // Edit the title on the canvas: double click, select all, type, leave.
     const title = await center("[...document.querySelectorAll('.cv-shape')].find((s) => /Get in touch/.test(s.textContent))");
     await key("v");
@@ -213,7 +215,7 @@ describe.skipIf(!SITE)("in Chrome", () => {
     await until("location.pathname === '/about' && document.querySelector('.cv-shape')");
     expect(await evaluate("window.samePage")).toBe(true);
     await until(button("Build(ing| ready)"));
-    await until(button("Build ready"), 15_000);
+    await until(button("Build ready"), 25_000);
     await press(button("Build ready"));
     await press(button("Visit rendered page"));
     await until("location.pathname === '/rendered/about' && document.querySelector('main')?.checkVisibility()");
@@ -228,6 +230,24 @@ describe.skipIf(!SITE)("in Chrome", () => {
     await open("/rendered/contact");
     await until("document.querySelector('main h1')?.textContent === 'Say hello' && !document.documentElement.classList.contains('content-pending')");
     expect(await evaluate("document.querySelector('main h1').checkVisibility({ visibilityProperty: true })")).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test("the last build can be opened or cleared from the Build button", async () => {
+    await open("/robots.txt");
+    await evaluate("localStorage.setItem('prerita-build-done', '1')");
+    await openCanvas("/about");
+    const { x, y } = await center(button("^Build$"));
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+    await until("getComputedStyle(document.querySelector('.build-bubble')).opacity === '1'");
+    expect(await evaluate("document.querySelector('.build-bubble a').pathname")).toBe("/rendered/about");
+    const clear = await center(button("Clear it"));
+    // Slowly, so the mouse crosses the space between the button and the bubble.
+    for (let i = 1; i <= 10; i++) await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + ((clear.x - x) * i) / 10, y: y + ((clear.y - y) * i) / 10 });
+    await drag([clear.x, clear.y]);
+    await until("localStorage.getItem('prerita-build-done') === null && !document.querySelector('.build-bubble-last')");
+    await open("/rendered/about");
+    await until("document.querySelector('.r-gate').checkVisibility()");
     expect(errors).toEqual([]);
   });
 

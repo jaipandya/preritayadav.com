@@ -189,7 +189,8 @@ body:has(#main-content) {
 
 /* Hide toolbars and build buttons when build modal is active */
 body.is-building .canvas-ui-toolbar,
-body.is-building .build-button {
+body.is-building .build-button,
+body.is-building .build-float {
   display: none !important;
 }
 /* The Build button follows the build: a spinner while it runs, a check and one soft pulse when it is ready. */
@@ -213,38 +214,62 @@ body.is-building .build-button {
   .build-button-spinner { animation-duration: 2.4s; }
   .build-button[data-phase="done"] { animation: none; }
 }
-/* Bubble over the Build button, on hover and keyboard focus. The button's label already says the same to screen readers. */
-.build-button[data-tooltip]::after {
-  content: attr(data-tooltip) / "";
+/* The Build button in the corner, and the bubble over it on hover and keyboard focus. */
+.build-float {
+  position: fixed;
+  right: 24px;
+  bottom: 48px;
+  z-index: 600;
+  pointer-events: auto;
+}
+/* The space under the bubble belongs to it, so the mouse can cross from the button to the links. */
+.build-bubble {
   position: absolute;
-  right: -1.5px;
-  bottom: calc(100% + 10px);
+  right: 0;
+  bottom: 100%;
+  padding-bottom: 10px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+}
+.build-bubble > div {
   width: max-content;
-  max-width: 210px;
+  max-width: 214px;
   padding: 9px 13px;
   border: 1.5px solid var(--color-foreground);
   /* Uneven corners, like the hand drawn boxes on the canvas. */
   border-radius: 10px 12px 3px 11px / 11px 10px 4px 12px;
   background: var(--color-background);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  font-family: var(--font-loranthus);
   font-size: 13px;
   line-height: 1.4;
-  text-align: left;
-  white-space: normal;
   text-wrap: balance;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(4px);
-  transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
 }
-.build-button[data-tooltip]:focus-visible::after {
+.build-bubble-last {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid #e0e0e0;
+  white-space: nowrap;
+}
+.build-bubble-last :is(a, button) {
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.build-bubble-last :is(a, button):hover { text-decoration-thickness: 2px; }
+.build-float:has(:focus-visible) .build-bubble {
   opacity: 1;
   visibility: visible;
   transform: none;
 }
 @media (hover: hover) {
-  .build-button[data-tooltip]:hover::after {
+  .build-float:hover .build-bubble {
     opacity: 1;
     visibility: visible;
     transform: none;

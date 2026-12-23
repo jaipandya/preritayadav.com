@@ -31,6 +31,15 @@ export function markBuilt() {
   notify();
 }
 
+/** Forgets the build, so the rendered pages go back to "not built yet". Edits on the canvas are not touched. */
+export function clearBuilt() {
+  builtInMemory = false;
+  try {
+    localStorage.removeItem(BUILD_DONE_KEY);
+  } catch {}
+  notify();
+}
+
 /** Called when a build finishes here and, through the `storage` event, on changes from other tabs. */
 export function subscribeBuildFlag(listener: () => void) {
   listeners.add(listener);

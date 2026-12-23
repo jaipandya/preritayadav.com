@@ -11,6 +11,7 @@ import {
 } from "@/lib/canvas";
 import { wobblyRect } from "@/lib/variationSeed";
 import { colors } from "@/lib/colors";
+import { ContactSketch } from "./ContactSketch";
 
 type BrowserFrameShape = CanvasShape<"browser-frame">;
 
@@ -112,6 +113,7 @@ export class BrowserFrameShapeUtil extends ShapeUtil<BrowserFrameShape> {
           {contentType === "iframe" && src && (
             <iframe src={src} style={{ width: "100%", height: "100%", border: "none" }} title="Preview" />
           )}
+          {contentType === "contact-sketch" && <ContactSketch />}
           {contentType === "placeholder" && (
             <div
               style={{

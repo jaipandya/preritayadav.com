@@ -228,7 +228,7 @@ It renders no element of its own. Ids must match the ones the layout creator gav
 Saved canvases only get bindings (and new shapes) when they are created, so every page that has bindings carries a layout version in its page key:
 
 - Work items: `layoutVersion` in `lib/workData.ts` (page key `work-<slug>-v<n>`).
-- Static pages: `landing-v5`, `about-v3`, `contact-v4`, `work-listing-v4` (set in each `components/canvas/pages/*Canvas.tsx`).
+- Static pages: `landing-v5`, `about-v3`, `contact-v5`, `work-listing-v4` (set in each `components/canvas/pages/*Canvas.tsx`).
 
 Adding or removing an item id (`withItem`) is a structure change too: older canvases have no `itemKeys` record, so deleting on them would hide nothing.
 

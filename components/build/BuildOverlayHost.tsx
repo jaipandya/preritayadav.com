@@ -3,6 +3,7 @@ import { dismissBuild, takeTrigger, useBuildSession } from "@/lib/buildSession";
 import { commitOverridesFromCanvases } from "@/lib/contentOverrides";
 import { navigate, usePathname } from "@/lib/navigation";
 import { buildGate } from "@/lib/renderedChrome";
+import { renderedPath } from "@/lib/renderedPath";
 import { BuildWindow } from "./BuildWindow";
 
 /**
@@ -38,7 +39,7 @@ export function BuildOverlayHost() {
     dismissBuild();
     // Already on /rendered (the gate): the flag is set, so ending the session reveals the page in place.
     if (onRendered) return;
-    navigate(`/rendered${pathname === "/" ? "" : pathname}`);
+    navigate(renderedPath(pathname));
   }, [pathname, onRendered]);
 
   // A build that ends while the modal is hidden is announced, since nothing else on screen is read out.

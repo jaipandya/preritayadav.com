@@ -85,16 +85,16 @@ export function createContactLayout(editor: Editor) {
 
   y += 200;
 
-  // Decorative browser frame
+  // Wireframe of the finished page
   editor.createShape({
     type: "browser-frame",
     x: LEFT_PAD,
     y,
     props: {
       w: CANVAS_W - LEFT_PAD * 2,
-      h: 200,
+      h: 260,
       url: "preritayadav.com/contact",
-      contentType: "placeholder",
+      contentType: "contact-sketch",
       src: "",
     },
     meta: {

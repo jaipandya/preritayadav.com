@@ -12,3 +12,6 @@ export const socials = [
 ];
 
 export const contactBackLabel = "\u2190 Back home";
+
+/** Handwritten note on the wireframe at the end of the sketch page, one line per item. */
+export const contactSketchNote = ["finished version", "goes here"];

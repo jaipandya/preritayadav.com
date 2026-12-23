@@ -74,9 +74,9 @@ Text edited on the WIP canvas is carried to the rendered site (same browser only
 
 ### Fake build log stays in sync with /rendered
 
-The "build agent" log shown when switching to the rendered site (`BUILD_LINES` and `CACHED_LINES` in `lib/buildLog.ts`) narrates how `/rendered` was built: content counts, layout and design tokens (column width, fonts, colours), components, pages, routes and page counts. It must not drift from what `/rendered` actually is.
+The "build agent" log shown when switching to the rendered site (`buildLines` in `lib/buildLog.ts`) narrates how `/rendered` was built: content counts, layout and design tokens (column width, fonts, colours), components, pages, and what each part of the sketch turns into on the page the visitor is on. It must not drift from what `/rendered` actually is.
 
-Update it when a change to `/rendered` (or the content it reads) makes a line wrong or adds or changes something major. Examples: a work item, page, route or component is added or removed (counts, `[n/N]` page steps, static generation list), the typeface or colour tokens change, the layout or navigation pattern changes. Skip it for small tweaks (spacing, copy edits, bug fixes) that no log line refers to. When you edit it, follow the copywriting rules (no em dashes) and check the numbers against the code, not memory. `tests/buildLog.test.ts` checks the counts, colours, files and pages.
+Update it when a change to `/rendered` (or the content it reads) makes a line wrong or adds or changes something major. Examples: a work item, page, route or component is added or removed (counts, the files it writes), the typeface or colour tokens change, the layout or navigation pattern changes. Skip it for small tweaks (spacing, copy edits, bug fixes) that no log line refers to. When you edit it, follow the copywriting rules (no em dashes) and check the numbers against the code, not memory. `tests/buildLog.test.ts` checks the counts, colours, files and pages.
 
 ### SEO
 

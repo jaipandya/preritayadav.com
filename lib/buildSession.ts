@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { isBuilt, markBuilt } from "@/lib/buildFlag";
+import { markBuilt } from "@/lib/buildFlag";
 
 /**
  * The fake build, kept outside React so it keeps running while the modal is hidden and while the visitor
@@ -8,18 +8,28 @@ import { isBuilt, markBuilt } from "@/lib/buildFlag";
  */
 
 export type BuildPhase = "idle" | "running" | "stopping" | "stopped" | "done";
-export type BuildLine = { text: string; delay: number };
+/** The work an agent does: these lines show a file or command, and a note once it is finished. */
+export type BuildTool = "read" | "set" | "turn" | "write" | "edit" | "run";
+
+export type BuildLine = {
+  kind: BuildTool | "prompt" | "say" | "done" | "stopped";
+  text: string;
+  note?: string;
+  /** The command found something wrong. */
+  failed?: boolean;
+  /** Milliseconds until the next line. */
+  takes: number;
+};
 
 export type BuildSnapshot = {
   phase: BuildPhase;
   /** Whether the modal is showing. A running build can be hidden and keeps going. */
   open: boolean;
-  lines: string[];
+  lines: BuildLine[];
   progress: number;
-  cached: boolean;
 };
 
-const IDLE: BuildSnapshot = { phase: "idle", open: false, lines: [], progress: 0, cached: false };
+const IDLE: BuildSnapshot = { phase: "idle", open: false, lines: [], progress: 0 };
 
 let snapshot: BuildSnapshot = IDLE;
 let timers: ReturnType<typeof setTimeout>[] = [];
@@ -36,12 +46,12 @@ function clearTimers() {
   timers = [];
 }
 
-/** Runs `source` line by line, each after its own delay. */
+/** Runs `source` line by line, each once the one before it is finished. */
 function schedule(source: BuildLine[], onLine: (index: number, line: BuildLine) => void) {
   let at = 0;
   source.forEach((line, i) => {
-    at += line.delay;
     timers.push(setTimeout(() => onLine(i, line), at));
+    at += line.takes;
   });
 }
 
@@ -66,24 +76,21 @@ export function takeTrigger(): HTMLElement | null {
   return el && el.isConnected ? el : null;
 }
 
-export function startBuild(source: BuildLine[], cached: boolean, from: HTMLElement | null) {
+export function startBuild(source: BuildLine[], from: HTMLElement | null) {
   clearTimers();
   trigger = from;
-  update({ phase: "running", open: true, lines: [], progress: 0, cached });
+  update({ phase: "running", open: true, lines: [], progress: 0 });
+  const total = source.reduce((sum, line) => sum + line.takes, 0);
+  let finished = 0;
   schedule(source, (i, line) => {
-    update({
-      lines: [...snapshot.lines, line.text],
-      progress: Math.min(((i + 1) / source.length) * 100, 100),
-    });
+    update({ lines: [...snapshot.lines, line], progress: (finished / total) * 100 });
+    finished += line.takes;
     if (i === source.length - 1) {
-      if (!cached) markBuilt();
+      markBuilt();
       update({ phase: "done" });
     }
   });
 }
-
-/** A build has finished in this browser before (kept in localStorage, see `lib/buildFlag.ts`). */
-export const wasBuiltBefore = isBuilt;
 
 /** Cancels the queued build lines and plays `stopLines`, then ends in "stopped". */
 export function stopBuild(stopLines: BuildLine[]) {
@@ -91,7 +98,7 @@ export function stopBuild(stopLines: BuildLine[]) {
   clearTimers();
   update({ phase: "stopping" });
   schedule(stopLines, (i, line) => {
-    update({ lines: [...snapshot.lines, line.text] });
+    update({ lines: [...snapshot.lines, line] });
     if (i === stopLines.length - 1) update({ phase: "stopped" });
   });
 }

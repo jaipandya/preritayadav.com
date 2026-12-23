@@ -1,8 +1,11 @@
-import { useCallback } from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
+import { clearBuilt, isBuilt, subscribeBuildFlag } from "@/lib/buildFlag";
 import { useBuildSession, type BuildPhase } from "@/lib/buildSession";
 import { colors } from "@/lib/colors";
 import { runBuild } from "@/lib/runBuild";
-import { buildHint } from "@/lib/sketchChrome";
+import { usePathname } from "@/lib/navigation";
+import { renderedPath } from "@/lib/renderedPath";
+import { buildHint, lastBuild } from "@/lib/sketchChrome";
 
 function BuildSpinner({ size }: { size: number }) {
   // Same box as the icons, so swapping them never changes the button's height.
@@ -71,23 +74,20 @@ export function BuildButton({
   const handleClick = useCallback((e: React.MouseEvent<HTMLButtonElement>) => runBuild(e.currentTarget), []);
 
   const iconSize = variant === "floating" ? 14 : 12;
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
-  return (
+  const button = (
     <button
-      className={`build-button ${className}`}
+      ref={buttonRef}
+      className={variant === "floating" ? "build-button" : `build-button ${className}`}
       data-phase={phase}
       data-variant={variant}
       onClick={handleClick}
       aria-label={buttonDescription(phase, progress)}
-      // The floating button shows its own bubble (globals.css). The small one sits in the address bar, with no room for it.
+      // The floating button has its own bubble. The small one sits in the address bar, with no room for it.
       title={variant === "inline" ? buttonDescription(phase, progress) : undefined}
-      data-tooltip={variant === "floating" ? buttonDescription(phase, progress) : undefined}
       style={variant === "floating" ? {
-        position: "fixed",
-        bottom: 48,
-        right: 24,
-        zIndex: 600,
-        pointerEvents: "auto",
+        display: "flex",
         // Compact while idle. It widens once when a build starts, to fit the longest label ("Build stopped"),
         // and keeps that width until the build is dismissed. Content is left aligned, so changing text moves nothing.
         width: idle ? 90 : 146,
@@ -161,5 +161,43 @@ export function BuildButton({
       )}
       <span>{buttonText(phase, progress, variant)}</span>
     </button>
+  );
+
+  if (variant === "inline") return button;
+  return (
+    <div className={`build-float ${className}`}>
+      {button}
+      <BuildBubble phase={phase} progress={progress} onCleared={() => buttonRef.current?.focus({ preventScroll: true })} />
+    </div>
+  );
+}
+
+/** Opens over the Build button on hover and keyboard focus: what the button does, and what to do with the last build. */
+function BuildBubble({ phase, progress, onCleared }: { phase: BuildPhase; progress: number; onCleared: () => void }) {
+  const pathname = usePathname();
+  const built = useSyncExternalStore(subscribeBuildFlag, isBuilt, () => false);
+
+  return (
+    <div className="build-bubble">
+      <div>
+        {/* The button's own label says this to screen readers. */}
+        <p aria-hidden="true">{buttonDescription(phase, progress)}</p>
+        {built && phase === "idle" && (
+          <p className="build-bubble-last">
+            {lastBuild.label}{" "}
+            <a href={renderedPath(pathname)}>{lastBuild.open}</a>
+            <button
+              type="button"
+              onClick={() => {
+                clearBuilt();
+                onCleared();
+              }}
+            >
+              {lastBuild.clear}
+            </button>
+          </p>
+        )}
+      </div>
+    </div>
   );
 }

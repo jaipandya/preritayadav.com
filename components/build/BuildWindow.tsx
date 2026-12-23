@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { STOP_LINES } from "@/lib/buildLog";
-import { dismissBuild, hideBuild, stopBuild, type BuildPhase, type BuildSnapshot } from "@/lib/buildSession";
+import { dismissBuild, hideBuild, stopBuild, type BuildLine, type BuildPhase, type BuildSnapshot, type BuildTool } from "@/lib/buildSession";
 import "./build.css";
 
 const STATUS_TEXT: Record<BuildPhase, string> = {
@@ -11,17 +11,24 @@ const STATUS_TEXT: Record<BuildPhase, string> = {
   done: "Ready",
 };
 
-function lineColor(line: string): string | undefined {
-  if (line.startsWith("■")) return "var(--b-red)";
-  if (line === "^C") return "var(--b-bright)";
-  if (line.startsWith("✓ Build") || line.startsWith("✓ 13 pages")) return "var(--b-gold)";
-  if (line.startsWith("  ✓")) return "var(--b-green)";
-  if (line.startsWith("  →") || line.startsWith("  [")) return "var(--b-blue)";
-  if (line.startsWith("  font-") || line.startsWith("  palette") || line.startsWith("    --r-") || line.startsWith("    sans:") || line.startsWith("    mono:")) return "var(--b-sand)";
-  if (line.startsWith("$") || line.startsWith("  ○")) return "var(--b-dim)";
-  if (line.startsWith("▸")) return "var(--b-bright)";
-  if (line.startsWith("  ƒ") || line.startsWith("  ●")) return "var(--b-blue)";
-  return undefined;
+const VERBS: Record<BuildTool, string> = { read: "Read", set: "Set", turn: "Turn", write: "Write", edit: "Edit", run: "Run" };
+
+function Line({ line, busy }: { line: BuildLine; busy: boolean }) {
+  if (line.kind in VERBS) {
+    return (
+      <div className="build-line build-tool" data-kind={line.kind} data-failed={(!busy && line.failed) || undefined}>
+        {busy ? (
+          <span className="build-spinner" aria-hidden="true" />
+        ) : (
+          <span className="build-tick" aria-hidden="true">{line.failed ? "✕" : "✓"}</span>
+        )}
+        <span className="build-verb">{VERBS[line.kind as BuildTool]}</span>
+        <span className="build-target">{line.text}</span>
+        {!busy && line.note && <span className="build-note">{line.kind === "turn" ? `→ ${line.note}` : line.note}</span>}
+      </div>
+    );
+  }
+  return <div className={`build-line build-${line.kind}`}>{line.text}</div>;
 }
 
 /**
@@ -177,37 +184,12 @@ export function BuildWindow({
             flex: 1,
             overflowY: "auto",
             overflowX: "hidden",
-            padding: "12px 16px",
+            padding: "14px 20px 18px",
           }}
         >
           {lines.map((line, i) => (
-            <div
-              key={i}
-              style={{
-                opacity: line === "" ? 0 : 1,
-                height: line === "" ? 6 : "auto",
-                whiteSpace: "pre-wrap",
-                wordBreak: "break-word",
-                color: lineColor(line),
-                fontWeight: line.startsWith("▸") || line.startsWith("✓") || line.startsWith("■") || line === "^C" ? 600 : 400,
-              }}
-            >
-              {line}
-            </div>
+            <Line key={i} line={line} busy={live && i === lines.length - 1} />
           ))}
-          {live && lines.length > 0 && (
-            <span
-              style={{
-                display: "inline-block",
-                width: 7,
-                height: 14,
-                background: "var(--b-gold)",
-                marginLeft: 2,
-                verticalAlign: "text-bottom",
-                animation: "blink 1s step-end infinite",
-              }}
-            />
-          )}
         </div>
 
         {/* Footer: always there. Stop while building, a disabled spinner while stopping, Close once it has ended. */}

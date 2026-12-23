@@ -5,7 +5,7 @@
   --b-line: #1e1d1a;
   --b-edge: #2e2c28;
   --b-edge-strong: #4a4640;
-  --b-dim: #706c64;
+  --b-dim: #8a857b;
   --b-text: #a8a49b;
   --b-text-strong: #d4d0c8;
   --b-bright: #e8e4dc;
@@ -132,9 +132,52 @@
   .build-btn-primary { order: 1; }
   .build-btn-ghost { order: 2; margin-left: 0; }
 }
-@keyframes blink {
-  50% { opacity: 0; }
+@keyframes build-spin { to { transform: rotate(360deg); } }
+
+/* The log: what the visitor asked, what the agent says, and the work under it. */
+.build-line { overflow-wrap: anywhere; }
+.build-prompt,
+.build-say,
+.build-done,
+.build-stopped { position: relative; padding-left: 20px; }
+.build-prompt::before,
+.build-say::before,
+.build-done::before,
+.build-stopped::before { position: absolute; left: 0; }
+.build-prompt { color: var(--b-dim); }
+.build-prompt::before { content: ">" / ""; }
+.build-say { margin: 14px 0 6px; color: var(--b-bright); text-wrap: pretty; }
+.build-say::before { content: "●" / ""; color: var(--b-gold); }
+.build-done { margin-top: 14px; color: var(--b-gold); font-weight: 600; }
+.build-done::before { content: "✓" / ""; }
+.build-stopped { margin-top: 14px; color: var(--b-red); font-weight: 600; }
+.build-stopped::before { content: "■" / ""; }
+/* A second question in the same log: Stop. */
+.build-line + .build-prompt { margin-top: 14px; }
+.build-tool {
+  display: grid;
+  grid-template-columns: 11px 38px minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 9px;
+  padding: 1px 0 1px 20px;
 }
+.build-tool .build-spinner { align-self: center; border-width: 1.5px; border-color: var(--b-edge-strong); border-top-color: var(--b-gold); }
+.build-tick { color: var(--b-green); }
+.build-tool[data-failed] :is(.build-tick, .build-note) { color: var(--b-red); }
+/* What the agent decides is the point of these lines, so the result stands out. */
+.build-tool:is([data-kind="set"], [data-kind="turn"]) .build-note { color: var(--b-sand); }
+.build-verb { min-width: 5ch; color: var(--b-dim); white-space: nowrap; }
+.build-target { color: var(--b-text-strong); }
+.build-note { color: var(--b-dim); text-align: right; }
+@media (max-width: 640px) {
+  .build-tool { grid-template-columns: 11px max-content minmax(0, 1fr); column-gap: 7px; padding-left: 0; font-size: 12px; }
+  /* No room for the note next to the file name. */
+  .build-note { grid-column: 3 / -1; text-align: left; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .build-line { animation: build-line 0.18s ease-out; }
+}
+@keyframes build-line { from { opacity: 0; transform: translateY(3px); } }
 .build-terminal-scroll::-webkit-scrollbar {
   width: 6px;
 }
