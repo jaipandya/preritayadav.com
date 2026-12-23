@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
 import { colors } from "@/lib/colors";
+import type { DeskSoundName } from "@/lib/recordings";
 
 type ToolbarIconButtonProps = {
   title: string;
   onClick: () => void;
+  /** What it sounds like (lib/interfaceSounds.ts). A tap on wood if left out. */
+  sound?: DeskSoundName;
   children: ReactNode;
   active?: boolean;
   dimmed?: boolean;
@@ -14,6 +17,7 @@ type ToolbarIconButtonProps = {
 export function ToolbarIconButton({
   title,
   onClick,
+  sound,
   children,
   active = false,
   dimmed = false,
@@ -24,6 +28,7 @@ export function ToolbarIconButton({
     <button
       title={title}
       onClick={onClick}
+      data-sound={sound}
       style={{
         width: iconOnly ? 36 : "auto",
         height: 36,

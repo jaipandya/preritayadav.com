@@ -1,8 +1,4 @@
-import { SOUND_DESIGNS, renderSound, type SoundType } from "./soundDesign";
-
 const STORAGE_KEY = "sounds-enabled";
-/** Fastest repeat, in ms, of sounds that follow typing and dragging. */
-const MIN_GAP: Partial<Record<SoundType, number>> = { type: 40, draw: 90, erase: 110 };
 /** The sound card is let go after this long without a sound, which saves battery. */
 const IDLE_MS = 20_000;
 /** A sound that could not start within this time would no longer fit the action. */
@@ -10,15 +6,13 @@ const LATE_MS = 150;
 const GESTURES = ["pointerup", "touchend", "keydown"] as const;
 
 /**
- * Plays the interface sounds (lib/soundDesign.ts) with the Web Audio API: no files to load, no delay.
+ * Turns sound on and off, and holds the Web Audio output that lib/foley.ts plays through.
  * One audio context for the whole visit. Browsers only allow it after a click, tap or key, so it is made then.
  */
 class SoundManager {
   private _enabled = true;
   private context?: AudioContext;
   private output?: AudioNode;
-  private takes = new Map<SoundType, AudioBuffer[]>();
-  private last = new Map<SoundType, number>();
   private idle?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -64,45 +58,25 @@ class SoundManager {
       limiter.connect(this.context.destination);
       this.output = limiter;
     }
-    clearTimeout(this.idle);
-    this.idle = setTimeout(() => void this.context?.suspend().catch(() => {}), IDLE_MS);
+    this.keepAwake();
     if (this.context.state !== "running") await this.context.resume().catch(() => {});
     return this.context.state === "running" ? this.context : undefined;
   }
 
-  private buffer(context: AudioContext, type: SoundType): AudioBuffer {
-    let takes = this.takes.get(type);
-    if (!takes) {
-      takes = Array.from({ length: SOUND_DESIGNS[type].takes ?? 1 }, (_, take) => {
-        const channels = renderSound(type, context.sampleRate, take);
-        const buffer = context.createBuffer(2, channels[0].length, context.sampleRate);
-        channels.forEach((samples, i) => buffer.getChannelData(i).set(samples));
-        return buffer;
-      });
-      this.takes.set(type, takes);
-    }
-    // Go round the takes, so the same one never plays twice in a row.
-    takes.push(takes.shift()!);
-    return takes[0];
+  /** Something is still sounding: start counting to `IDLE_MS` again. */
+  keepAwake() {
+    clearTimeout(this.idle);
+    this.idle = setTimeout(() => void this.context?.suspend().catch(() => {}), IDLE_MS);
   }
 
-  play(type: SoundType) {
+  /** Make a sound now, if sound is on and the browser allows it. Connect it to `output`. */
+  use(make: (context: AudioContext, output: AudioNode) => void) {
     if (!this._enabled || typeof window === "undefined") return;
     const asked = performance.now();
-    if (asked - (this.last.get(type) ?? -Infinity) < (MIN_GAP[type] ?? 0)) return;
-    this.last.set(type, asked);
     void this.wake().then((context) => {
-      if (!context || performance.now() - asked > LATE_MS) return;
-      const source = new AudioBufferSourceNode(context, { buffer: this.buffer(context, type) });
-      source.connect(this.output!);
-      source.start();
+      if (context && performance.now() - asked <= LATE_MS) make(context, this.output!);
     });
   }
 }
 
 export const sounds = new SoundManager();
-
-/** Wraps a click handler to play a sound before the action. */
-export function withSound(type: SoundType, fn: () => void): () => void {
-  return () => { sounds.play(type); fn(); };
-}

@@ -10,8 +10,9 @@ import { canvasImageUrl } from "@/components/shapes/CanvasImageShapeUtil";
 import { getHref, isNavigable } from "@/lib/canvasMeta";
 import { BOUND_KEYS_META, ITEM_KEYS_META, boundKeysOf, itemKeysOf } from "@/lib/contentOverrides";
 import { CANVAS_W } from "@/lib/layoutHelpers";
-import { sounds } from "@/lib/sounds";
 import { attachCanvasSounds } from "@/lib/canvasSounds";
+import { desk } from "@/lib/foley";
+import { attachInterfaceSounds, linkSound } from "@/lib/interfaceSounds";
 
 const DRAG_THRESHOLD = 5;
 
@@ -114,7 +115,7 @@ export function WipCanvas({
       document.addEventListener("keydown", handleKeyDown);
       cleanups.push(() => document.removeEventListener("keydown", handleKeyDown));
 
-      cleanups.push(attachCanvasSounds(editor));
+      cleanups.push(attachCanvasSounds(editor), attachInterfaceSounds());
       warmCanvasImages(editor);
 
       // Listen for pointer events to handle navigation in browse mode
@@ -136,6 +137,7 @@ export function WipCanvas({
           // Start loading the next page while the pointer is on its link (production only).
           for (const s of shapesAtPoint) {
             const href = getHref(s);
+            if (href) desk.ready();
             if (href && href.startsWith("/") && !prefetched.current.has(href)) {
               prefetched.current.add(href);
               prefetchPage(href);
@@ -155,12 +157,6 @@ export function WipCanvas({
         }
 
         if (event.name === "pointer_up") {
-          const toolId = editor.getCurrentToolId();
-          if (toolId === "select" && editor.getSelectedShapeIds().length > 0) {
-            sounds.play("select");
-          } else if (toolId === "text") {
-            sounds.play("text-begin");
-          }
           if (editor.getCurrentToolId() !== "browse") return;
           if (!pointerDownPos.current) return;
 
@@ -179,7 +175,7 @@ export function WipCanvas({
           for (const shape of shapesAtPoint) {
             const href = getHref(shape);
             if (href) {
-              sounds.play("navigate");
+              desk.play(linkSound(href));
               if (href.startsWith("mailto:") || href.startsWith("http")) {
                 window.open(href, href.startsWith("mailto:") ? "_self" : "_blank");
               } else {

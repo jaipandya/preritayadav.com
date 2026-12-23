@@ -109,6 +109,7 @@ export function BuildButton({
       data-phase={phase}
       data-variant={variant}
       onClick={handleClick}
+      data-sound="switch"
       aria-label={buttonDescription(phase, progress)}
       aria-expanded={showMenu || undefined}
       // The floating button has its own bubble. The small one sits in the address bar, with no room for it.
@@ -207,9 +208,9 @@ export function BuildButton({
 function BuildMenu({ onBuild, onClear }: { onBuild: () => void; onClear: () => void }) {
   return (
     <div className="build-menu">
-      <button type="button" onClick={onBuild}>{buildMenu.again}</button>
+      <button type="button" data-sound="switch" onClick={onBuild}>{buildMenu.again}</button>
       <a href={renderedPath(usePathname())}>{buildMenu.open}</a>
-      <button type="button" onClick={onClear}>{buildMenu.clear}</button>
+      <button type="button" data-sound="crush" onClick={onClear}>{buildMenu.clear}</button>
     </div>
   );
 }
@@ -227,7 +228,7 @@ function BuildBubble({ description, hasLastBuild, onClear }: { description: stri
           <p className="build-bubble-last">
             {lastBuild.label}{" "}
             <a href={renderedPath(pathname)}>{lastBuild.open}</a>
-            <button type="button" onClick={onClear}>{lastBuild.clear}</button>
+            <button type="button" data-sound="crush" onClick={onClear}>{lastBuild.clear}</button>
           </p>
         )}
       </div>

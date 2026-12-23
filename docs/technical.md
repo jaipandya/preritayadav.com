@@ -137,7 +137,7 @@ The toolbar offers `browse`, `select`, `draw`, `text` and `eraser`, plus undo, r
 
 ## Sounds
 
-The interface sounds are computed in the browser, not stored as files. `lib/soundDesign.ts` describes each one (notes, decay, noise) and `lib/sounds.ts` plays them with the Web Audio API. Play one with `sounds.play("menu")` or `withSound`. `tests/soundDesign.test.ts` checks that none clicks, is too loud or falls outside what small speakers can play. The speaker button in the toolbar turns them off.
+Everything on the sketch site sounds like something on a desk. Links turn a page, buttons tap on wood, tools sound like the thing they stand for, Reset crumples paper, and drawing, erasing and typing have their own sounds. `lib/interfaceSounds.ts` covers every link and button with one set of listeners: a new one needs nothing, or a `data-sound` name to choose. The rendered site has no speaker button, so it stays silent. The sounds are real recordings in `public/sounds/`, all CC0 (sources in `lib/recordings.ts`), and each file is downloaded only when it is about to be needed. `lib/foley.ts` plays them: chalk and eraser follow the speed and pressure of the hand, and every key of the keyboard has its own sound. `lib/canvasSounds.ts` connects them to the canvas, `lib/sounds.ts` holds the on and off switch (the speaker button in the toolbar). `tests/recordings.test.ts` checks how they follow the hand.
 
 ---
 

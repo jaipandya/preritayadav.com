@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { track, useEditor, type ToolId } from "@/lib/canvas";
-import { sounds, withSound } from "@/lib/sounds";
 import { useSoundEnabled } from "@/lib/useSoundEnabled";
 import { ToolbarIconButton } from "@/components/canvas/ToolbarIconButton";
 import {
@@ -17,13 +16,15 @@ import {
   UndoIcon,
 } from "@/components/canvas/toolbarIcons";
 import { colors } from "@/lib/colors";
+import type { DeskSoundName } from "@/lib/recordings";
 
-const toolItems: { id: ToolId; label: string; icon: ReactNode }[] = [
-  { id: "browse", label: "Browse", icon: <BrowseIcon /> },
-  { id: "select", label: "Select", icon: <SelectIcon /> },
-  { id: "draw", label: "Draw", icon: <DrawIcon /> },
-  { id: "text", label: "Text", icon: <TextIcon /> },
-  { id: "eraser", label: "Eraser", icon: <EraserIcon /> },
+/** Picking a tool sounds like picking up the thing it stands for. */
+const toolItems: { id: ToolId; label: string; icon: ReactNode; sound: DeskSoundName }[] = [
+  { id: "browse", label: "Browse", icon: <BrowseIcon />, sound: "tap" },
+  { id: "select", label: "Select", icon: <SelectIcon />, sound: "wood" },
+  { id: "draw", label: "Draw", icon: <DrawIcon />, sound: "pencil" },
+  { id: "text", label: "Text", icon: <TextIcon />, sound: "click" },
+  { id: "eraser", label: "Eraser", icon: <EraserIcon />, sound: "soft" },
 ];
 
 export const CanvasUI = track(function CanvasUI({
@@ -82,7 +83,7 @@ export const CanvasUI = track(function CanvasUI({
       {showEdit && (
         <button
           className="canvas-ui-toolbar"
-          onClick={withSound("text-begin", startEditing)}
+          onClick={startEditing}
           onPointerDown={(e) => e.stopPropagation()}
           style={{
             position: "fixed",
@@ -130,7 +131,8 @@ export const CanvasUI = track(function CanvasUI({
         <ToolbarIconButton
           key={tool.id}
           title={tool.label}
-          onClick={withSound("tool", () => editor.setCurrentTool(tool.id))}
+          onClick={() => editor.setCurrentTool(tool.id)}
+          sound={tool.sound}
           active={currentTool === tool.id}
         >
           {tool.icon}
@@ -141,13 +143,15 @@ export const CanvasUI = track(function CanvasUI({
 
       <ToolbarIconButton
         title="Undo"
-        onClick={withSound("undo", () => editor.undo())}
+        onClick={() => editor.undo()}
+        sound="flick"
       >
         <UndoIcon />
       </ToolbarIconButton>
       <ToolbarIconButton
         title="Redo"
-        onClick={withSound("redo", () => editor.redo())}
+        onClick={() => editor.redo()}
+        sound="flick"
       >
         <RedoIcon />
       </ToolbarIconButton>
@@ -156,7 +160,8 @@ export const CanvasUI = track(function CanvasUI({
 
       <ToolbarIconButton
         title="Reset to default"
-        onClick={withSound("reset", onReset)}
+        onClick={onReset}
+        sound="crumple"
         iconOnly={isMobile}
       >
         {isMobile ? <ResetIcon /> : "Reset"}
@@ -166,16 +171,8 @@ export const CanvasUI = track(function CanvasUI({
 
       <ToolbarIconButton
         title={soundEnabled ? "Mute sounds" : "Unmute sounds"}
-        onClick={() => {
-          if (soundEnabled) {
-            // Playing mute before toggle so the sound plays under the still-enabled gate.
-            sounds.play("mute");
-            toggleSound();
-          } else {
-            toggleSound();
-            sounds.play("unmute");
-          }
-        }}
+        onClick={toggleSound}
+        sound="switch"
         dimmed={!soundEnabled}
       >
         {soundEnabled ? <SpeakerOnIcon /> : <SpeakerOffIcon />}

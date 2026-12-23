@@ -251,36 +251,68 @@ describe.skipIf(!SITE)("in Chrome", () => {
     expect(errors).toEqual([]);
   });
 
-  test("tools make a sound, until sound is turned off", async () => {
+  test("links, tools, drawing, erasing and typing make a sound, until sound is turned off", async () => {
     await openCanvas("/");
     await evaluate(`
       window.played = [];
       const start = AudioBufferSourceNode.prototype.start;
-      AudioBufferSourceNode.prototype.start = function () {
-        played.push({ seconds: this.buffer.duration, rate: this.buffer.sampleRate === this.context.sampleRate, state: this.context.state });
-        return start.call(this);
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        played.push({ loop: this.loop, state: this.context.state, at: args[1] });
+        return start.apply(this, args);
       }`);
     const press = async (label: string) => {
       const { x, y } = await center(`[...document.querySelectorAll("button")].find((b) => b.checkVisibility() && new RegExp(${JSON.stringify(label)}, "i").test(b.ariaLabel || b.title))`);
       await drag([x, y]);
     };
-    await press("^draw");
-    await until("played.length === 1");
-    expect(await evaluate("played[0].rate && played[0].state")).toBe("running");
-    // The Meta menu: one sound to open it, another to close it.
+    const loaded = () => requests.filter((url) => url.includes("/sounds/")).map((url) => url.split("/").pop());
+    // Wait for the recording to arrive and be decoded.
+    const ready = async (file: string) => {
+      for (let i = 0; i < 60 && !loaded().includes(file); i++) await Bun.sleep(50);
+      expect(loaded()).toContain(file);
+      await Bun.sleep(400);
+    };
+    const count = () => evaluate<number>("played.length");
+    // Nothing is downloaded before it is needed. The menu brings the desk sounds.
+    expect(loaded()).toEqual([]);
     const meta = await center(`[...document.querySelectorAll("nav button")].find((b) => b.checkVisibility() && /Meta/.test(b.textContent))`);
     await drag([meta.x, meta.y]);
-    await until("played.length === 2 && document.querySelector('nav a[href=\"/meta/typography\"]')");
+    await until(`document.querySelector('nav a[href="/meta/typography"]')`);
+    await ready("desk.mp3");
+    expect(loaded()).toEqual(["desk.mp3"]);
+    let before = await count();
     await drag([meta.x, meta.y]);
-    await until("played.length === 3 && played[1].seconds !== played[2].seconds");
-    expect(requests.filter((url) => url.includes("/sounds/"))).toEqual([]);
+    await until(`played.length === ${before + 1}`);
+
+    await press("^draw");
+    await until(`played.length === ${before + 2}`);
+    // Picking a pencil is not the sound of a menu.
+    expect(await evaluate("Math.abs(played.at(-1).at - played.at(-2).at) > 0.05")).toBe(true);
+    await ready("chalk.mp3");
+    await drag([900, 420], [920, 440], [950, 430]);
+    await until(`played.length === ${before + 3}`);
+    expect(await evaluate("played.at(-1).loop && played.at(-1).state")).toBe("running");
+
+    await press("^eraser");
+    await ready("eraser.mp3");
+    await drag([1000, 600], [1020, 610]);
+    await until(`played.length === ${before + 5}`);
+
+    await press("^text");
+    await ready("keyboard.mp3");
+    await drag([900, 480]);
+    await until("document.activeElement.tagName === 'TEXTAREA'");
+    before = await count();
+    // Down and up.
+    await key("h");
+    await until(`played.length === ${before + 2}`);
+
     await press("sound|mute");
     await until("localStorage.getItem('sounds-enabled') === 'false'");
+    await press("^draw");
+    await drag([900, 520], [920, 540], [950, 530]);
     await Bun.sleep(300);
-    const before = await evaluate<number>("played.length");
-    await press("^select");
-    await Bun.sleep(300);
-    expect(await evaluate("played.length")).toBe(before);
+    // Only the switch itself.
+    expect(await count()).toBe(before + 3);
     expect(errors).toEqual([]);
   });
 
