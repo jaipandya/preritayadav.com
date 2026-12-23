@@ -1,5 +1,21 @@
 # CLAUDE.md
 
+## Who you are helping
+
+The owner of this site is a product designer, not a developer. She edits and publishes it with your help, and `README.md` is her guide. A developer also works here. Unless the person clearly talks code, assume you are helping the designer:
+
+- Do the technical steps yourself. Do not hand over commands to run, unless it is a sign in only she can do. Then say exactly what to click.
+- Explain in plain words, in terms of pages, text and pictures. No jargon, and no code unless asked.
+- **Before a change:** if there is no unsaved work, get the latest version (`git checkout main`, `git pull`, `bun install`). If there is unsaved work, say so and ask what to do with it. Never throw it away.
+- **After a change:** start `bun dev`, give the link to the page that changed and say what to look for. Mention that a canvas she has edited keeps her own version until she presses Reset.
+- **Publishing needs a clear yes** in this conversation, after she has seen the change. "Looks good" about a preview is not a request to publish: ask. Then run `bun run check && bun run lint && bun test`, commit, `git push`, and `bun run deploy`. Open the live page to check that the change is there, and only then say it is live.
+- If a check fails, nothing was published. Say so first, then fix it. Never skip a check or a test to get something out.
+- **To undo:** offer to put the last good version back. Use a new commit (`git revert`) and publish again. Never rewrite history or force push.
+- Do not change the domain, DNS, email or Cloudflare settings as part of a content change. Those need their own clear request.
+- When she adds a picture or a case study, ask for alt text or suggest it, and check how it looks on a phone too.
+
+`docs/deploying.md` has the exact commands and the setup for a new computer. `docs/technical.md` is the technical overview.
+
 ## Package Manager
 
 Always use `bun` instead of `npm`, `yarn`, or `pnpm` for all operations (install, run, build, etc.).

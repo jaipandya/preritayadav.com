@@ -1,5 +1,7 @@
 # Publishing changes to preritayadav.com
 
+The exact steps, for a developer or for Claude. The [README](../README.md) explains the same in plain language.
+
 There are two ways. Pick the one you like, and switch whenever you want.
 
 | | From your computer | From GitHub |
@@ -14,10 +16,11 @@ You need access to two things: this GitHub repository, and the Cloudflare accoun
 
 ### Once, on a new computer
 
-1. Install [Node.js](https://nodejs.org) (version 24) and [Bun](https://bun.sh).
+1. Install [Node.js](https://nodejs.org) (version 24), [Bun](https://bun.sh), Git and the [GitHub CLI](https://cli.github.com).
 2. Open the Terminal app and get the code:
 
    ```bash
+   gh auth login   # or any other way to sign in to GitHub: needed to save changes
    git clone https://github.com/jaipandya/preritayadav.com.git
    cd preritayadav.com
    bun install
