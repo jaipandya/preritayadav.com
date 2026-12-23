@@ -39,6 +39,7 @@ Always check for existing shared hooks, helpers, and components before writing n
 - **Layout helpers** — `lib/layoutHelpers.ts` exports `CANVAS_W`, `LEFT_PAD`, `centerCamera`, and `createBackButton`. Use these in all layout creators instead of duplicating constants or boilerplate.
 - **Page layouts**: `src/layouts/Sketch.astro` gives every canvas page its accessible nav, sr-only semantic HTML article and canvas. `src/layouts/Rendered.astro` does the same for rendered pages. Both use `Base.astro` (head, SEO tags). Use them for any new page instead of assembling the pieces manually.
 - **React on a page**: a page's React part is an island (`components/canvas/pages/*Canvas.tsx`, `components/rendered/pages/*Page.tsx`). Wrap its root in `components/ui/Island.tsx`, and use `usePathname` and `navigate` from `lib/navigation.ts`.
+- **Colours**: the sketch site takes its colours from `lib/colors.ts`, the rendered site from the `--r-*` variables. Do not type a colour value in a component.
 - **Images**: use `components/ui/Img.tsx` for `<img>`. It picks a size made by `scripts/generate-images.ts`.
 
 ### Single source of truth for page content
@@ -73,9 +74,9 @@ Text edited on the WIP canvas is carried to the rendered site (same browser only
 
 ### Fake build log stays in sync with /rendered
 
-The "build agent" log shown when switching to the rendered site (`BUILD_LINES` and `CACHED_LINES` in `components/ui/BuildOverlay.tsx`) narrates how `/rendered` was built: content counts, layout and design tokens (column width, fonts, colours), components, pages, routes and page counts. It must not drift from what `/rendered` actually is.
+The "build agent" log shown when switching to the rendered site (`BUILD_LINES` and `CACHED_LINES` in `lib/buildLog.ts`) narrates how `/rendered` was built: content counts, layout and design tokens (column width, fonts, colours), components, pages, routes and page counts. It must not drift from what `/rendered` actually is.
 
-Update it when a change to `/rendered` (or the content it reads) makes a line wrong or adds or changes something major. Examples: a work item, page, route or component is added or removed (counts, `[n/N]` page steps, static generation list), the typeface or colour tokens change, the layout or navigation pattern changes. Skip it for small tweaks (spacing, copy edits, bug fixes) that no log line refers to. When you edit it, follow the copywriting rules (no em dashes) and check the numbers against the code, not memory.
+Update it when a change to `/rendered` (or the content it reads) makes a line wrong or adds or changes something major. Examples: a work item, page, route or component is added or removed (counts, `[n/N]` page steps, static generation list), the typeface or colour tokens change, the layout or navigation pattern changes. Skip it for small tweaks (spacing, copy edits, bug fixes) that no log line refers to. When you edit it, follow the copywriting rules (no em dashes) and check the numbers against the code, not memory. `tests/buildLog.test.ts` checks the counts, colours, files and pages.
 
 ### SEO
 

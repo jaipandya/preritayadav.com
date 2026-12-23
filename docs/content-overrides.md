@@ -35,7 +35,7 @@ Files:
 | `components/rendered/Content.tsx` | `Content`, `ContentParagraphs`, `ContentList`, `ContentLines`, `ContentEmailLink`, `CardTitle`: the client leaves every rendered page uses for content text. |
 | `lib/caseStudySections.ts` | Ordered sections of a case study with the content key and default of every heading and body, per `layoutFormat`. Mirrors `createWorkDetailLayout.ts`; `tests/caseStudySections.test.ts` fails if the two drift apart. |
 | `lib/workPageContent.ts` | Default labels of a case study page (headings, Role/Duration/Tools, buttons). |
-| `components/ui/BuildOverlay.tsx` | `BuildButton` calls `commitOverridesFromCanvases()` on click and again on "Visit rendered page". |
+| `lib/runBuild.ts`, `components/build/` | `runBuild` calls `commitOverridesFromCanvases()` on click and again on "Visit rendered page". |
 | `components/canvas/useCanvasPersistence.ts` | `reset` also clears overrides (the canvas is rebuilt in place, no page reload). Older-version canvases are pruned on load. |
 
 Design decisions:

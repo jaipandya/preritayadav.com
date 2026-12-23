@@ -4,7 +4,7 @@ import { isBuilt, markBuilt } from "@/lib/buildFlag";
 /**
  * The fake build, kept outside React so it keeps running while the modal is hidden and while the visitor
  * moves between pages of the sketch. Both Build buttons (floating on desktop, inline on phones) and the modal
- * read it with `useBuildSession`. The log lines live in `components/ui/BuildOverlay.tsx` and are passed in.
+ * read it with `useBuildSession`. The log lines live in `lib/buildLog.ts` and are passed in.
  */
 
 export type BuildPhase = "idle" | "running" | "stopping" | "stopped" | "done";

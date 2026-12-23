@@ -1,0 +1,26 @@
+# Looks at the live site every hour. GitHub emails when a run fails.
+name: Live site
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  up:
+    name: The live site answers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Open the main pages
+        run: |
+          get() { curl -sSf --retry 4 --retry-delay 20 --retry-all-errors --max-time 20 "$@"; }
+          for path in / /work /about /contact /rendered; do
+            get "https://preritayadav.com$path" | grep "Prerita" > /dev/null || { echo "::error::$path is not right"; exit 1; }
+            echo "ok $path"
+          done
+          to=$(get -o /dev/null -w '%{redirect_url}' https://www.preritayadav.com/)
+          [ "$to" = "https://preritayadav.com/" ] || { echo "::error::www goes to '$to'"; exit 1; }
+          echo "ok www"

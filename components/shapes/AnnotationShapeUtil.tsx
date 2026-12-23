@@ -15,6 +15,7 @@ import { seededRandom } from "@/lib/variationSeed";
 import { useCallback, useRef } from "react";
 import { isNavigable } from "@/lib/canvasMeta";
 import { useShapeHover, useFocusOnEdit } from "@/lib/useShapeInteraction";
+import { colors } from "@/lib/colors";
 
 type AnnotationShape = CanvasShape<"annotation">;
 
@@ -106,13 +107,13 @@ function AnnotationComponent({ shape }: { shape: AnnotationShape }) {
             lineHeight: dynamicLineHeight,
             fontFamily: "'Loranthus', sans-serif",
             border: "none",
-            outline: "1px dashed #999",
+            outline: `1px dashed ${colors.editing}`,
             background: "rgba(255,255,200,0.15)",
             resize: "none",
             padding: 0,
             margin: 0,
             whiteSpace: "pre-wrap",
-            color: "#1a1a1a",
+            color: colors.ink,
           }}
         />
       ) : (
@@ -140,7 +141,7 @@ function AnnotationComponent({ shape }: { shape: AnnotationShape }) {
           height={h}
           style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}
         >
-          <path d={arrowPath} fill="none" stroke="#1a1a1a" strokeWidth={1.5} strokeLinecap="round" />
+          <path d={arrowPath} fill="none" stroke={colors.ink} strokeWidth={1.5} strokeLinecap="round" />
         </svg>
       )}
     </HTMLContainer>

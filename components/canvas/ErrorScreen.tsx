@@ -1,4 +1,5 @@
 import { BrowserChrome } from "@/components/canvas/BrowserChrome";
+import { colors } from "@/lib/colors";
 
 /** Shown instead of the canvas if it throws. */
 export function ErrorScreen({ onRetry }: { onRetry: () => void }) {
@@ -29,7 +30,7 @@ export function ErrorScreen({ onRetry }: { onRetry: () => void }) {
               fontSize: 16,
               fontFamily: "'Loranthus', sans-serif",
               background: "none",
-              border: "1.5px solid #1a1a1a",
+              border: `1.5px solid ${colors.ink}`,
               borderRadius: 6,
               cursor: "pointer",
             }}

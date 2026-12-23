@@ -157,6 +157,8 @@ describe.skipIf(!SITE)("in Chrome", () => {
       expect(errors).toEqual([]);
       // Quickdraw's own font is never used here, so it must not be downloaded.
       expect(requests.filter((r) => /baskerville/i.test(r))).toEqual([]);
+      // Only the Latin half of the handwriting font: the rest is for visitors who type other letters.
+      expect(requests.filter((r) => r.includes("/fonts/")).map((r) => r.split("/").at(-1))).toEqual(["loranthus-latin.woff2"]);
     }
   );
 

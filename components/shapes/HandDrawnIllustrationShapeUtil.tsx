@@ -10,10 +10,11 @@ import {
   resizeBox,
 } from "@/lib/canvas";
 import { wobblyCircle, wobblyLine, wobblyRect, seededRandom } from "@/lib/variationSeed";
+import { colors } from "@/lib/colors";
 
 type IllustrationShape = CanvasShape<"hand-drawn-illustration">;
 
-const stroke = "#1a1a1a";
+const stroke = colors.ink;
 const sw = 1.3;
 
 /** Bank / finance: classical building with columns */

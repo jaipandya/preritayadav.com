@@ -10,6 +10,7 @@ import {
   resizeBox,
 } from "@/lib/canvas";
 import { wobblyCircle, seededRandom } from "@/lib/variationSeed";
+import { colors } from "@/lib/colors";
 
 type TeamAvatarsShape = CanvasShape<"team-avatars">;
 
@@ -70,16 +71,16 @@ export class TeamAvatarsShapeUtil extends ShapeUtil<TeamAvatarsShape> {
 
       return (
         <g key={i}>
-          <path d={circlePath} fill="none" stroke="#1a1a1a" strokeWidth={1.5} />
-          <circle cx={eyeL.x} cy={eyeL.y} r={2} fill="#1a1a1a" />
-          <circle cx={eyeR.x} cy={eyeR.y} r={2} fill="#1a1a1a" />
+          <path d={circlePath} fill="none" stroke={colors.ink} strokeWidth={1.5} />
+          <circle cx={eyeL.x} cy={eyeL.y} r={2} fill={colors.ink} />
+          <circle cx={eyeR.x} cy={eyeR.y} r={2} fill={colors.ink} />
           {smile ? (
             <path
               d={`M ${cx - 6} ${mouthY} Q ${cx} ${mouthY + 5} ${cx + 6} ${mouthY}`}
-              fill="none" stroke="#1a1a1a" strokeWidth={1}
+              fill="none" stroke={colors.ink} strokeWidth={1}
             />
           ) : (
-            <line x1={cx - 5} y1={mouthY} x2={cx + 5} y2={mouthY} stroke="#1a1a1a" strokeWidth={1} />
+            <line x1={cx - 5} y1={mouthY} x2={cx + 5} y2={mouthY} stroke={colors.ink} strokeWidth={1} />
           )}
         </g>
       );
@@ -96,8 +97,8 @@ export class TeamAvatarsShapeUtil extends ShapeUtil<TeamAvatarsShape> {
         }}
       >
         <div style={{ padding: "12px 0" }}>
-          <div style={{ fontSize: 14, color: "#1a1a1a", marginBottom: 4, fontWeight: 500 }}>{title}</div>
-          <div style={{ fontSize: 13, color: "#1a1a1a" }}>{subtitle}</div>
+          <div style={{ fontSize: 14, color: colors.ink, marginBottom: 4, fontWeight: 500 }}>{title}</div>
+          <div style={{ fontSize: 13, color: colors.ink }}>{subtitle}</div>
         </div>
         <svg width={w} height={h} style={{ position: "absolute", top: 0, left: 0 }}>
           {avatars}

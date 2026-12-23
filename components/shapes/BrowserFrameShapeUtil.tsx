@@ -10,6 +10,7 @@ import {
   resizeBox,
 } from "@/lib/canvas";
 import { wobblyRect } from "@/lib/variationSeed";
+import { colors } from "@/lib/colors";
 
 type BrowserFrameShape = CanvasShape<"browser-frame">;
 
@@ -68,11 +69,11 @@ export class BrowserFrameShapeUtil extends ShapeUtil<BrowserFrameShape> {
         }}
       >
         <svg width={w} height={h} style={{ position: "absolute", top: 0, left: 0 }}>
-          <path d={borderPath} fill="none" stroke="#1a1a1a" strokeWidth={1.5} />
-          <line x1={0} y1={chromeH} x2={w} y2={chromeH} stroke="#1a1a1a" strokeWidth={1} />
-          <circle cx={16} cy={chromeH / 2} r={4} fill="none" stroke="#1a1a1a" strokeWidth={1} />
-          <circle cx={30} cy={chromeH / 2} r={4} fill="none" stroke="#1a1a1a" strokeWidth={1} />
-          <circle cx={44} cy={chromeH / 2} r={4} fill="none" stroke="#1a1a1a" strokeWidth={1} />
+          <path d={borderPath} fill="none" stroke={colors.ink} strokeWidth={1.5} />
+          <line x1={0} y1={chromeH} x2={w} y2={chromeH} stroke={colors.ink} strokeWidth={1} />
+          <circle cx={16} cy={chromeH / 2} r={4} fill="none" stroke={colors.ink} strokeWidth={1} />
+          <circle cx={30} cy={chromeH / 2} r={4} fill="none" stroke={colors.ink} strokeWidth={1} />
+          <circle cx={44} cy={chromeH / 2} r={4} fill="none" stroke={colors.ink} strokeWidth={1} />
         </svg>
 
         <div
@@ -85,7 +86,7 @@ export class BrowserFrameShapeUtil extends ShapeUtil<BrowserFrameShape> {
           }}
         >
           <svg width={w - 100} height={22} style={{ position: "absolute", top: 0, left: 0 }}>
-            <path d={urlBarPath} fill="none" stroke="#1a1a1a" strokeWidth={1} />
+            <path d={urlBarPath} fill="none" stroke={colors.ink} strokeWidth={1} />
           </svg>
           <div style={{ position: "relative", zIndex: 1, fontSize: 11, padding: "3px 8px", opacity: 0.5 }}>
             {url}

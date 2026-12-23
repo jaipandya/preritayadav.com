@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { colors } from "@/lib/colors";
 
 type ToolbarIconButtonProps = {
   title: string;
@@ -27,9 +28,9 @@ export function ToolbarIconButton({
         width: iconOnly ? 36 : "auto",
         height: 36,
         padding: iconOnly ? 0 : "0 12px",
-        border: active ? "1.5px solid #1a1a1a" : "1px solid transparent",
+        border: active ? `1.5px solid ${colors.ink}` : "1px solid transparent",
         borderRadius: 8,
-        background: active ? "#f0f0f0" : "transparent",
+        background: active ? colors.active : "transparent",
         cursor: "pointer",
         fontSize: 13,
         fontFamily,

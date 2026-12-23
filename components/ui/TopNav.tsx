@@ -2,6 +2,7 @@ import { usePathname } from "@/lib/navigation";
 import { useState, useEffect, useRef } from "react";
 import { wobblyRect } from "@/lib/variationSeed";
 import { sounds } from "@/lib/sounds";
+import { colors } from "@/lib/colors";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -56,10 +57,10 @@ export function TopNav() {
   const linkStyle = (active: boolean): React.CSSProperties => ({
     fontFamily: "'Loranthus', sans-serif",
     fontSize: 13,
-    color: "#1a1a1a",
+    color: colors.ink,
     textDecoration: "none",
     opacity: active ? 1 : 0.6,
-    borderBottom: active ? "1px solid #1a1a1a" : "1px solid transparent",
+    borderBottom: active ? `1px solid ${colors.ink}` : "1px solid transparent",
     paddingBottom: 2,
     transition: "opacity 0.15s",
   });
@@ -70,14 +71,14 @@ export function TopNav() {
     <nav
       style={{
         height: 32,
-        borderBottom: "1px solid #e0e0e0",
+        borderBottom: `1px solid ${colors.divider}`,
         padding: "0 16px",
         display: "flex",
         alignItems: "center",
         gap: 16,
         pointerEvents: "auto",
         flexShrink: 0,
-        background: "#fff",
+        background: colors.paper,
       }}
     >
       {NAV_LINKS.map((link) => {
@@ -124,7 +125,7 @@ export function TopNav() {
         >
           Meta
           <svg width={8} height={6} viewBox="0 0 8 6" style={{ marginTop: 1 }}>
-            <path d="M0 0 L4 5 L8 0" fill="none" stroke="#1a1a1a" strokeWidth={1.2} />
+            <path d="M0 0 L4 5 L8 0" fill="none" stroke={colors.ink} strokeWidth={1.2} />
           </svg>
         </button>
 
@@ -143,7 +144,7 @@ export function TopNav() {
               height={META_LINKS.length * 32 + 8}
               style={{ position: "absolute", top: 0, left: 0 }}
             >
-              <path d={dropdownPath} fill="#fff" stroke="#1a1a1a" strokeWidth={1.2} />
+              <path d={dropdownPath} fill={colors.paper} stroke={colors.ink} strokeWidth={1.2} />
             </svg>
             <div style={{ position: "relative", padding: "4px 0" }}>
               {META_LINKS.map((link) => (
@@ -155,7 +156,7 @@ export function TopNav() {
                     padding: "6px 12px",
                     fontFamily: "'Loranthus', sans-serif",
                     fontSize: 13,
-                    color: "#1a1a1a",
+                    color: colors.ink,
                     textDecoration: "none",
                     opacity: isActive(link.href) ? 1 : 0.6,
                     transition: "opacity 0.15s",

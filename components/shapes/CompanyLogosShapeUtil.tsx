@@ -10,10 +10,11 @@ import {
   resizeBox,
 } from "@/lib/canvas";
 import { wobblyCircle, seededRandom } from "@/lib/variationSeed";
+import { colors } from "@/lib/colors";
 
 type CompanyLogosShape = CanvasShape<"company-logos">;
 
-const stroke = "#1a1a1a";
+const stroke = colors.ink;
 const sw = 2.2;
 const BOX = 100;
 const PAD = 8;

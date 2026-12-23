@@ -11,10 +11,11 @@ import {
 } from "@/lib/canvas";
 import { wobblyRect, wobblyCircle, seededRandom } from "@/lib/variationSeed";
 import { contactMe } from "@/lib/landingContent";
+import { colors } from "@/lib/colors";
 
 type ContactMeShape = CanvasShape<"contact-me">;
 
-const stroke = "#1a1a1a";
+const stroke = colors.ink;
 const sw = 2;
 const BOX = 70;
 const PAD = 6;

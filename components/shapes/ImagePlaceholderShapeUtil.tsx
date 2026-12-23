@@ -10,6 +10,7 @@ import {
   resizeBox,
 } from "@/lib/canvas";
 import { wobblyRect, wobblyLine } from "@/lib/variationSeed";
+import { colors } from "@/lib/colors";
 
 type ImagePlaceholderShape = CanvasShape<"image-placeholder">;
 
@@ -61,9 +62,9 @@ export class ImagePlaceholderShapeUtil extends ShapeUtil<ImagePlaceholderShape> 
         }}
       >
         <svg width={w} height={h}>
-          <path d={borderPath} fill="none" stroke="#1a1a1a" strokeWidth={1.5} />
-          <path d={diag1} fill="none" stroke="#1a1a1a" strokeWidth={1} opacity={0.5} />
-          <path d={diag2} fill="none" stroke="#1a1a1a" strokeWidth={1} opacity={0.5} />
+          <path d={borderPath} fill="none" stroke={colors.ink} strokeWidth={1.5} />
+          <path d={diag1} fill="none" stroke={colors.ink} strokeWidth={1} opacity={0.5} />
+          <path d={diag2} fill="none" stroke={colors.ink} strokeWidth={1} opacity={0.5} />
         </svg>
       </HTMLContainer>
     );

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { wobblyLine } from "@/lib/variationSeed";
 import { sounds } from "@/lib/sounds";
+import { colors } from "@/lib/colors";
 
 const FOOTER_LINKS = [
   { href: "/", label: "Home" },
@@ -17,7 +18,7 @@ export function Footer() {
   const linkStyle: React.CSSProperties = {
     fontFamily: "'Loranthus', sans-serif",
     fontSize: 12,
-    color: "#1a1a1a",
+    color: colors.ink,
     textDecoration: "none",
     opacity: 0.6,
     transition: "opacity 0.15s",
@@ -29,7 +30,7 @@ export function Footer() {
         flexShrink: 0,
         padding: "0 16px 10px",
         pointerEvents: "auto",
-        background: "#fff",
+        background: colors.paper,
       }}
     >
       <svg
@@ -39,7 +40,7 @@ export function Footer() {
         preserveAspectRatio="none"
         style={{ display: "block", margin: "0 auto" }}
       >
-        <path d={linePath} fill="none" stroke="#d0d0d0" strokeWidth={1} transform="translate(4,6)" />
+        <path d={linePath} fill="none" stroke={colors.softLine} strokeWidth={1} transform="translate(4,6)" />
       </svg>
 
       <div
@@ -54,8 +55,8 @@ export function Footer() {
           style={{
             fontFamily: "'Loranthus', sans-serif",
             fontSize: 11,
-            color: "#1a1a1a",
-            opacity: 0.5,
+            color: colors.ink,
+            opacity: 0.6,
           }}
         >
           &copy; {year} Prerita Yadav

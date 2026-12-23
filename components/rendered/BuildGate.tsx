@@ -1,7 +1,8 @@
 import { Island } from "@/components/ui/Island";
 import { usePathname } from "@/lib/navigation";
 import { useLayoutEffect } from "react";
-import { BuildOverlayHost, runBuild } from "@/components/ui/BuildOverlay";
+import { BuildOverlayHost } from "@/components/build/BuildOverlayHost";
+import { runBuild } from "@/lib/runBuild";
 import { isBuilt, subscribeBuildFlag } from "@/lib/buildFlag";
 import { dismissBuild, getSnapshot, openBuild, subscribe, useBuildSession } from "@/lib/buildSession";
 import { buildGate } from "@/lib/renderedChrome";

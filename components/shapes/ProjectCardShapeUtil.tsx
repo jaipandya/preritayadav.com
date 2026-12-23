@@ -15,12 +15,13 @@ import { wobblyRect, wobblyLine, wobblyCircle } from "@/lib/variationSeed";
 import { useCallback, useRef } from "react";
 import { isNavigable } from "@/lib/canvasMeta";
 import { useFocusOnEdit } from "@/lib/useShapeInteraction";
+import { colors } from "@/lib/colors";
 
 type ProjectCardShape = CanvasShape<"project-card">;
 
 function ProjectIllustration({ id, mediaType, size }: { id: string; mediaType: string; size: number }) {
   const s = size;
-  const stroke = "#1a1a1a";
+  const stroke = colors.ink;
   const sw = 1.3;
 
   switch (mediaType) {
@@ -258,7 +259,7 @@ function ProjectCardComponent({ shape }: { shape: ProjectCardShape }) {
       }}
     >
       <svg width={w} height={h} style={{ position: "absolute", top: 0, left: 0 }}>
-        <path d={borderPath} fill="none" stroke="#1a1a1a" strokeWidth={1.5} />
+        <path d={borderPath} fill="none" stroke={colors.ink} strokeWidth={1.5} />
       </svg>
       <div style={{ padding: "16px 20px", position: "relative", zIndex: 1 }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 4 }}>
@@ -274,11 +275,11 @@ function ProjectCardComponent({ shape }: { shape: ProjectCardShape }) {
                 fontSize: 18,
                 fontFamily: "'Loranthus', sans-serif",
                 border: "none",
-                outline: "1px dashed #999",
+                outline: `1px dashed ${colors.editing}`,
                 background: "rgba(255,255,200,0.15)",
                 flex: 1,
                 padding: "1px 4px",
-                color: "#1a1a1a",
+                color: colors.ink,
               }}
             />
           ) : (
@@ -295,13 +296,13 @@ function ProjectCardComponent({ shape }: { shape: ProjectCardShape }) {
               fontSize: 13,
               fontFamily: "'Loranthus', sans-serif",
               border: "none",
-              outline: "1px dashed #999",
+              outline: `1px dashed ${colors.editing}`,
               background: "rgba(255,255,200,0.15)",
               width: "100%",
               resize: "none",
               padding: "2px 4px",
               margin: "4px 0 12px 0",
-              color: "#1a1a1a",
+              color: colors.ink,
               opacity: 0.8,
             }}
             rows={2}

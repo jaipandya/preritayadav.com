@@ -1,5 +1,5 @@
 import type { Editor } from "@/lib/canvas";
-import { BuildButton } from "@/components/ui/BuildOverlay";
+import { BuildButton } from "@/components/build/BuildButton";
 import { Island } from "@/components/ui/Island";
 import { ErrorScreen } from "./ErrorScreen";
 import { WipCanvas } from "./WipCanvas";

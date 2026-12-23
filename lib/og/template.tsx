@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { wobblyRect, wobblyLine, wobblyCircle } from "../variationSeed";
+import { colors } from "../colors";
 
-const INK = "#1a1a1a";
+const INK = colors.ink;
 const PAPER = "#fdfcf6";
 const DIM = "rgba(26,26,26,0.6)";
 const SUBTLE = "rgba(26,26,26,0.38)";

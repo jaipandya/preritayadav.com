@@ -10,10 +10,11 @@ import {
   resizeBox,
 } from "@/lib/canvas";
 import { wobblyRect, wobblyLine, wobblyCircle } from "@/lib/variationSeed";
+import { colors } from "@/lib/colors";
 
 type OutsideWorkCardShape = CanvasShape<"outside-work-card">;
 
-const stroke = "#1a1a1a";
+const stroke = colors.ink;
 const sw = 1.3;
 
 function MentoringIllustration({ id }: { id: string }) {

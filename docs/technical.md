@@ -14,7 +14,7 @@ The **sketch** is an interactive hand-drawn canvas built on [Quickdraw](https://
 | Language | TypeScript |
 | Styling | [Tailwind CSS v4](https://tailwindcss.com) + global CSS |
 | Canvas | [Quickdraw](https://tryquickdraw.com) (`@quickdrawjs/core`, MIT) with the site's own canvas layer in `lib/canvas/` (see `docs/canvas.md`) |
-| Fonts | Sketch: Loranthus (custom, self-hosted in `public/fonts/`). Rendered: Geist and Geist Mono, self-hosted through Astro's fonts API |
+| Fonts | Sketch: Loranthus (custom, self-hosted in `public/fonts/`, split in two files by `unicode-range` in `src/styles/globals.css`). Rendered: Geist and Geist Mono, self-hosted through Astro's fonts API |
 | Package manager | [Bun](https://bun.sh) |
 | Hosting | Cloudflare static assets, no server code (see `docs/hosting.md`) |
 | Repo | GitHub — `jaipandya/preritayadav.com` |

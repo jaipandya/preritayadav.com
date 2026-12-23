@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { colors } from "@/lib/colors";
 
 type IconProps = {
   size?: number;
@@ -13,7 +14,7 @@ const baseStyle: CSSProperties = {
 function IconFrame({
   children,
   size = 16,
-  color = "#1a1a1a",
+  color = colors.ink,
   strokeWidth = 1.3,
   viewBox = "0 0 16 16",
 }: IconProps & { children: ReactNode; viewBox?: string }) {

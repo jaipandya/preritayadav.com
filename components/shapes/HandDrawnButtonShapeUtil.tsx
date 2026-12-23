@@ -14,6 +14,7 @@ import {
 import { wobblyRect } from "@/lib/variationSeed";
 import { useCallback, useRef } from "react";
 import { useShapeHover, useFocusOnEdit } from "@/lib/useShapeInteraction";
+import { colors } from "@/lib/colors";
 
 type HandDrawnButtonShape = CanvasShape<"hand-drawn-button">;
 
@@ -72,7 +73,7 @@ function ButtonComponent({ shape }: { shape: HandDrawnButtonShape }) {
         <path
           d={borderPath}
           fill={fillColor}
-          stroke="#1a1a1a"
+          stroke={colors.ink}
           strokeWidth={strokeWidth}
           style={{ transition: "fill 0.15s ease, stroke-width 0.15s ease" }}
         />
@@ -102,10 +103,10 @@ function ButtonComponent({ shape }: { shape: HandDrawnButtonShape }) {
               fontSize: 15,
               fontFamily: "'Loranthus', sans-serif",
               border: "none",
-              outline: "1px dashed #999",
+              outline: `1px dashed ${colors.editing}`,
               background: "rgba(255,255,200,0.15)",
               padding: "2px 4px",
-              color: "#1a1a1a",
+              color: colors.ink,
             }}
           />
         ) : (

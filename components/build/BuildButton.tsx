@@ -1,0 +1,162 @@
+import { useCallback } from "react";
+import { useBuildSession, type BuildPhase } from "@/lib/buildSession";
+import { colors } from "@/lib/colors";
+import { runBuild } from "@/lib/runBuild";
+
+function BuildSpinner({ size }: { size: number }) {
+  // Same box as the icons, so swapping them never changes the button's height.
+  return (
+    <span style={{ width: size, height: size, display: "inline-flex", alignItems: "center", justifyContent: "center", flex: "none" }} aria-hidden="true">
+      <span className="build-button-spinner" />
+    </span>
+  );
+}
+
+function BuildCheck({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 14 14" fill="none" stroke={colors.ink} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2.5 7.5l3 3 6-6.5" />
+    </svg>
+  );
+}
+
+function buttonText(phase: BuildPhase, progress: number, variant: "floating" | "inline") {
+  const pct = `${Math.round(progress)}%`;
+  switch (phase) {
+    case "running":
+      return variant === "floating" ? `Building ${pct}` : pct;
+    case "stopping":
+      return "Stopping...";
+    case "stopped":
+      return variant === "floating" ? "Build stopped" : "Stopped";
+    case "done":
+      return variant === "floating" ? "Build ready" : "Ready";
+    default:
+      return "Build";
+  }
+}
+
+function buttonDescription(phase: BuildPhase, progress: number) {
+  switch (phase) {
+    case "running":
+      return `Build running, ${Math.round(progress)} percent. Show build output`;
+    case "stopping":
+      return "Build is stopping. Show build output";
+    case "stopped":
+      return "Build stopped. Show build output";
+    case "done":
+      return "Build ready. Show build output";
+    default:
+      return "Build high-fidelity version";
+  }
+}
+
+/**
+ * Starts a build, or, while one is running or finished, brings its window back. The label follows the build.
+ * The modal itself is `BuildOverlayHost`.
+ */
+export function BuildButton({
+  variant = "floating",
+  className = "",
+}: {
+  variant?: "floating" | "inline";
+  className?: string;
+}) {
+  const snap = useBuildSession();
+  const { phase, progress } = snap;
+  const idle = phase === "idle";
+  const busy = phase === "running" || phase === "stopping";
+
+  const handleClick = useCallback((e: React.MouseEvent<HTMLButtonElement>) => runBuild(e.currentTarget), []);
+
+  const iconSize = variant === "floating" ? 14 : 12;
+
+  return (
+    <button
+      className={`build-button ${className}`}
+      data-phase={phase}
+      data-variant={variant}
+      onClick={handleClick}
+      aria-label={buttonDescription(phase, progress)}
+      title={buttonDescription(phase, progress)}
+      style={variant === "floating" ? {
+        position: "fixed",
+        bottom: 48,
+        right: 24,
+        zIndex: 600,
+        pointerEvents: "auto",
+        // Compact while idle. It widens once when a build starts, to fit the longest label ("Build stopped"),
+        // and keeps that width until the build is dismissed. Content is left aligned, so changing text moves nothing.
+        width: idle ? 90 : 146,
+        height: 38,
+        boxSizing: "border-box",
+        justifyContent: "flex-start",
+        whiteSpace: "nowrap",
+        alignItems: "center",
+        gap: 7,
+        fontFamily: "'Loranthus', sans-serif",
+        fontSize: 13,
+        fontVariantNumeric: "tabular-nums",
+        color: colors.ink,
+        background: colors.paper,
+        border: `1.5px solid ${colors.ink}`,
+        borderRadius: 8,
+        padding: "0 14px",
+        cursor: "pointer",
+        transition: "background 0.15s, transform 0.15s, box-shadow 0.15s, width 0.2s ease",
+        boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+      } : {
+        // Same rule: one widening when a build starts (wide enough for "Stopping..."), then no change.
+        width: idle ? 60 : 84,
+        boxSizing: "border-box",
+        justifyContent: "flex-start",
+        whiteSpace: "nowrap",
+        flexShrink: 0,
+        alignItems: "center",
+        gap: 5,
+        height: "100%",
+        padding: "0 8px",
+        border: "none",
+        borderLeft: `1px solid ${colors.ink}`,
+        background: colors.paper,
+        color: colors.ink,
+        fontSize: 11,
+        fontVariantNumeric: "tabular-nums",
+        fontFamily: "'Loranthus', sans-serif",
+        cursor: "pointer",
+        borderTopRightRadius: 2,
+        borderBottomRightRadius: 2,
+        transition: "background 0.15s, width 0.2s ease",
+        pointerEvents: "auto",
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.background = colors.hover;
+        if (variant === "floating") {
+          e.currentTarget.style.transform = "translateY(-1px)";
+          e.currentTarget.style.boxShadow = "0 4px 16px rgba(0,0,0,0.12)";
+        }
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.background = colors.paper;
+        if (variant === "floating") {
+          e.currentTarget.style.transform = "translateY(0)";
+          e.currentTarget.style.boxShadow = "0 2px 8px rgba(0,0,0,0.08)";
+        }
+      }}
+    >
+      {busy ? (
+        <BuildSpinner size={iconSize} />
+      ) : phase === "done" ? (
+        <BuildCheck size={iconSize} />
+      ) : (
+        <svg width={iconSize} height={iconSize} viewBox="0 0 14 14" fill="none" stroke={colors.ink} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="1.5" y="3" width="11" height="8.5" rx="1" />
+          <path d="M4.5 6l2 1.5-2 1.5" />
+          <path d="M8 9h2" />
+          <path d="M1.5 5.5h11" />
+        </svg>
+      )}
+      <span>{buttonText(phase, progress, variant)}</span>
+    </button>
+  );
+}

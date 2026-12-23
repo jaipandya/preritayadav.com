@@ -17,7 +17,7 @@ const { meta, jsonLd, navLinks } = Astro.props;
 ---
 
 <Base meta={meta} jsonLd={jsonLd}>
-  <link slot="head" rel="preload" href="/fonts/Loranthus.woff2" as="font" type="font/woff2" crossorigin />
+  <link slot="head" rel="preload" href="/fonts/loranthus-latin.woff2" as="font" type="font/woff2" crossorigin />
   <div id="main-content" style="width: 100vw; height: 100vh">
     <AccessibleNav links={navLinks} />
     <article class="sr-only"><slot /></article>

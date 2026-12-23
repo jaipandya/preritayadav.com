@@ -16,6 +16,7 @@ import {
   TextIcon,
   UndoIcon,
 } from "@/components/canvas/toolbarIcons";
+import { colors } from "@/lib/colors";
 
 const toolItems: { id: ToolId; label: string; icon: ReactNode }[] = [
   { id: "browse", label: "Browse", icon: <BrowseIcon /> },
@@ -72,7 +73,7 @@ export const CanvasUI = track(function CanvasUI({
 
   const dividerStyle = {
     width: 1,
-    background: "#ddd",
+    background: colors.softLine,
     margin: isMobile ? "4px 2px" : "4px 4px",
   } as const;
 
@@ -93,9 +94,9 @@ export const CanvasUI = track(function CanvasUI({
             height: 40,
             padding: "0 16px",
             borderRadius: 10,
-            border: "1.5px solid #1a1a1a",
-            background: "#1a1a1a",
-            color: "#fff",
+            border: `1.5px solid ${colors.ink}`,
+            background: colors.ink,
+            color: colors.paper,
             fontFamily: "'Loranthus', sans-serif",
             fontSize: 14,
             cursor: "pointer",
@@ -119,7 +120,7 @@ export const CanvasUI = track(function CanvasUI({
         padding: "6px 10px",
         borderRadius: 12,
         background: "rgba(255,255,255,0.95)",
-        border: "1.5px solid #1a1a1a",
+        border: `1.5px solid ${colors.ink}`,
         fontFamily: "'Loranthus', sans-serif",
         boxShadow: "0 2px 12px rgba(0,0,0,0.08)",
       }}
