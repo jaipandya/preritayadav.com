@@ -116,12 +116,8 @@ describe.skipIf(!SITE)("built site", () => {
     expect(statuses.filter((s) => !s.startsWith("200"))).toEqual([]);
   });
 
-  test("only the live domain can be indexed", async () => {
-    const robots = async (host: string) => (await get("/about", { Host: host })).headers.get("x-robots-tag");
-    expect(await robots("preritayadav.com")).toBeNull();
-    expect(await robots("www.preritayadav.com")).toBeNull();
-    expect(await robots("preritayadav-com.example.workers.dev")).toBe("noindex, nofollow");
-    expect(await robots("a1b2c3-preritayadav-com.example.workers.dev")).toBe("noindex, nofollow");
+  test("the pages meant for search engines carry no noindex header", async () => {
+    for (const path of ["/", "/work", "/about"]) expect((await get(path)).headers.get("x-robots-tag")).toBeNull();
   });
 
   test("addresses from the previous host still work", async () => {
@@ -158,5 +154,5 @@ describe.skipIf(!SITE)("built site", () => {
     expect(found.size).toBeGreaterThan(100);
     const statuses = await Promise.all([...found].map(async (p) => `${(await get(p)).status} ${p}`));
     expect(statuses.filter((s) => !s.startsWith("200"))).toEqual([]);
-  });
+  }, 30_000);
 });

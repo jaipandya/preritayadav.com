@@ -69,7 +69,7 @@ The canvas site is the one search engines index; `/rendered/*`, `/md/*`, `/blog/
 - A page or route is added, removed, renamed or moved: its `pageMetadata` and canonical path, share image, sitemap entry and the JSON-LD for it (`Person` in `Base.astro`, `ProfilePage` on `/about`, `ItemList` on `/work`, `CreativeWork` and `BreadcrumbList` on case studies).
 - Work data changes: a case study is added, archived or has its slug, title, tagline or `atAGlanceImages` changed. The sitemap, the case study JSON-LD (`workImageUrls` in `lib/seo.ts`) and the `/work` `ItemList` read from `workData.ts`. A slug only exists if `getStaticPaths` lists it.
 - The page layout or the sr-only article changes: crawlers read that HTML, so it must still hold the page's `h1`, headings and text from the content modules.
-- Robots, hosts or the rendered site change: `/rendered/*` stays `noindex, follow` with no canonical, and `public/_headers` keeps the `workers.dev` address out. The site has no code that runs per request, which keeps hosting free. Do not add any when a rule in `public/_headers` or `public/_redirects`, or a file made at build time, will do (`docs/hosting.md`).
+- Robots, hosts or the rendered site change: `/rendered/*` stays `noindex, follow` with no canonical, and the site has one public address (`workersDev` and `previewUrls` stay off in `cloudflare.config.ts`). The site has no code that runs per request, which keeps hosting free. Do not add any when a rule in `public/_headers` or `public/_redirects`, or a file made at build time, will do (`docs/hosting.md`).
 - After such a change, run `bun run build && bun run preview`, then `SITE_URL=http://localhost:4330 bun test tests/site.test.ts tests/browser.test.ts`.
 
 ### Component decomposition

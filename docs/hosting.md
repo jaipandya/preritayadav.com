@@ -7,7 +7,7 @@ The site is static files on Cloudflare (Workers static assets). There is no Work
 | File | What it does |
 |---|---|
 | `cloudflare.config.ts` | Project name, the account that owns the site, clean URLs (`/about` serves `about.html`, `/about/` redirects) and the 404 page |
-| `public/_headers` | `noindex` for the `workers.dev` address and the plain text copies, and how long browsers keep files |
+| `public/_headers` | Security headers, `noindex` for the plain text copies, and how long browsers keep files |
 | `public/_redirects` | Old share image addresses, and `/md/*` as another address for the `.md` copies |
 
 ## Caching

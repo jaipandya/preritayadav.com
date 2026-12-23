@@ -16,7 +16,7 @@ Live at: **preritayadav.com**
 | Canvas | [Quickdraw](https://tryquickdraw.com) (`@quickdrawjs/core`, MIT) with the site's own canvas layer in `lib/canvas/` (see `docs/canvas.md`) |
 | Fonts | Sketch: Loranthus (custom, self-hosted in `public/fonts/`). Rendered: Geist and Geist Mono, self-hosted through Astro's fonts API |
 | Package manager | [Bun](https://bun.sh) |
-| Hosting | Cloudflare static assets, no server code (see `docs/hosting.md`). `preritayadav.com` still runs on Vercel until the move |
+| Hosting | Cloudflare static assets, no server code (see `docs/hosting.md`) |
 | Repo | GitHub — `jaipandya/preritayadav.com` |
 
 ---
@@ -203,4 +203,4 @@ SITE_URL=http://localhost:4330 bun test tests/site.test.ts tests/browser.test.ts
 
 ## Deploying
 
-See `docs/hosting.md`. Until the move to Cloudflare is done, `preritayadav.com` is served by the last Vercel deployment. Vercel is disconnected from GitHub, so a push does not deploy anything.
+`bun run deploy` builds the site and uploads it to `preritayadav.com`. Pushing to GitHub does not deploy. See `docs/hosting.md`.

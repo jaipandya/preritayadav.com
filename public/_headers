@@ -6,17 +6,16 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
 
-# Only the live domain may be indexed: not the workers.dev address or its previews. See docs/seo.md.
-https://:worker.:account.workers.dev/*
-  X-Robots-Tag: noindex, nofollow
-
 # Plain text copies. The pages themselves are what search engines index.
 /*.md
   X-Robots-Tag: noindex
+  Content-Type: text/markdown; charset=utf-8
 /md
   X-Robots-Tag: noindex
+  Content-Type: text/markdown; charset=utf-8
 /md/*
   X-Robots-Tag: noindex
+  Content-Type: text/markdown; charset=utf-8
 
 # File names here change with their content, so browsers can keep them for good.
 /_astro/*
