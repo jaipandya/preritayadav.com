@@ -131,6 +131,15 @@ describe.skipIf(!SITE)("built site", () => {
     expect((await get("/about/")).headers.get("location")).toBe("/about");
   });
 
+  test("every response has the security headers", async () => {
+    for (const path of ["/", "/rendered/about", "/about.md", "/nope"]) {
+      const { headers } = await get(path);
+      expect(headers.get("strict-transport-security")).toBe("max-age=31536000");
+      expect(headers.get("x-content-type-options")).toBe("nosniff");
+      expect(headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+    }
+  });
+
   test("files with a content hash in their name are cached for good", async () => {
     const asset = (await html("/")).match(/\/_astro\/[^"' ]+\.(?:js|css)/)![0];
     expect((await get(asset)).headers.get("cache-control")).toBe("public, max-age=31536000, immutable");

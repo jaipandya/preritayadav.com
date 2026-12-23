@@ -9,6 +9,9 @@ export default defineConfig({
   worker: {
     name: "preritayadav-com",
     compatibilityDate: "2026-12-01",
+    // One public address only, so search engines never see a copy.
+    workersDev: false,
+    previewUrls: false,
     assets: { htmlHandling: "auto-trailing-slash", notFoundHandling: "404-page" },
   },
 });
