@@ -60,6 +60,44 @@ Claude asks for permission as it goes, and opens a browser window when you need 
 
 From then on, always open Claude Code in the `preritayadav.com` folder. It reads the house rules of this project there.
 
+### The same setup by hand
+
+Claude does all of this for you. It is here so that you can see what happens, or do it yourself in the Terminal app.
+
+1. Install [Node.js](https://nodejs.org) (version 24), [Bun](https://bun.sh), [Git](https://git-scm.com) and the [GitHub CLI](https://cli.github.com). These are the tools that build the site and talk to GitHub.
+2. Sign in to GitHub and get your copy of the site:
+
+   ```bash
+   gh auth login
+   gh repo clone jaipandya/preritayadav.com
+   cd preritayadav.com
+   bun install
+   ```
+
+3. Sign in to Cloudflare. `cf` is Cloudflare's own tool, and it came with the step above:
+
+   ```bash
+   bunx cf auth login
+   ```
+
+   A browser window opens. Sign in with the Cloudflare account that owns the site, and approve. You do this once per computer.
+
+4. Check that it worked. Your account should be in the list:
+
+   ```bash
+   bunx cf auth whoami
+   ```
+
+The three commands you would use after that:
+
+| Command | What it does |
+|---|---|
+| `bun dev` | Shows your private preview |
+| `git pull` | Gets the latest version from GitHub |
+| `bun run deploy` | Checks the site and publishes it to Cloudflare. **This changes the live site** |
+
+There is no Cloudflare address or key to fill in: the project already knows which account it belongs to. [docs/deploying.md](docs/deploying.md) has more detail.
+
 ## Change something
 
 Say what you want the way you would brief another designer. Name the page, and say what it should say or look like. Screenshots help.
