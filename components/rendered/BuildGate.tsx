@@ -63,7 +63,8 @@ function Gate() {
   const pct = Math.round(snap.progress);
 
   return (
-    <section className="r-gate" aria-labelledby="r-gate-title">
+    // A role instead of <main>: the page behind the gate has the one <main>, and only one of the two is ever shown.
+    <section role="main" className="r-gate" aria-labelledby="r-gate-title">
       <div className="r-gate-card">
         {busy ? (
           <>

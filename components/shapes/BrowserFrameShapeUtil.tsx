@@ -104,7 +104,7 @@ export class BrowserFrameShapeUtil extends ShapeUtil<BrowserFrameShape> {
           }}
         >
           {contentType === "image" && src && (
-            <img src={src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            <img src={src} alt="" width={Math.round(w - 2)} height={Math.round(h - chromeH - 2)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           )}
           {contentType === "video" && src && (
             <video src={src} style={{ width: "100%", height: "100%" }} controls muted />

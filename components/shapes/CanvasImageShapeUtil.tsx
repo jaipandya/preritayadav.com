@@ -43,6 +43,8 @@ function CanvasImage({ shape }: { shape: CanvasImageShape }) {
       <img
         src={url}
         alt={altText}
+        width={Math.round(w)}
+        height={Math.round(h)}
         draggable={false}
         loading="lazy"
         decoding="async"

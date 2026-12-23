@@ -178,6 +178,7 @@ describe.skipIf(!SITE)("in Chrome", () => {
     const shown = (selector: string) => evaluate<boolean>(`document.querySelector("${selector}").checkVisibility()`);
     await open("/rendered");
     expect([await shown(".r-gate"), await shown("main")]).toEqual([true, false]);
+    expect(await evaluate("[...document.querySelectorAll('main, [role=main]')].filter((e) => e.checkVisibility()).length")).toBe(1);
     await evaluate(`localStorage.setItem("${BUILD_DONE_KEY}", "1")`);
     await open("/rendered");
     expect([await shown(".r-gate"), await shown("main")]).toEqual([false, true]);

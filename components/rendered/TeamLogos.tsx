@@ -14,7 +14,7 @@ const LOGOS: Record<string, { src: string; width: number; height: number }> = {
   ema: { src: "/logos/mark/ema.svg", width: 117, height: 37 },
   "10kdesigners": { src: "/logos/mark/10k-mark.png", width: 84, height: 26 },
   abhiloans: { src: "/logos/square/abhiloans.png", width: 300, height: 300 },
-  zkagi: { src: "/logos/square/zkagi.png", width: 4987, height: 4412 },
+  zkagi: { src: "/logos/square/zkagi.png", width: 512, height: 453 },
   fitpass: { src: "/logos/mark/fitpass-wordmark.svg", width: 207, height: 37 },
   epic: { src: "/logos/epic.svg", width: 155, height: 78 },
 };

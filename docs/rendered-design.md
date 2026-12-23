@@ -425,9 +425,10 @@ Manual in a real browser, widths 390, 768, 1440:
 3. Case-study headings, one slug per format (Fitpass process-heavy, Abhiloans before-after, Ema preview, Zkagi narrative, Epic standard, Toppr minimal): edit each heading on the canvas, Build, and confirm the same heading changes on the rendered page. Own-title fields (`overviewTitle`, `challengeTitle`, `processTitle`, `additionalSections.<i>.title`) win over `labels.<name>`.
 4. Work card: override `workListing.cards.<slug>` shows one title; without override, company + title.
 5. View source of a page: default copy is in the HTML (crawlers, no-JS). Check the console for hydration warnings and that no spinner is stuck after navigating rendered to WIP and back.
-6. Keyboard: tab through the bar and rows, visible focus on every stop. VoiceOver reads one `h1` and the nav landmark.
-7. Lighthouse (mobile): Performance, Accessibility, Best Practices at or above 95. LCP is text, CLS 0.
-8. `prefers-reduced-motion`: no fade, spinner static.
+6. Landmarks: the gate has `role="main"`, the page has `<main>`, and only one of them is ever shown.
+7. Keyboard: tab through the bar and rows, visible focus on every stop. VoiceOver reads one `h1` and the nav landmark.
+8. Lighthouse (mobile): Performance, Accessibility, Best Practices at or above 95. LCP is text, CLS 0.
+9. `prefers-reduced-motion`: no fade, spinner static.
 
 ## 6. Decisions
 
