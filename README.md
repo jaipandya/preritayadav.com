@@ -133,6 +133,7 @@ A good question at any time: **"What have I changed that is not live yet?"**
 ## Good to know
 
 - **What it costs.** Showing the site is free on Cloudflare's free plan. The domain name is renewed every year at Namecheap.
+- **How many people visit.** Sign in at [dash.cloudflare.com](https://dash.cloudflare.com) and open **Web Analytics**. It shows visits, popular pages and where people came from. It uses no cookies, so the site needs no cookie banner.
 - **Your email.** Anything sent to hello@preritayadav.com lands in your Gmail. Replies go out from your Gmail address.
 - **Anyone can read this repository.** Do not put private things in it, such as a client's confidential work or a password.
 - **Publishing by itself.** The site can also publish every time a version is saved to GitHub. It is off, so that you decide. If you would like it, tell Claude: "Set up automatic publishing, as described in docs/deploying.md."

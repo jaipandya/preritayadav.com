@@ -33,3 +33,11 @@ This runs Cloudflare's own server, with the headers and redirects, on http://loc
 See `docs/deploying.md`. The account ID is in the `deploy` script and in `cloudflare.config.ts`, so a login that sees several accounts cannot deploy to the wrong one. It is not a secret.
 
 Limits on the free plan: 20,000 files and 25 MiB per file. The site has fewer than 500 files.
+
+## Watching the site
+
+- **Checks** (`.github/workflows/checks.yml`): types, lint, unit tests, and the built site in Chrome, on every push to `main` and every pull request. They do not deploy.
+- **Uptime** (`.github/workflows/uptime.yml`): opens the live pages every hour, on GitHub's free runners. GitHub emails when it fails. GitHub pauses scheduled runs after 60 days without activity in the repository, and emails before it does. Turn it back on under Actions. Cloudflare's own health checks need a paid plan.
+- **Visitors**: Cloudflare Web Analytics, free and without cookies. Cloudflare adds its script to the live pages, so it is not in the code and not in local builds.
+- **Updates** (`.github/dependabot.yml`): one pull request a week. The checks run on it. Merge it when they pass, then deploy.
+- **`main`** cannot be force pushed or deleted. Direct pushes are allowed.
