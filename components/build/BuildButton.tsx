@@ -83,6 +83,7 @@ export function BuildButton({
       data-phase={phase}
       data-variant={variant}
       onClick={handleClick}
+      data-sound="switch"
       aria-label={buttonDescription(phase, progress)}
       // The floating button has its own bubble. The small one sits in the address bar, with no room for it.
       title={variant === "inline" ? buttonDescription(phase, progress) : undefined}
@@ -188,6 +189,7 @@ function BuildBubble({ phase, progress, onCleared }: { phase: BuildPhase; progre
             <a href={renderedPath(pathname)}>{lastBuild.open}</a>
             <button
               type="button"
+              data-sound="crush"
               onClick={() => {
                 clearBuilt();
                 onCleared();

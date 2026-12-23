@@ -220,7 +220,7 @@ export function BuildWindow({
           )}
           {phase === "done" && (
             <>
-              <button ref={actionRef} className="build-btn build-btn-primary" onClick={onVisit}>
+              <button ref={actionRef} className="build-btn build-btn-primary" data-sound="page" onClick={onVisit}>
                 Visit rendered page →
               </button>
               <button className="build-btn build-btn-ghost" onClick={dismissBuild}>
