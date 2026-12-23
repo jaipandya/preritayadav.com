@@ -10,6 +10,7 @@ export default defineConfig({
     name: "preritayadav-com",
     compatibilityDate: "2026-12-01",
     // One public address only, so search engines never see a copy.
+    domains: ["preritayadav.com"],
     workersDev: false,
     previewUrls: false,
     assets: { htmlHandling: "auto-trailing-slash", notFoundHandling: "404-page" },
