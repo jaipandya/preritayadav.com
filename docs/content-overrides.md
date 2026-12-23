@@ -195,7 +195,7 @@ How it works:
 - The spinner (`::after` on `<html>`) is scoped with `:has([data-content-gate])`, so a stray class can never leave a spinner stuck. It fades in only after about 200 ms and respects `prefers-reduced-motion`.
 - On a client-side navigation the script listens for `astro:before-swap` and puts the class on the incoming page before it is shown, so nothing flashes there either.
 
-Verified in a browser by sampling every frame, on a hard load (rendered page in an iframe with overrides set) and on the real flow (edit on the canvas, Build, "Visit rendered page"): the first visible frame already shows the override and no frame shows default text.
+`tests/browser.test.ts` covers both ways in: the real flow (edit on the canvas, Build, "Visit rendered page") and a fresh load with saved edits.
 
 ### 3. Removable items
 
@@ -203,7 +203,7 @@ Wrap anything the canvas can delete as a whole in `ContentItem`, with the id fro
 
 ```tsx
 <ContentItem id={itemIds.featuredWork(item.slug)}>
-  <Link href={...} className="r-row">...</Link>
+  <a href={...} className="r-row">...</a>
 </ContentItem>
 ```
 

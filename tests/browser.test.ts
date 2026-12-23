@@ -220,6 +220,37 @@ describe.skipIf(!SITE)("in Chrome", () => {
     await until("location.pathname === '/rendered/contact' && document.querySelector('main h1')?.textContent === 'Say hello'");
     expect(await evaluate("document.querySelector('.r-bar').dataset.same")).toBe("1");
     expect(await evaluate("document.querySelector('.r-gate').checkVisibility()")).toBe(false);
+
+    // Loading the page afresh hides the text until the edits are in, then shows it.
+    await open("/rendered/contact");
+    await until("document.querySelector('main h1')?.textContent === 'Say hello' && !document.documentElement.classList.contains('content-pending')");
+    expect(await evaluate("document.querySelector('main h1').checkVisibility({ visibilityProperty: true })")).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test("tools make a sound, until sound is turned off", async () => {
+    await openCanvas("/");
+    await evaluate(`
+      window.played = [];
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        const file = new URL(this.src).pathname;
+        return play.call(this).then(() => void played.push(file), (e) => { played.push(file + " " + e.name); throw e; });
+      }`);
+    const press = async (label: string) => {
+      const { x, y } = await center(`[...document.querySelectorAll("button")].find((b) => b.checkVisibility() && new RegExp(${JSON.stringify(label)}, "i").test(b.ariaLabel || b.title))`);
+      await drag([x, y]);
+    };
+    await press("^draw");
+    await until("played.length === 1");
+    expect(await evaluate("played")).toEqual(["/sounds/tool.mp3"]);
+    await press("sound|mute");
+    await until("localStorage.getItem('sounds-enabled') === 'false'");
+    await Bun.sleep(300);
+    const before = await evaluate<number>("played.length");
+    await press("^select");
+    await Bun.sleep(300);
+    expect(await evaluate("played.length")).toBe(before);
     expect(errors).toEqual([]);
   });
 

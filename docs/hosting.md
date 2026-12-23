@@ -30,7 +30,7 @@ This runs Cloudflare's own server, with the headers and redirects, on http://loc
 
 ## Deploy
 
-`accountId` in `cloudflare.config.ts` must be the ID of the account that owns the site. Until it is set it holds a placeholder, so a deploy fails instead of landing in another account. Check the login first with `bunx cf auth whoami`.
+`accountId` in `cloudflare.config.ts` must be the ID of the account that owns the site. Until it is set it holds a placeholder that matches no account. `CLOUDFLARE_ACCOUNT_ID` wins over the config, so check that ID as well. Always check the login first with `bunx cf auth whoami`.
 
 ```bash
 bun run build

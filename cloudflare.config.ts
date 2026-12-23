@@ -2,7 +2,7 @@ import { defineConfig } from "cf/config";
 
 /**
  * Hosting on Cloudflare: static files only, no Worker code, so requests are free. See docs/hosting.md.
- * `accountId` pins the account that owns the site, so a login with several accounts can never deploy to another one.
+ * `accountId` pins the account that owns the site, for logins that can see several. CLOUDFLARE_ACCOUNT_ID in the environment wins over it.
  */
 export default defineConfig({
   accountId: "SET-THIS-TO-THE-SITE-OWNERS-ACCOUNT-ID",

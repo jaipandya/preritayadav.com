@@ -172,7 +172,7 @@ bun install
 bun dev
 ```
 
-Open [http://localhost:4321](http://localhost:4321).
+Open the address it prints (http://localhost:4321, or the next free port).
 
 > Always use `bun` — not `npm`, `yarn`, or `pnpm`.
 

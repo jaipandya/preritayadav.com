@@ -370,7 +370,7 @@ Every key that has a WIP canvas binding is rendered somewhere, except `work.<slu
 2. React only owns the islands, not `<html>`, so changing its class before React starts is safe.
 3. On a client-side navigation the script does not run again. It listens for `astro:before-swap` and sets the class on the incoming page before that page is shown.
 4. The spinner is scoped to `.content-pending:has([data-content-gate])` as a second guard against a stuck spinner.
-5. Verified in a browser: hard load (iframe, every frame sampled) and the real Build then "Visit rendered page" client navigation (every frame sampled): no frame shows default text while visible, no console errors.
+5. `tests/browser.test.ts` covers both a fresh load with saved edits and the real Build then "Visit rendered page" flow.
 
 The floating bar sits outside `ContentGate` (it holds no content text).
 
