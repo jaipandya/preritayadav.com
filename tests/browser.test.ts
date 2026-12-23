@@ -115,9 +115,9 @@ describe.skipIf(!SITE)("in Chrome", () => {
       [CHROME, "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--use-mock-keychain", "--password-store=basic", "--no-first-run", "--mute-audio", "about:blank"],
       { stdout: "ignore", stderr: "ignore" }
     );
-    // Chrome writes the port it picked here.
+    // Chrome writes the port it picked here. It can take a while on GitHub's machines.
     let port = "";
-    for (let i = 0; i < 100 && !port; i++) {
+    for (let i = 0; i < 400 && !port; i++) {
       await Bun.sleep(100);
       port = (await Bun.file(join(profile, "DevToolsActivePort")).text().catch(() => "")).split("\n")[0];
     }
@@ -135,7 +135,7 @@ describe.skipIf(!SITE)("in Chrome", () => {
       else if (m.method === "Network.requestWillBeSent") requests.push(m.params.request.url);
     };
     for (const domain of ["Page", "Runtime", "Network"]) await send(`${domain}.enable`);
-  });
+  }, 60_000);
 
   afterAll(async () => {
     socket?.close();

@@ -64,7 +64,7 @@ From then on, always open Claude Code in the `preritayadav.com` folder. It reads
 
 Claude does all of this for you. It is here so that you can see what happens, or do it yourself in the Terminal app.
 
-1. Install [Node.js](https://nodejs.org) (version 24), [Bun](https://bun.sh), [Git](https://git-scm.com) and the [GitHub CLI](https://cli.github.com). These are the tools that build the site and talk to GitHub.
+1. Install [Node.js](https://nodejs.org) (version 24), [Bun](https://bun.sh) (version 1.5 or newer), [Git](https://git-scm.com) and the [GitHub CLI](https://cli.github.com). These are the tools that build the site and talk to GitHub.
 2. Sign in to GitHub and get your copy of the site:
 
    ```bash

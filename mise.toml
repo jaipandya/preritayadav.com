@@ -1,0 +1,3 @@
+# The Bun version for this project, for people who use mise. Keep it equal to packageManager in package.json.
+[tools]
+bun = "1.5.0"

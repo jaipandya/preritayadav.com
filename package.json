@@ -45,7 +45,7 @@
   "trustedDependencies": [
     "sharp"
   ],
-  "packageManager": "bun@1.3.4",
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=22.12"
   }

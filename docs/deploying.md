@@ -16,7 +16,7 @@ You need access to two things: this GitHub repository, and the Cloudflare accoun
 
 ### Once, on a new computer
 
-1. Install [Node.js](https://nodejs.org) (version 24), [Bun](https://bun.sh), Git and the [GitHub CLI](https://cli.github.com).
+1. Install [Node.js](https://nodejs.org) (version 24), [Bun](https://bun.sh) (version 1.5 or newer), Git and the [GitHub CLI](https://cli.github.com).
 2. Open the Terminal app and get the code:
 
    ```bash
