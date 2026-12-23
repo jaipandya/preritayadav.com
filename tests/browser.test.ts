@@ -232,10 +232,10 @@ describe.skipIf(!SITE)("in Chrome", () => {
     await openCanvas("/");
     await evaluate(`
       window.played = [];
-      const play = HTMLMediaElement.prototype.play;
-      HTMLMediaElement.prototype.play = function () {
-        const file = new URL(this.src).pathname;
-        return play.call(this).then(() => void played.push(file), (e) => { played.push(file + " " + e.name); throw e; });
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function () {
+        played.push({ seconds: this.buffer.duration, rate: this.buffer.sampleRate === this.context.sampleRate, state: this.context.state });
+        return start.call(this);
       }`);
     const press = async (label: string) => {
       const { x, y } = await center(`[...document.querySelectorAll("button")].find((b) => b.checkVisibility() && new RegExp(${JSON.stringify(label)}, "i").test(b.ariaLabel || b.title))`);
@@ -243,7 +243,14 @@ describe.skipIf(!SITE)("in Chrome", () => {
     };
     await press("^draw");
     await until("played.length === 1");
-    expect(await evaluate("played")).toEqual(["/sounds/tool.mp3"]);
+    expect(await evaluate("played[0].rate && played[0].state")).toBe("running");
+    // The Meta menu: one sound to open it, another to close it.
+    const meta = await center(`[...document.querySelectorAll("nav button")].find((b) => b.checkVisibility() && /Meta/.test(b.textContent))`);
+    await drag([meta.x, meta.y]);
+    await until("played.length === 2 && document.querySelector('nav a[href=\"/meta/typography\"]')");
+    await drag([meta.x, meta.y]);
+    await until("played.length === 3 && played[1].seconds !== played[2].seconds");
+    expect(requests.filter((url) => url.includes("/sounds/"))).toEqual([]);
     await press("sound|mute");
     await until("localStorage.getItem('sounds-enabled') === 'false'");
     await Bun.sleep(300);

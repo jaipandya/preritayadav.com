@@ -1,92 +1,102 @@
-// Fire-and-forget singleton. Safe from React and non-React code alike.
-type SoundType =
-  | "tool" | "undo" | "redo" | "reset"
-  | "mute" | "unmute"
-  | "navigate" | "menu"
-  | "type" | "draw" | "erase"
-  | "select" | "text-begin";
-
-const VOLUMES: Record<SoundType, number> = {
-  tool: 0.35,
-  undo: 0.40,
-  redo: 0.40,
-  reset: 0.45,
-  mute: 0.35,
-  unmute: 0.35,
-  navigate: 0.36,
-  menu: 0.26,
-  type: 0.25,
-  draw: 0.40,
-  erase: 0.35,
-  select: 0.35,
-  "text-begin": 0.35,
-};
+import { SOUND_DESIGNS, renderSound, type SoundType } from "./soundDesign";
 
 const STORAGE_KEY = "sounds-enabled";
-/** Most copies of one sound that can overlap (quick typing, drawing). */
-const MAX_OVERLAP = 4;
+/** Fastest repeat, in ms, of sounds that follow typing and dragging. */
+const MIN_GAP: Partial<Record<SoundType, number>> = { type: 40, draw: 90, erase: 110 };
+/** The sound card is let go after this long without a sound, which saves battery. */
+const IDLE_MS = 20_000;
+/** A sound that could not start within this time would no longer fit the action. */
+const LATE_MS = 150;
+const GESTURES = ["pointerup", "touchend", "keydown"] as const;
 
+/**
+ * Plays the interface sounds (lib/soundDesign.ts) with the Web Audio API: no files to load, no delay.
+ * One audio context for the whole visit. Browsers only allow it after a click, tap or key, so it is made then.
+ */
 class SoundManager {
-  private _enabled: boolean;
-  private _players: Partial<Record<SoundType, HTMLAudioElement[]>> = {};
-  private _lastType = 0;
-  private _lastDraw = 0;
+  private _enabled = true;
+  private context?: AudioContext;
+  private output?: AudioNode;
+  private takes = new Map<SoundType, AudioBuffer[]>();
+  private last = new Map<SoundType, number>();
+  private idle?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    this._enabled = true;
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored !== null) this._enabled = stored === "true";
+    if (typeof window === "undefined") return;
+    try {
+      this._enabled = localStorage.getItem(STORAGE_KEY) !== "false";
+    } catch {
+      // Blocked storage: sound is on, and the choice lasts for this page.
     }
+    // A finger going down does not count as a gesture yet, only lifting it does. This unlocks sound for the next one.
+    const unlock = () => {
+      if (this._enabled) void this.wake();
+      if (this.context) for (const name of GESTURES) document.removeEventListener(name, unlock, true);
+    };
+    for (const name of GESTURES) document.addEventListener(name, unlock, true);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) void this.context?.suspend().catch(() => {});
+    });
   }
 
   get enabled() { return this._enabled; }
 
   toggle() {
     this._enabled = !this._enabled;
-    if (typeof window !== "undefined")
+    try {
       localStorage.setItem(STORAGE_KEY, String(this._enabled));
+    } catch {
+      // See the constructor.
+    }
     return this._enabled;
   }
 
-  /** An audio element for this sound that is not playing, or the one that started first once enough overlap. */
-  private player(type: SoundType): HTMLAudioElement {
-    const players = (this._players[type] ??= []);
-    let player = players.find((p) => p.paused || p.ended);
-    if (!player && players.length < MAX_OVERLAP) {
-      player = new Audio(`/sounds/${type}.mp3`);
-      player.volume = VOLUMES[type];
-    } else if (player) {
-      players.splice(players.indexOf(player), 1);
-    } else {
-      player = players.shift()!;
+  /** The running audio context, or undefined while the browser does not allow sound. */
+  private async wake(): Promise<AudioContext | undefined> {
+    if (!this.context) {
+      if (typeof AudioContext === "undefined" || navigator.userActivation?.hasBeenActive === false) return;
+      // On iPhones: mix with music that is playing, and stay quiet when the phone is on silent.
+      const session = (navigator as { audioSession?: { type: string } }).audioSession;
+      if (session) session.type = "ambient";
+      this.context = new AudioContext({ latencyHint: "interactive" });
+      // Evens out the peaks when several sounds overlap.
+      const limiter = new DynamicsCompressorNode(this.context, { threshold: -12, knee: 6, ratio: 8, attack: 0.002, release: 0.08 });
+      limiter.connect(this.context.destination);
+      this.output = limiter;
     }
-    // Last in the list is the one that started last.
-    players.push(player);
-    return player;
+    clearTimeout(this.idle);
+    this.idle = setTimeout(() => void this.context?.suspend().catch(() => {}), IDLE_MS);
+    if (this.context.state !== "running") await this.context.resume().catch(() => {});
+    return this.context.state === "running" ? this.context : undefined;
   }
 
-  prime(type: SoundType) {
-    if (typeof window === "undefined") return;
-    if (!this._players[type]) this.player(type).preload = "auto";
+  private buffer(context: AudioContext, type: SoundType): AudioBuffer {
+    let takes = this.takes.get(type);
+    if (!takes) {
+      takes = Array.from({ length: SOUND_DESIGNS[type].takes ?? 1 }, (_, take) => {
+        const channels = renderSound(type, context.sampleRate, take);
+        const buffer = context.createBuffer(2, channels[0].length, context.sampleRate);
+        channels.forEach((samples, i) => buffer.getChannelData(i).set(samples));
+        return buffer;
+      });
+      this.takes.set(type, takes);
+    }
+    // Go round the takes, so the same one never plays twice in a row.
+    takes.push(takes.shift()!);
+    return takes[0];
   }
 
   play(type: SoundType) {
     if (!this._enabled || typeof window === "undefined") return;
-    if (type === "type") {
-      const now = Date.now();
-      if (now - this._lastType < 60) return;
-      this._lastType = now;
-    }
-    if (type === "draw" || type === "erase") {
-      const now = Date.now();
-      if (now - this._lastDraw < 120) return;
-      this._lastDraw = now;
-    }
-    const player = this.player(type);
-    player.currentTime = 0;
-    // Browsers refuse sound before the first click or key: silence is fine.
-    player.play().catch(() => {});
+    const asked = performance.now();
+    if (asked - (this.last.get(type) ?? -Infinity) < (MIN_GAP[type] ?? 0)) return;
+    this.last.set(type, asked);
+    void this.wake().then((context) => {
+      if (!context || performance.now() - asked > LATE_MS) return;
+      const source = new AudioBufferSourceNode(context, { buffer: this.buffer(context, type) });
+      source.connect(this.output!);
+      source.start();
+    });
   }
 }
 

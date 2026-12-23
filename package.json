@@ -9,8 +9,7 @@
     "preview": "wrangler dev --experimental-new-config --assets ./dist --port 4330",
     "check": "astro check",
     "lint": "eslint",
-    "test": "bun test",
-    "sounds:build": "node scripts/generate-sounds.mjs"
+    "test": "bun test"
   },
   "dependencies": {
     "@astrojs/react": "7.1.11",

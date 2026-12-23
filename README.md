@@ -2,7 +2,7 @@
 
 A portfolio for Prerita Yadav in two worlds. The **sketch** (work in progress) is an interactive hand-drawn canvas built on [Quickdraw](https://tryquickdraw.com) (MIT). The **rendered** site under `/rendered` is the same content built as a minimal, fast, accessible set of normal pages. Text edited on the sketch can be carried to the rendered pages in the same browser (see `docs/content-overrides.md`).
 
-Live at: **wip.preritayadav.com** (moving to **preritayadav.com**)
+Live at: **preritayadav.com**
 
 ---
 
@@ -16,7 +16,7 @@ Live at: **wip.preritayadav.com** (moving to **preritayadav.com**)
 | Canvas | [Quickdraw](https://tryquickdraw.com) (`@quickdrawjs/core`, MIT) with the site's own canvas layer in `lib/canvas/` (see `docs/canvas.md`) |
 | Fonts | Sketch: Loranthus (custom, self-hosted in `public/fonts/`). Rendered: Geist and Geist Mono, self-hosted through Astro's fonts API |
 | Package manager | [Bun](https://bun.sh) |
-| Hosting | Cloudflare static assets, no server code (see `docs/hosting.md`). `wip.preritayadav.com` still runs on Vercel until the move |
+| Hosting | Cloudflare static assets, no server code (see `docs/hosting.md`). `preritayadav.com` still runs on Vercel until the move |
 | Repo | GitHub — `jaipandya/preritayadav.com` |
 
 ---
@@ -135,6 +135,12 @@ The toolbar offers `browse`, `select`, `draw`, `text` and `eraser`, plus undo, r
 
 ---
 
+## Sounds
+
+The interface sounds are computed in the browser, not stored as files. `lib/soundDesign.ts` describes each one (notes, decay, noise) and `lib/sounds.ts` plays them with the Web Audio API. Play one with `sounds.play("menu")` or `withSound`. `tests/soundDesign.test.ts` checks that none clicks, is too loud or falls outside what small speakers can play. The speaker button in the toolbar turns them off.
+
+---
+
 ## Custom cursors
 
 Custom SVG cursors are defined in `src/styles/globals.css`. They use the `data-tool` attribute the editor sets on `.cv-container` (e.g. `data-tool="eraser"`). The cursor is set with `!important` on the container and inherited by everything in it, so Quickdraw's own cursors never show for these tools. The toolbar is portaled to `body`, so its buttons keep `cursor: pointer`.
@@ -197,4 +203,4 @@ SITE_URL=http://localhost:4330 bun test tests/site.test.ts tests/browser.test.ts
 
 ## Deploying
 
-See `docs/hosting.md`. Until the move to Cloudflare is done, `wip.preritayadav.com` is served by Vercel, which deploys every push to `main`.
+See `docs/hosting.md`. Until the move to Cloudflare is done, `preritayadav.com` is served by the last Vercel deployment. Vercel is disconnected from GitHub, so a push does not deploy anything.

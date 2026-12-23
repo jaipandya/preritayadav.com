@@ -13,7 +13,7 @@ The site is static files on Cloudflare (Workers static assets). There is no Work
 ## Caching
 
 - `/_astro/*` (scripts, styles, fonts of the rendered site) has a content hash in each name, so browsers keep it for good.
-- `/_img`, `/fonts`, `/sounds` and `/logos` keep their names when they change. Browsers use their copy for a day, then check in the background. To replace one at once, give it a new name.
+- `/_img`, `/fonts` and `/logos` keep their names when they change. Browsers use their copy for a day, then check in the background. To replace one at once, give it a new name.
 - Pages are checked on every visit, so a deploy shows up straight away.
 
 ## Images

@@ -21,11 +21,6 @@ export function TopNav() {
   const metaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    sounds.prime("menu");
-    sounds.prime("navigate");
-  }, []);
-
-  useEffect(() => {
     if (!metaOpen) return;
     function handlePress(e: PointerEvent) {
       if (metaRef.current && !metaRef.current.contains(e.target as Node)) {
@@ -47,7 +42,7 @@ export function TopNav() {
   }
 
   function playMenuKeySound(e: React.KeyboardEvent<HTMLElement>) {
-    if (e.key === "Enter" || e.key === " ") sounds.play("menu");
+    if (e.key === "Enter" || e.key === " ") sounds.play(metaOpen ? "menu-close" : "menu");
   }
 
   function playNavigatePointerSound(e: React.PointerEvent<HTMLElement>) {
@@ -55,7 +50,7 @@ export function TopNav() {
   }
 
   function playMenuPointerSound(e: React.PointerEvent<HTMLElement>) {
-    if (e.button === 0) sounds.play("menu");
+    if (e.button === 0) sounds.play(metaOpen ? "menu-close" : "menu");
   }
 
   const linkStyle = (active: boolean): React.CSSProperties => ({
@@ -109,12 +104,8 @@ export function TopNav() {
       <div ref={metaRef} style={{ position: "relative" }}>
         <button
           onClick={() => setMetaOpen((v) => !v)}
-          onPointerDown={(e) => {
-            if (!metaOpen) playMenuPointerSound(e);
-          }}
-          onKeyDown={(e) => {
-            if (!metaOpen) playMenuKeySound(e);
-          }}
+          onPointerDown={playMenuPointerSound}
+          onKeyDown={playMenuKeySound}
           style={{
             ...linkStyle(META_LINKS.some((l) => isActive(l.href))),
             background: "none",
