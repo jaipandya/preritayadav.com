@@ -13,9 +13,16 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
+# astro
+/dist/
+/.astro/
+
+# cloudflare
+/.cloudflare/
+/.wrangler/
+
+# resized images, made by scripts/generate-images.ts
+/public/_img/
 
 # production
 /build
@@ -33,9 +40,8 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
-next-env.d.ts
+
+# vercel (until the site has moved)
+.vercel

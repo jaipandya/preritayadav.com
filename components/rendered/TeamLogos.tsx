@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Img } from "@/components/ui/Img";
 import { teamsWorkedWith } from "@/lib/landingContent";
 
 /**
@@ -42,7 +42,7 @@ export function TeamLogos() {
         const size = opticalSize(logo);
         return (
           <li key={key}>
-            <Image src={logo.src} alt={teamsWorkedWith.companyNames[i]} width={size.width} height={size.height} sizes={`${size.width}px`} />
+            <Img src={logo.src} alt={teamsWorkedWith.companyNames[i]} width={size.width} height={size.height} sizes={`${size.width}px`} />
           </li>
         );
       })}

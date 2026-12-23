@@ -2,8 +2,8 @@
  * What the built site serves over HTTP: status codes, page HTML for crawlers, SEO tags, .md copies and headers.
  * Only looks at responses, so it holds for any framework or host. Skipped unless SITE_URL points at a running build:
  *
- *   bun run build && bun run start
- *   SITE_URL=http://localhost:3000 bun test tests/site.test.ts
+ *   bun run build && bun run preview
+ *   SITE_URL=http://localhost:4330 bun test tests/site.test.ts
  */
 import { describe, expect, test } from "bun:test";
 import { aboutTitle } from "../lib/aboutContent";
@@ -81,7 +81,7 @@ describe.skipIf(!SITE)("built site", () => {
     }
   );
 
-  test.each(["/blog/some-post", "/meta/typography", "/meta/ui-components"])("%s (placeholder or internal page) is kept out of search", async (path) => {
+  test.each(["/blog/design-thinking", "/blog/ux-research", "/meta/typography", "/meta/ui-components"])("%s is served but kept out of search", async (path) => {
     expect(meta(await html(path), "robots")).toContain("noindex");
   });
 
@@ -96,7 +96,7 @@ describe.skipIf(!SITE)("built site", () => {
     }
   );
 
-  test.each(["/nope", "/work/nope", "/rendered/work/nope", "/work/nope.md"])("%s is a real 404", async (path) => {
+  test.each(["/nope", "/work/nope", "/blog/nope", "/rendered/work/nope", "/work/nope.md", "/md/nope"])("%s is a real 404", async (path) => {
     expect((await get(path)).status).toBe(404);
   });
 
@@ -120,6 +120,34 @@ describe.skipIf(!SITE)("built site", () => {
     const robots = async (host: string) => (await get("/about", { Host: host })).headers.get("x-robots-tag");
     expect(await robots("preritayadav.com")).toBeNull();
     expect(await robots("www.preritayadav.com")).toBeNull();
-    expect(await robots("preview.example.com")).toBe("noindex, nofollow");
+    expect(await robots("preritayadav-com.example.workers.dev")).toBe("noindex, nofollow");
+    expect(await robots("a1b2c3-preritayadav-com.example.workers.dev")).toBe("noindex, nofollow");
+  });
+
+  test("addresses from the previous host still work", async () => {
+    const image = await get("/work/bird-tab/opengraph-image");
+    expect([image.status, image.headers.get("location")]).toEqual([301, "/work/bird-tab/opengraph-image.png"]);
+    expect(await (await get("/md")).text()).toBe(await (await get("/index.md")).text());
+    expect((await get("/about/")).headers.get("location")).toBe("/about");
+  });
+
+  test("files with a content hash in their name are cached for good", async () => {
+    const asset = (await html("/")).match(/\/_astro\/[^"' ]+\.(?:js|css)/)![0];
+    expect((await get(asset)).headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
+    expect((await get("/")).headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
+  });
+
+  test("every image a page asks for exists, in every size", async () => {
+    const found = new Set<string>();
+    for (const path of ["/rendered", "/rendered/about", "/rendered/work", ...workItems.map((w) => `/rendered/work/${w.slug}`)]) {
+      const page = await html(path);
+      for (const m of page.matchAll(/<img[^>]*>/g)) {
+        found.add(attr(m[0], "src")!);
+        for (const candidate of (m[0].match(/srcset="([^"]*)"/i)?.[1] ?? "").split(", ").filter(Boolean)) found.add(candidate.split(" ")[0]);
+      }
+    }
+    expect(found.size).toBeGreaterThan(100);
+    const statuses = await Promise.all([...found].map(async (p) => `${(await get(p)).status} ${p}`));
+    expect(statuses.filter((s) => !s.startsWith("200"))).toEqual([]);
   });
 });

@@ -1,0 +1,38 @@
+---
+import Sketch from "../layouts/Sketch.astro";
+import { AboutCanvas } from "@/components/canvas/pages/AboutCanvas";
+import { aboutTitle, aboutParagraphs, aboutOutro, aboutFooterText, aboutCta } from "@/lib/aboutContent";
+import { aboutJsonLd, pageMetadata } from "@/lib/seo";
+import { workItems } from "@/lib/workData";
+
+const meta = pageMetadata({
+  title: "About",
+  description:
+    "Prerita Yadav is a product designer and creative thinker who crafts intuitive, human-centered experiences for startups and enterprises.",
+  path: "/about",
+  imageAlt: "About Prerita Yadav, Product Designer",
+});
+
+const navLinks = [
+  { href: "/", label: "Home" },
+  { href: "/work", label: "Work" },
+  ...workItems.map((item) => ({
+    href: `/work/${item.slug}`,
+    label: item.title,
+  })),
+  { href: "/contact", label: "Contact" },
+];
+---
+
+<Sketch meta={meta} jsonLd={aboutJsonLd} navLinks={navLinks}>
+    <h1>{aboutTitle}</h1>
+    {aboutParagraphs.map((p) => (
+  <p>{p}</p>
+    ))}
+    <p>{aboutOutro}</p>
+    <footer>
+  <p>{aboutFooterText}</p>
+  <a href={aboutCta.href}>{aboutCta.label}</a>
+    </footer>
+  <AboutCanvas client:load slot="canvas" />
+</Sketch>

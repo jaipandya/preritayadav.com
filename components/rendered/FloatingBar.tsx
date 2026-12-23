@@ -1,7 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Island } from "@/components/ui/Island";
+import { usePathname } from "@/lib/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { socials } from "@/lib/contactContent";
 import { newTabLabel, renderedNav } from "@/lib/renderedChrome";
@@ -18,7 +16,15 @@ function PencilIcon() {
   );
 }
 
-export function FloatingBar() {
+export function FloatingBar({ path }: { path: string }) {
+  return (
+    <Island path={path}>
+      <Bar />
+    </Island>
+  );
+}
+
+function Bar() {
   const pathname = usePathname();
   const sketchPath = pathname.replace(/^\/rendered/, "") || "/";
 
@@ -55,7 +61,7 @@ export function FloatingBar() {
       <nav className="r-bar" aria-label={renderedNav.ariaLabel}>
         <div className="r-bar-group" ref={groupRef}>
           {renderedNav.links.map((link, i) => (
-            <Link
+            <a
               key={link.href}
               ref={(el) => {
                 linkRefs.current[i] = el;
@@ -65,7 +71,7 @@ export function FloatingBar() {
               aria-current={isActive(link.href) ? "page" : undefined}
             >
               {link.label}
-            </Link>
+            </a>
           ))}
           <span
             className="r-bar-dot"
@@ -74,9 +80,9 @@ export function FloatingBar() {
             data-ready={dot.ready}
             style={{ "--dot-x": `${dot.x}px` } as React.CSSProperties}
           />
-          <Link href={sketchPath} className="r-bar-icon r-bar-pencil" aria-label={renderedNav.sketchLabel} title={renderedNav.sketchLabel}>
+          <a href={sketchPath} className="r-bar-icon r-bar-pencil" aria-label={renderedNav.sketchLabel} title={renderedNav.sketchLabel}>
             <PencilIcon />
-          </Link>
+          </a>
           <div className="r-bar-socials">
             {socials.map((s) => (
               <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer" className="r-bar-icon" aria-label={`${s.label} (${newTabLabel})`}>
@@ -85,10 +91,10 @@ export function FloatingBar() {
             ))}
           </div>
         </div>
-        <Link href={renderedNav.cta.href} className="r-bar-link r-bar-cta">
+        <a href={renderedNav.cta.href} className="r-bar-link r-bar-cta">
           {renderedNav.cta.label}
           <ExtArrow />
-        </Link>
+        </a>
       </nav>
     </div>
   );

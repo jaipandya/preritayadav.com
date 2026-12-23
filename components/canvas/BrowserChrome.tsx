@@ -1,6 +1,4 @@
-"use client";
-
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/navigation";
 import { TopNav } from "@/components/ui/TopNav";
 import { Footer } from "@/components/ui/Footer";
 import { BuildButton, BuildOverlayHost } from "@/components/ui/BuildOverlay";

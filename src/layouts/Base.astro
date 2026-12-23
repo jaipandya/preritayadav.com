@@ -1,0 +1,70 @@
+---
+import "../styles/globals.css";
+import { ClientRouter } from "astro:transitions";
+import { GATE_CSS, GATE_SCRIPT } from "@/lib/gateHead";
+import { GOOGLEBOT, SITE_NAME, SITE_URL, isIndexed, personJsonLd, shareImagePath, type PageMeta } from "@/lib/seo";
+
+type Props = {
+  meta: PageMeta;
+  /** Structured data of this page, next to the Person that every page has. */
+  jsonLd?: object;
+};
+
+const { meta, jsonLd } = Astro.props;
+const { share } = meta;
+const absolute = (path: string) => (path === "/" ? SITE_URL : SITE_URL + path);
+const image = SITE_URL + shareImagePath(share.path);
+// Escapes `<` so content can never close the script tag.
+const toJson = (data: object) => JSON.stringify(data).replace(/</g, "\\u003c");
+const verification = import.meta.env.GOOGLE_SITE_VERIFICATION;
+---
+
+<!doctype html>
+<html lang="en" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style is:inline set:html={GATE_CSS} />
+    <script is:inline set:html={GATE_SCRIPT} />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <meta name="robots" content={meta.robots} />
+    {isIndexed(meta) && <meta name="googlebot" content={GOOGLEBOT} />}
+    {meta.canonical && <link rel="canonical" href={absolute(meta.canonical)} />}
+    {verification && <meta name="google-site-verification" content={verification} />}
+    <meta property="og:title" content={share.title} />
+    <meta property="og:description" content={share.description} />
+    <meta property="og:url" content={absolute(share.path)} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={share.imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={share.title} />
+    <meta name="twitter:description" content={share.description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={share.imageAlt} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <slot name="head" />
+    <ClientRouter fallback="swap" />
+    <script is:inline type="application/ld+json" set:html={toJson(personJsonLd)} />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={toJson(jsonLd)} />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<script>
+  // Swap pages at once. During a view transition an invisible snapshot covers the page and swallows clicks.
+  document.addEventListener("astro:before-swap", ({ viewTransition }) => {
+    // Rejects when skipped, which is what we want here.
+    viewTransition.ready.catch(() => {});
+    viewTransition.skipTransition();
+  });
+</script>

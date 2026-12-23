@@ -1,0 +1,4 @@
+import type { APIRoute } from "astro";
+import { SITE_URL } from "@/lib/seo";
+
+export const GET: APIRoute = () => new Response(`User-Agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);

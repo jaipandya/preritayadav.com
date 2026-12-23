@@ -1,0 +1,29 @@
+---
+/** A page of the rendered site. The bar and the gate stay mounted from page to page; the content is the slot. */
+import "../styles/rendered.css";
+import { Font } from "astro:assets";
+import Base from "./Base.astro";
+import { BuildGate } from "@/components/rendered/BuildGate";
+import { FloatingBar } from "@/components/rendered/FloatingBar";
+import { skipToContentLabel } from "@/lib/renderedChrome";
+import { unlistedMetadata } from "@/lib/seo";
+
+type Props = { path: string; title?: string; description?: string };
+
+const { path, title, description } = Astro.props;
+---
+
+<Base meta={unlistedMetadata({ title, description })}>
+  <Fragment slot="head">
+    <Font cssVariable="--font-r-sans" preload />
+    <Font cssVariable="--font-r-mono" />
+  </Fragment>
+  <div class="rendered-root">
+    <a href="#main" class="r-skip">{skipToContentLabel}</a>
+    {/* Hidden by CSS unless the fake build has not run yet. It hides everything else while it is up. */}
+    <BuildGate client:load path={path} transition:persist="build-gate" />
+    {/* Before the content in the DOM, so keyboard and screen reader order matches the visual order on desktop. */}
+    <FloatingBar client:load path={path} transition:persist="floating-bar" />
+    <slot />
+  </div>
+</Base>

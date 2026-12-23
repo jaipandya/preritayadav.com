@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
+import { Img } from "@/components/ui/Img";
 import { ContentItem } from "@/components/rendered/Content";
 
 export interface CaseStudyImage {
@@ -96,7 +96,7 @@ function ImageLink({ image, sizes, priority }: { image: CaseStudyImage; sizes: s
       aria-label={`Open ${image.alt} at full size in a new tab`}
       style={{ display: "block" }}
     >
-      <Image
+      <Img
         src={image.src}
         alt={image.alt}
         width={image.width}

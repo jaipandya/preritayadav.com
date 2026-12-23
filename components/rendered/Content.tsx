@@ -1,5 +1,3 @@
-"use client";
-
 import { useContent, useContentList, useContentOverrides } from "@/lib/useContentOverrides";
 import { HIDDEN_KEY, contentKey } from "@/lib/contentOverrides";
 import { CopyButton } from "./CopyButton";
@@ -59,7 +57,7 @@ export function ContentList({ k, fallback, className }: { k: string; fallback: s
 
 /**
  * A field made of lines: the first line is the primary text, the rest (joined with a space) is the secondary text.
- * Used by the home hero subtitle. Class names are props because a server component cannot pass a render function.
+ * Used by the home hero subtitle. Class names are props because a page cannot pass a render function to an island.
  */
 export function ContentLines({
   k,

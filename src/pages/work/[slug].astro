@@ -1,0 +1,29 @@
+---
+import Sketch from "../../layouts/Sketch.astro";
+import { CaseStudyCanvas } from "@/components/canvas/pages/CaseStudyCanvas";
+import { CaseStudyArticle } from "@/components/ui/CaseStudyArticle";
+import { caseStudyJsonLd, pageMetadata } from "@/lib/seo";
+import { workItems } from "@/lib/workData";
+
+export const getStaticPaths = () => workItems.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+
+const { item } = Astro.props;
+const title = `${item.title}, ${item.company}`;
+const meta = {
+  ...pageMetadata({ title, description: item.tagline, path: `/work/${item.slug}`, imageAlt: "Prerita Yadav, Case Study" }),
+  // Long enough on its own: the tab and search result go without the site name. The share card has it.
+  title,
+};
+
+const navLinks = [
+  { href: "/work", label: "Back to Work" },
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+---
+
+<Sketch meta={meta} jsonLd={caseStudyJsonLd(item)} navLinks={navLinks}>
+  <CaseStudyArticle data={item} />
+  <CaseStudyCanvas client:load slot="canvas" slug={item.slug} />
+</Sketch>

@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { wobblyLine } from "@/lib/variationSeed";
 import { sounds } from "@/lib/sounds";
 
@@ -9,9 +7,11 @@ const FOOTER_LINKS = [
   { href: "/contact", label: "Contact" },
 ];
 
-const year = new Date().getFullYear();
+const noUpdates = () => () => {};
 
 export function Footer() {
+  // The page is built once and can be read in a later year: start from the year it was built, then show the real one.
+  const year = useSyncExternalStore(noUpdates, () => new Date().getFullYear(), () => __BUILD_YEAR__);
   const linePath = wobblyLine("footer-hr", 4, 0, 520, 0, 1.5);
 
   const linkStyle: React.CSSProperties = {
@@ -63,7 +63,7 @@ export function Footer() {
 
         <nav style={{ display: "flex", gap: 12 }}>
           {FOOTER_LINKS.map((link) => (
-            <Link
+            <a
               key={link.label}
               href={link.href}
               style={linkStyle}
@@ -72,7 +72,7 @@ export function Footer() {
               onMouseLeave={(e) => { e.currentTarget.style.opacity = "0.6"; }}
             >
               {link.label}
-            </Link>
+            </a>
           ))}
         </nav>
       </div>

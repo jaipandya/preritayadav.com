@@ -1,0 +1,8 @@
+---
+import Rendered from "../../layouts/Rendered.astro";
+import { AboutPage } from "@/components/rendered/pages/AboutPage";
+---
+
+<Rendered path="/rendered/about" title="About">
+  <AboutPage client:load />
+</Rendered>

@@ -1,0 +1,14 @@
+---
+import Rendered from "../../../layouts/Rendered.astro";
+import { CaseStudyPage } from "@/components/rendered/pages/CaseStudyPage";
+import { workItems } from "@/lib/workData";
+
+export const getStaticPaths = () => workItems.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+
+// Titles use the defaults on purpose: canvas edits are not applied to metadata.
+const { item } = Astro.props;
+---
+
+<Rendered path={`/rendered/work/${item.slug}`} title={`${item.title}, ${item.company}`} description={item.tagline}>
+  <CaseStudyPage slug={item.slug} client:load />
+</Rendered>

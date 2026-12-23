@@ -1,5 +1,3 @@
-"use client";
-
 import { useSyncExternalStore } from "react";
 import {
   CONTENT_OVERRIDES_EVENT,

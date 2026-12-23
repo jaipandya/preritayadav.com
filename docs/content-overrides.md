@@ -31,7 +31,7 @@ Files:
 | --- | --- |
 | `lib/contentOverrides.ts` | Keys, `bind` / `bindList` / `withContent` (WIP side), `collectOverrides` / `commitOverridesFromCanvases` (Build), `read/write/clearOverrides`, `resolveContent` / `resolveContentList`. No React. |
 | `lib/useContentOverrides.ts` | `useContent(key, fallback)`, `useContentList(key, fallback)`, `useContentReady()` for client components. |
-| `components/content/ContentGate.tsx`, `ContentGateHead.tsx` | No-flash gate for the rendered layout (see below). Used in `app/rendered/layout.tsx`. |
+| `components/content/ContentGate.tsx`, `lib/gateHead.ts` | No-flash gate for the rendered pages (see below). Used in `components/rendered/RenderedMain.tsx` and `src/layouts/Base.astro`. |
 | `components/rendered/Content.tsx` | `Content`, `ContentParagraphs`, `ContentList`, `ContentLines`, `ContentEmailLink`, `CardTitle`: the client leaves every rendered page uses for content text. |
 | `lib/caseStudySections.ts` | Ordered sections of a case study with the content key and default of every heading and body, per `layoutFormat`. Mirrors `createWorkDetailLayout.ts`; `tests/caseStudySections.test.ts` fails if the two drift apart. |
 | `lib/workPageContent.ts` | Default labels of a case study page (headings, Role/Duration/Tools, buttons). |
@@ -122,7 +122,7 @@ In `createWorkDetailLayout.ts`, use the helpers instead: `section(..., heading(.
 
 ## Wiring the rendered site
 
-Rendered pages (`app/rendered`) import the content modules; the override is applied on top, on the client.
+Rendered pages (`components/rendered/pages/`, one React island per page) import the content modules; the override is applied on top, on the client.
 
 ### 1. Wrap content in `useContent`
 
@@ -172,26 +172,28 @@ Rules:
 Overrides live in `localStorage`, so the server can only render defaults. To avoid showing them before the override applies:
 
 ```tsx
-// app/layout.tsx (root layout, server component)
-<html lang="en" suppressHydrationWarning>
-  <head><ContentGateHead /> ...</head>
+// src/layouts/Base.astro
+<head>
+  <style is:inline set:html={GATE_CSS} />
+  <script is:inline set:html={GATE_SCRIPT} />
+</head>
 
-// app/rendered/layout.tsx
-<div className="rendered-root ...">
-  <ContentGate><main>{children}</main></ContentGate>
+// src/layouts/Rendered.astro
+<div class="rendered-root">
   <FloatingBar />   {/* chrome, holds no content text */}
+  <slot />          {/* the page island: RenderedMain puts ContentGate around <main> */}
 </div>
 ```
 
 How it works:
 
-- `ContentGateHead` (a style and an inline script) is rendered once in the root `<head>`. It must not live in the rendered layout: that layout is created on the client when a visitor navigates from the WIP site, and React warns about scripts rendered on the client.
+- `lib/gateHead.ts` holds a style and a script that `Base.astro` puts inline in the `<head>` of every page, so they run before the first paint.
 - The script adds `content-pending` to `<html>` only when the path is under `/rendered` **and** `prerita-content-overrides` exists. **Visitors without overrides paint immediately and see no change**, and other pages are untouched.
-- `suppressHydrationWarning` on `<html>` is needed because the script changes its class before React hydrates (same pattern as next-themes).
+- React only owns the islands, not `<html>`, so changing its class before React starts is safe.
 - While pending, CSS sets `visibility: hidden` on `[data-content-gate]`. The text stays in the HTML, so crawlers and the no-JS case still get the defaults.
 - `ContentGate` removes the class in a layout effect once `useContentReady()` is true. That flips in the same render pass in which `useContent` returns the overrides, so the reveal and the override land together.
 - The spinner (`::after` on `<html>`) is scoped with `:has([data-content-gate])`, so a stray class can never leave a spinner stuck. It fades in only after about 200 ms and respects `prefers-reduced-motion`.
-- On a client-side navigation from the WIP site the script does not run, the page renders on the client with the overrides already readable, so nothing flashes.
+- On a client-side navigation the script listens for `astro:before-swap` and puts the class on the incoming page before it is shown, so nothing flashes there either.
 
 Verified in a browser by sampling every frame, on a hard load (rendered page in an iframe with overrides set) and on the real flow (edit on the canvas, Build, "Visit rendered page"): the first visible frame already shows the override and no frame shows default text.
 
@@ -226,7 +228,7 @@ It renders no element of its own. Ids must match the ones the layout creator gav
 Saved canvases only get bindings (and new shapes) when they are created, so every page that has bindings carries a layout version in its page key:
 
 - Work items: `layoutVersion` in `lib/workData.ts` (page key `work-<slug>-v<n>`).
-- Static pages: `landing-v5`, `about-v3`, `contact-v4`, `work-listing-v4` (set in each `app/**/page.tsx`).
+- Static pages: `landing-v5`, `about-v3`, `contact-v4`, `work-listing-v4` (set in each `components/canvas/pages/*Canvas.tsx`).
 
 Adding or removing an item id (`withItem`) is a structure change too: older canvases have no `itemKeys` record, so deleting on them would hide nothing.
 

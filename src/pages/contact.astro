@@ -1,0 +1,37 @@
+---
+import Sketch from "../layouts/Sketch.astro";
+import { ContactCanvas } from "@/components/canvas/pages/ContactCanvas";
+import { contactTitle, contactSubtitle, contactEmail } from "@/lib/contactContent";
+import { contactMe } from "@/lib/landingContent";
+import { pageMetadata } from "@/lib/seo";
+
+const meta = pageMetadata({
+  title: "Contact",
+  description:
+    "Get in touch with Prerita Yadav for product design collaborations, freelance inquiries, or just to say hello.",
+  path: "/contact",
+  imageAlt: "Contact Prerita Yadav, Product Designer",
+});
+---
+
+<Sketch meta={meta} navLinks={[{ href: "/", label: "Back to Home" }]}>
+    <h1>{contactTitle}</h1>
+    <p>{contactSubtitle.replace("\n", " ")}</p>
+
+    <section aria-label="Email">
+  <h2>Email</h2>
+  <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+    </section>
+
+    <section aria-label="Social links">
+  <h2>{contactMe.heading}</h2>
+  <ul>
+    {contactMe.links.map((link) => (
+      <li>
+        <a href={link.href}>{link.label}</a>
+      </li>
+    ))}
+  </ul>
+    </section>
+  <ContactCanvas client:load slot="canvas" />
+</Sketch>

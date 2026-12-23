@@ -2,7 +2,7 @@
 
 A portfolio for Prerita Yadav in two worlds. The **sketch** (work in progress) is an interactive hand-drawn canvas built on [Quickdraw](https://tryquickdraw.com) (MIT). The **rendered** site under `/rendered` is the same content built as a minimal, fast, accessible set of normal pages. Text edited on the sketch can be carried to the rendered pages in the same browser (see `docs/content-overrides.md`).
 
-Live at: **wip.preritayadav.com**
+Live at: **wip.preritayadav.com** (moving to **preritayadav.com**)
 
 ---
 
@@ -10,13 +10,13 @@ Live at: **wip.preritayadav.com**
 
 | Layer | Technology |
 |---|---|
-| Framework | [Next.js 16](https://nextjs.org) (App Router) |
+| Framework | [Astro](https://astro.build) (static output) with [React](https://react.dev) islands |
 | Language | TypeScript |
 | Styling | [Tailwind CSS v4](https://tailwindcss.com) + global CSS |
 | Canvas | [Quickdraw](https://tryquickdraw.com) (`@quickdrawjs/core`, MIT) with the site's own canvas layer in `lib/canvas/` (see `docs/canvas.md`) |
-| Fonts | Sketch: Loranthus (custom, self-hosted in `public/fonts/`). Rendered: Geist and Geist Mono via `next/font` |
+| Fonts | Sketch: Loranthus (custom, self-hosted in `public/fonts/`). Rendered: Geist and Geist Mono, self-hosted through Astro's fonts API |
 | Package manager | [Bun](https://bun.sh) |
-| Hosting | Vercel (auto-deploy from `main`) |
+| Hosting | Cloudflare static assets, no server code (see `docs/hosting.md`). `wip.preritayadav.com` still runs on Vercel until the move |
 | Repo | GitHub — `jaipandya/preritayadav.com` |
 
 ---
@@ -27,28 +27,30 @@ Every route outside `/rendered` renders a `WipCanvas`, a full-screen canvas. Ins
 
 ### Routing
 
-Standard Next.js App Router routes live in `app/`:
+Routes live in `src/pages/`:
 
 ```
-app/
-  page.tsx                 ← Landing / home canvas
-  about/ contact/ work/    ← Canvas pages
-  work/[slug]/page.tsx     ← Individual case study canvas
-  blog/[slug]/page.tsx     ← Individual blog post canvas
-  rendered/                ← The rendered site (normal HTML pages, see below)
-  md/                      ← Markdown versions of the pages (/md/*), built at build time
-  not-found.tsx            ← 404 canvas
-  error.tsx                ← Error canvas
-  meta/                    ← Internal dev pages (not linked publicly)
-    typography/
-    ui-components/
+src/
+  pages/
+    index.astro               ← Landing / home canvas
+    about contact work        ← Canvas pages
+    work/[slug].astro         ← Case study canvas
+    blog/[slug].astro         ← Blog post canvas
+    rendered/                 ← The rendered site (normal HTML pages, see below)
+    [...path].md.ts           ← Plain text copy of each page (/about.md)
+    404.astro                 ← 404 canvas
+    meta/                     ← Internal pages (not linked publicly)
+  layouts/                    ← Base (head), Sketch (canvas pages), Rendered
+  styles/
+components/canvas/pages/      ← The canvas of each page (React island)
+components/rendered/pages/    ← The content of each rendered page
 ```
 
-Each canvas page calls `WipCanvas` with a `pageKey` (used for localStorage persistence) and an `onCreateLayout` callback that populates the canvas with the right shapes for that page.
+Each `*Canvas.tsx` calls `WipCanvas` with a `pageKey` (used for localStorage persistence) and an `onCreateLayout` callback that populates the canvas with the right shapes for that page.
 
 ### The rendered site
 
-`app/rendered/**`, `components/rendered/**` and `app/rendered/rendered.css` make up the rendered site: one 540px column, a navigation bar (top on desktop, bottom on phones), and static server-rendered pages. All text comes from the same content modules in `lib/` as the canvas and is shown through the `Content*` components so overrides apply. The design, its rules and the reference study are in `docs/rendered-design.md`.
+`src/pages/rendered/**`, `src/layouts/Rendered.astro`, `components/rendered/**` and `src/styles/rendered.css` make up the rendered site: one 540px column, a navigation bar (top on desktop, bottom on phones), and pages rendered to HTML at build time. All text comes from the same content modules in `lib/` as the canvas and is shown through the `Content*` components so overrides apply. The design, its rules and the reference study are in `docs/rendered-design.md`.
 
 ---
 
@@ -59,7 +61,7 @@ The core component. It:
 - Mounts a `<QuickdrawCanvas>` (`components/canvas/QuickdrawCanvas.tsx`) with the custom shapes
 - Loads/saves canvas state via `useCanvasPersistence`
 - Sets the default tool to `browse` on mount
-- Listens for pointer events to detect clicks on navigable shapes and routes via Next.js router
+- Listens for pointer events to detect clicks on navigable shapes and routes with `navigate` from `lib/navigation.ts`
 - Manages custom cursor cleanup when switching tools
 
 ### `components/canvas/BrowserChrome.tsx`
@@ -86,7 +88,7 @@ All custom shapes live in `components/shapes/` and are registered in `lib/shapes
 | `TeamAvatarsShapeUtil.tsx` | Row of avatar images for a team |
 | `ImagePlaceholderShapeUtil.tsx` | Placeholder image frame |
 | `BrowserFrameShapeUtil.tsx` | Mini browser-window frame as a canvas shape |
-| `CanvasImageShapeUtil.tsx` | Case study screenshot, served through the Next.js image optimizer at its on-screen size |
+| `CanvasImageShapeUtil.tsx` | Case study screenshot, loaded in a size close to its on-screen size |
 
 Shared behaviour across shapes is centralised in `lib/useShapeInteraction.ts`:
 - **`useShapeHover(editor, shapeId, enabled?)`** — tracks hover/press state from the editor's pointer events (`editor.on("event")`), active only in browse mode so shapes don't react when drawing tools are selected.
@@ -128,14 +130,14 @@ lib/
 
 The toolbar offers `browse`, `select`, `draw`, `text` and `eraser`, plus undo, redo and reset (`hand` is on the `h` key). Quickdraw's other tools (arrow, note, shapes, laser, highlighter) are not offered: their shortcuts are blocked in `lib/canvas/engine.ts`.
 
-- **Browse** is the default. It is Quickdraw's hand tool (drag pans) plus link handling in `WipCanvas.tsx`: clicking a navigable shape triggers Next.js routing. Shapes cannot be selected or modified in this mode.
+- **Browse** is the default. It is Quickdraw's hand tool (drag pans) plus link handling in `WipCanvas.tsx`: clicking a navigable shape navigates to its page. Shapes cannot be selected or modified in this mode.
 - **Select, draw, text, eraser, hand** are Quickdraw's own tools. They work on custom shapes too: select, move, resize, delete, erase, undo. Double click or double tap (or Enter, or the "Edit text" button on touch screens) edits a shape's text in place. With the text tool, clicking existing text edits it too; clicking anywhere else adds new text.
 
 ---
 
 ## Custom cursors
 
-Custom SVG cursors are defined in `app/globals.css`. They use the `data-tool` attribute the editor sets on `.cv-container` (e.g. `data-tool="eraser"`). The cursor is set with `!important` on the container and inherited by everything in it, so Quickdraw's own cursors never show for these tools. The toolbar is portaled to `body`, so its buttons keep `cursor: pointer`.
+Custom SVG cursors are defined in `src/styles/globals.css`. They use the `data-tool` attribute the editor sets on `.cv-container` (e.g. `data-tool="eraser"`). The cursor is set with `!important` on the container and inherited by everything in it, so Quickdraw's own cursors never show for these tools. The toolbar is portaled to `body`, so its buttons keep `cursor: pointer`.
 
 | Tool | Cursor |
 |---|---|
@@ -150,7 +152,7 @@ Custom SVG cursors are defined in `app/globals.css`. They use the `data-tool` at
 
 ## Navigation between pages
 
-Navigable shapes are identified by an `href` field in their `meta` (see `lib/canvasMeta.ts`). In `browse` mode, `WipCanvas` listens for `pointer_up` events, checks if the pointer is over a shape with an `href`, and either calls `router.push(href)` (internal) or `window.open(href, '_blank')` (external). The cursor changes to a pointer when hovering over a navigable shape in browse mode.
+Navigable shapes are identified by an `href` field in their `meta` (see `lib/canvasMeta.ts`). In `browse` mode, `WipCanvas` listens for `pointer_up` events, checks if the pointer is over a shape with an `href`, and either calls `navigate(href)` (internal) or `window.open(href, '_blank')` (external). The cursor changes to a pointer when hovering over a navigable shape in browse mode.
 
 ---
 
@@ -170,7 +172,7 @@ bun install
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:4321](http://localhost:4321).
 
 > Always use `bun` — not `npm`, `yarn`, or `pnpm`.
 
@@ -180,35 +182,19 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
 bun test                # content, saving and the canvas editor (fake DOM)
-bunx tsc --noEmit
+bun run check           # types
 bun run lint
 ```
 
 `tests/site.test.ts` checks what the built site serves: status codes, SEO tags, JSON-LD, share images, sitemap, `.md` copies and `noindex` headers. `tests/browser.test.ts` drives the site in Chrome: fonts, drawing, typing, saving, links and touch. Both are skipped unless `SITE_URL` points at a running build:
 
 ```bash
-bun run build && bun run start
-SITE_URL=http://localhost:3000 bun test tests/site.test.ts tests/browser.test.ts
+bun run build && bun run preview
+SITE_URL=http://localhost:4330 bun test tests/site.test.ts tests/browser.test.ts
 ```
 
 ---
 
 ## Deploying
 
-Pushes to `main` auto-deploy to Vercel via the connected GitHub repo. To deploy manually:
-
-```bash
-vercel --prod
-```
-
----
-
-## DNS: pointing wip.preritayadav.com to Vercel
-
-The domain `preritayadav.com` is managed externally. The Vercel project is already configured to accept `wip.preritayadav.com`. To activate it, add this record at your DNS provider:
-
-| Type | Name | Value |
-|---|---|---|
-| `CNAME` | `wip` | `cname.vercel-dns.com` |
-
-Once the record propagates (usually a few minutes to an hour), Vercel will automatically provision a TLS certificate and the site will be live at `https://wip.preritayadav.com`.
+See `docs/hosting.md`. Until the move to Cloudflare is done, `wip.preritayadav.com` is served by Vercel, which deploys every push to `main`.

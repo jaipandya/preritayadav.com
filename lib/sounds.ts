@@ -23,14 +23,14 @@ const VOLUMES: Record<SoundType, number> = {
 };
 
 const STORAGE_KEY = "sounds-enabled";
-type HowlLike = import("howler").Howl;
+/** Most copies of one sound that can overlap (quick typing, drawing). */
+const MAX_OVERLAP = 4;
 
 class SoundManager {
   private _enabled: boolean;
-  private _howls: Partial<Record<SoundType, HowlLike>> = {};
+  private _players: Partial<Record<SoundType, HTMLAudioElement[]>> = {};
   private _lastType = 0;
   private _lastDraw = 0;
-  private _configuredHowler = false;
 
   constructor() {
     this._enabled = true;
@@ -49,34 +49,26 @@ class SoundManager {
     return this._enabled;
   }
 
-  private getHowler() {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const howler = require("howler") as typeof import("howler");
-    if (!this._configuredHowler) {
-      // Disable Howler's global auto-unlock WebAudio path; we use HTML5 audio for reliability on first tap.
-      howler.Howler.autoUnlock = false;
-      howler.Howler.html5PoolSize = 32;
-      this._configuredHowler = true;
+  /** An audio element for this sound that is not playing, or the one that started first once enough overlap. */
+  private player(type: SoundType): HTMLAudioElement {
+    const players = (this._players[type] ??= []);
+    let player = players.find((p) => p.paused || p.ended);
+    if (!player && players.length < MAX_OVERLAP) {
+      player = new Audio(`/sounds/${type}.mp3`);
+      player.volume = VOLUMES[type];
+    } else if (player) {
+      players.splice(players.indexOf(player), 1);
+    } else {
+      player = players.shift()!;
     }
-    return howler;
-  }
-
-  private ensureHowl(type: SoundType): HowlLike {
-    if (!this._howls[type]) {
-      const { Howl } = this.getHowler();
-      this._howls[type] = new Howl({
-        src: [`/sounds/${type}.mp3`],
-        volume: VOLUMES[type],
-        preload: false,
-        html5: true,
-      });
-    }
-    return this._howls[type]!;
+    // Last in the list is the one that started last.
+    players.push(player);
+    return player;
   }
 
   prime(type: SoundType) {
     if (typeof window === "undefined") return;
-    this.ensureHowl(type).load();
+    if (!this._players[type]) this.player(type).preload = "auto";
   }
 
   play(type: SoundType) {
@@ -91,7 +83,10 @@ class SoundManager {
       if (now - this._lastDraw < 120) return;
       this._lastDraw = now;
     }
-    this.ensureHowl(type).play();
+    const player = this.player(type);
+    player.currentTime = 0;
+    // Browsers refuse sound before the first click or key: silence is fine.
+    player.play().catch(() => {});
   }
 }
 

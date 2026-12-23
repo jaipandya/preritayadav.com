@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Store } from "@quickdrawjs/core";
 import { parseCanvas, type Editor, type LoadedCanvas } from "@/lib/canvas";

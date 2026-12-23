@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useRef, useCallback } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { navigate, usePathname } from "@/lib/navigation";
 import { commitOverridesFromCanvases } from "@/lib/contentOverrides";
 import { buildGate } from "@/lib/renderedChrome";
 import {
@@ -65,7 +63,7 @@ const BUILD_LINES: BuildLine[] = [
   { text: "    --r-muted: #737373 (AA contrast on white)", delay: 200 },
   { text: "    --r-wash: #FAFAFA (row hover)", delay: 160 },
   { text: "  Writing rendered.css (scoped to .rendered-root, no Tailwind bleed)", delay: 350 },
-  { text: "  Loading fonts through next/font, no layout shift", delay: 300 },
+  { text: "  Serving fonts from this site, no layout shift", delay: 300 },
   { text: "", delay: 500 },
 
   { text: "▸ Writing components...", delay: 700 },
@@ -80,32 +78,32 @@ const BUILD_LINES: BuildLine[] = [
 
   { text: "▸ Building pages from content modules...", delay: 800 },
   { text: "", delay: 200 },
-  { text: "  [1/5] app/rendered/page.tsx", delay: 500 },
+  { text: "  [1/5] src/pages/rendered.astro", delay: 500 },
   { text: "    Hero, featured work, writing, outside work, teams, closing", delay: 380 },
   { text: "    ✓ Page written", delay: 350 },
   { text: "", delay: 300 },
-  { text: "  [2/5] app/rendered/work/page.tsx", delay: 400 },
+  { text: "  [2/5] src/pages/rendered/work.astro", delay: 400 },
   { text: "    Main list, then the archive", delay: 280 },
   { text: "    ✓ Page written", delay: 300 },
   { text: "", delay: 250 },
-  { text: "  [3/5] app/rendered/work/[slug]/page.tsx", delay: 400 },
+  { text: "  [3/5] src/pages/rendered/work/[slug].astro", delay: 400 },
   { text: "    Section order follows each case study's layout format", delay: 380 },
   { text: "    Lead screenshot under the header, the rest in a soft grey tray", delay: 340 },
   { text: "    Screenshots up to 800px wide with captions, previous and next case studies", delay: 320 },
   { text: "    ✓ Page written", delay: 320 },
   { text: "", delay: 250 },
-  { text: "  [4/5] app/rendered/about/page.tsx", delay: 350 },
+  { text: "  [4/5] src/pages/rendered/about.astro", delay: 350 },
   { text: "    Watercolor portrait, story paragraphs, closing note", delay: 280 },
   { text: "    ✓ Page written", delay: 260 },
   { text: "", delay: 200 },
-  { text: "  [5/5] app/rendered/contact/page.tsx", delay: 300 },
+  { text: "  [5/5] src/pages/rendered/contact.astro", delay: 300 },
   { text: "    Email first, then social links", delay: 240 },
   { text: "    ✓ Page written", delay: 260 },
   { text: "", delay: 500 },
 
   { text: "▸ Wiring the layout...", delay: 600 },
-  { text: "  app/rendered/layout.tsx:", delay: 250 },
-  { text: "    <main>{children}</main> + <FloatingBar />", delay: 320 },
+  { text: "  src/layouts/Rendered.astro:", delay: 250 },
+  { text: "    <FloatingBar /> + <main>, the bar stays put from page to page", delay: 320 },
   { text: "    Content gate: no flash of the old text while your edits load", delay: 340 },
   { text: "    robots: noindex, follow (the sketch is the version search engines index)", delay: 300 },
   { text: "", delay: 400 },
@@ -114,7 +112,7 @@ const BUILD_LINES: BuildLine[] = [
   { text: "  TypeScript check... ✓ passed", delay: 600 },
   { text: "  Stylesheet... ✓ one file, no unused rules", delay: 400 },
   { text: "  Client JavaScript... ✓ text, nav dot and copy button only, no animation library", delay: 350 },
-  { text: "  Font subsetting... ✓ Geist 24 KB, Geist Mono 18 KB", delay: 380 },
+  { text: "  Font subsetting... ✓ Geist 29 KB, Geist Mono 10 KB", delay: 380 },
   { text: "", delay: 400 },
 
   { text: "▸ Static generation...", delay: 600 },
@@ -557,7 +555,6 @@ export function runBuild(from: HTMLElement | null) {
  * Shows the modal while the session is open and keeps the page's side effects (body class, focus, announcements).
  */
 export function BuildOverlayHost() {
-  const router = useRouter();
   const pathname = usePathname();
   const snap = useBuildSession();
   const wasOpen = useRef(false);
@@ -586,8 +583,8 @@ export function BuildOverlayHost() {
     dismissBuild();
     // Already on /rendered (the gate): the flag is set, so ending the session reveals the page in place.
     if (onRendered) return;
-    router.push(`/rendered${pathname === "/" ? "" : pathname}`);
-  }, [router, pathname, onRendered]);
+    navigate(`/rendered${pathname === "/" ? "" : pathname}`);
+  }, [pathname, onRendered]);
 
   // A build that ends while the modal is hidden is announced, since nothing else on screen is read out.
   const announcement = snap.open

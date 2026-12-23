@@ -1,0 +1,60 @@
+---
+import Sketch from "../layouts/Sketch.astro";
+import { WorkCanvas } from "@/components/canvas/pages/WorkCanvas";
+import { pageMetadata, workListJsonLd } from "@/lib/seo";
+import { workItems, getMainWork, getArchivedWork } from "@/lib/workData";
+import { workTitle, workSubtitle, workListingCtaLabel, archiveTitle, archiveSubtitle } from "@/lib/workListingContent";
+
+const meta = pageMetadata({
+  title: "Work",
+  description:
+    "Selected product design projects by Prerita Yadav. Case studies in UX research, interface design, and design systems for companies like Fitpass, Ema, Epic, and more.",
+  path: "/work",
+  imageAlt: "Work by Prerita Yadav, Product Designer",
+});
+
+const navLinks = [
+  { href: "/", label: "Home" },
+  ...workItems.map((item) => ({
+    href: `/work/${item.slug}`,
+    label: item.title,
+  })),
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+const mainWork = getMainWork();
+const archived = getArchivedWork();
+---
+
+<Sketch meta={meta} jsonLd={workListJsonLd(mainWork)} navLinks={navLinks}>
+    <h1>{workTitle}</h1>
+    <p>{workSubtitle}</p>
+
+    <section aria-label="Selected work">
+  {mainWork.map((item) => (
+    <article>
+      <h2>
+        <a href={`/work/${item.slug}`}>{item.company}: {item.title}</a>
+      </h2>
+      <p>{item.tagline}</p>
+    </article>
+  ))}
+    </section>
+
+    <section aria-label="Archive">
+  <h2>{archiveTitle}</h2>
+  <p>{archiveSubtitle}</p>
+  {archived.map((item) => (
+    <article>
+      <h3>
+        <a href={`/work/${item.slug}`}>{item.company}: {item.title}</a>
+      </h3>
+      <p>{item.tagline}</p>
+    </article>
+  ))}
+    </section>
+
+    <a href="/contact">{workListingCtaLabel}</a>
+  <WorkCanvas client:load slot="canvas" />
+</Sketch>

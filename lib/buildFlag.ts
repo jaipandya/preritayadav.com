@@ -1,5 +1,5 @@
 /**
- * Whether this browser has run the fake build. No React in here: the head script in `ContentGateHead` reads the same
+ * Whether this browser has run the fake build. No React in here: the head script in `lib/gateHead.ts` reads the same
  * key before anything hydrates. It is in localStorage, so a new tab, a shared tab or a later visit all count as built.
  * There is deliberately no way to skip the build: the rendered site "does not exist" until it has run.
  * Falls back to memory when storage throws (private modes), so a build still opens the page on that page view.

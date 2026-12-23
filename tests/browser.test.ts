@@ -2,8 +2,8 @@
  * The built site in a real Chrome, over the DevTools protocol: what a fake DOM cannot see (fonts, real touch and
  * mouse input, navigation, page errors). Skipped unless SITE_URL points at a running build:
  *
- *   bun run build && bun run start
- *   SITE_URL=http://localhost:3000 bun test tests/browser.test.ts
+ *   bun run build && bun run preview
+ *   SITE_URL=http://localhost:4330 bun test tests/browser.test.ts
  *
  * Set CHROME to use another Chrome than the shared Chrome for Testing.
  */
@@ -11,6 +11,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, setDefaultTimeout, t
 import { mkdtempSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
+import { BUILD_DONE_KEY } from "../lib/buildFlag";
 
 const SITE = process.env.SITE_URL?.replace(/\/$/, "");
 const CHROME =
@@ -162,6 +163,63 @@ describe.skipIf(!SITE)("in Chrome", () => {
   test("/rendered shows its content without errors", async () => {
     await open("/rendered");
     expect(await evaluate<string>("document.querySelector('main').textContent")).toContain("Prerita");
+    expect(errors).toEqual([]);
+  });
+
+  test("an unknown address shows the 404 canvas with that address in the frame", async () => {
+    await openCanvas("/nope");
+    await until("document.body.innerText.includes('preritayadav.com/nope')");
+    expect(errors).toEqual([]);
+  });
+
+  test("/rendered shows the build gate until a build has run, and the page after that", async () => {
+    const shown = (selector: string) => evaluate<boolean>(`document.querySelector("${selector}").checkVisibility()`);
+    await open("/rendered");
+    expect([await shown(".r-gate"), await shown("main")]).toEqual([true, false]);
+    await evaluate(`localStorage.setItem("${BUILD_DONE_KEY}", "1")`);
+    await open("/rendered");
+    expect([await shown(".r-gate"), await shown("main")]).toEqual([false, true]);
+  });
+
+  test("a build keeps running from page to page, then opens the rendered page with the canvas edits", async () => {
+    // A build that ran before takes a few seconds instead of a minute.
+    await evaluate(`localStorage.setItem("${BUILD_DONE_KEY}", "1")`);
+    await openCanvas("/contact");
+    const press = async (element: string) => {
+      const { x, y } = await center(element);
+      await drag([x, y]);
+    };
+    const button = (text: string) => `[...document.querySelectorAll("button")].find((b) => b.checkVisibility() && /${text}/i.test(b.textContent))`;
+    // Edit the title on the canvas: double click, select all, type, leave.
+    const title = await center("[...document.querySelectorAll('.cv-shape')].find((s) => /Get in touch/.test(s.textContent))");
+    await key("v");
+    for (const clickCount of [1, 2]) {
+      await send("Input.dispatchMouseEvent", { type: "mousePressed", ...title, button: "left", clickCount });
+      await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...title, button: "left", clickCount });
+    }
+    await until("document.querySelector('.cv-shape[data-editing] textarea')");
+    await evaluate("document.querySelector('.cv-shape[data-editing] textarea').select()");
+    await send("Input.insertText", { text: "Say hello" });
+    await key("Escape");
+    await until(`Object.values(localStorage).some((v) => v.includes("Say hello"))`);
+
+    await press(button("^Build$"));
+    await press(button("Run in background"));
+    await evaluate("window.samePage = true");
+    await press(`[...document.querySelectorAll("nav a")].find((a) => a.checkVisibility() && a.textContent === "About" && a.getBoundingClientRect().width > 5)`);
+    await until("location.pathname === '/about' && document.querySelector('.cv-shape')");
+    expect(await evaluate("window.samePage")).toBe(true);
+    await until(button("Build(ing| ready)"));
+    await until(button("Build ready"), 15_000);
+    await press(button("Build ready"));
+    await press(button("Visit rendered page"));
+    await until("location.pathname === '/rendered/about' && document.querySelector('main')?.checkVisibility()");
+    // Clicks count as soon as the page is there. The bar is the same element from page to page, and its links go to the other rendered pages.
+    await evaluate("document.querySelector('.r-bar').dataset.same = '1'");
+    await press("document.querySelector('.r-bar-cta')");
+    await until("location.pathname === '/rendered/contact' && document.querySelector('main h1')?.textContent === 'Say hello'");
+    expect(await evaluate("document.querySelector('.r-bar').dataset.same")).toBe("1");
+    expect(await evaluate("document.querySelector('.r-gate').checkVisibility()")).toBe(false);
     expect(errors).toEqual([]);
   });
 

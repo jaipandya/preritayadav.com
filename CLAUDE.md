@@ -21,7 +21,9 @@ Always check for existing shared hooks, helpers, and components before writing n
 - **Shape interaction hooks** — `lib/useShapeInteraction.ts` exports `useShapeHover` (browse-only hover/press tracking) and `useFocusOnEdit` (auto-focus on edit). Use these in any new shape that needs hover effects or inline editing.
 - **Link detection** — Always use `isNavigable(shape)` from `lib/canvasMeta.ts` to check if a shape has a link. Never check `shape.meta.href` inline.
 - **Layout helpers** — `lib/layoutHelpers.ts` exports `CANVAS_W`, `LEFT_PAD`, `centerCamera`, and `createBackButton`. Use these in all layout creators instead of duplicating constants or boilerplate.
-- **Page shell** — `components/PageShell.tsx` wraps every page with the common structure: accessible nav, sr-only semantic HTML article, and the canvas. Use this for any new page instead of assembling the pieces manually.
+- **Page layouts**: `src/layouts/Sketch.astro` gives every canvas page its accessible nav, sr-only semantic HTML article and canvas. `src/layouts/Rendered.astro` does the same for rendered pages. Both use `Base.astro` (head, SEO tags). Use them for any new page instead of assembling the pieces manually.
+- **React on a page**: a page's React part is an island (`components/canvas/pages/*Canvas.tsx`, `components/rendered/pages/*Page.tsx`). Wrap its root in `components/ui/Island.tsx`, and use `usePathname` and `navigate` from `lib/navigation.ts`.
+- **Images**: use `components/ui/Img.tsx` for `<img>`. It picks a size made by `scripts/generate-images.ts`.
 
 ### Single source of truth for page content
 
@@ -34,7 +36,7 @@ All page text content lives in shared data modules under `lib/`:
 - `lib/workData.ts` — all work/project case study content (already existed)
 - `lib/workPageContent.ts` — default labels of a case study page (headings, Role/Duration/Tools, buttons)
 
-Both the **canvas layout creators** (`lib/create*Layout.ts`) and the **semantic HTML layers** (in each `app/*/page.tsx`) import from these modules. This ensures crawlers, screen readers, and the visual canvas all render the same content.
+Both the **canvas layout creators** (`lib/create*Layout.ts`) and the **semantic HTML layers** (in each `src/pages/*.astro`) import from these modules. This ensures crawlers, screen readers, and the visual canvas all render the same content.
 
 **When adding or changing content:**
 1. Edit the relevant content module in `lib/` — never hardcode text in a layout creator or page component.
@@ -61,14 +63,14 @@ Update it when a change to `/rendered` (or the content it reads) makes a line wr
 
 ### SEO
 
-The canvas site is the one search engines index; `/rendered/*`, `/md/*`, `/blog/*` and `/meta/*` are `noindex`. Every new public page needs a layout using `pageMetadata` from `lib/seo.ts`, an `opengraph-image.tsx` (no `runtime = "edge"`), and a `app/sitemap.ts` entry. Details and the Search Console steps are in `docs/seo.md`.
+The canvas site is the one search engines index; `/rendered/*`, `/md/*`, `/blog/*` and `/meta/*` are `noindex`. Every new public page needs `pageMetadata` from `lib/seo.ts`, an entry in `shareImages` (`lib/og/shareImages.tsx`) and an entry in `src/pages/sitemap.xml.ts`. Details and the Search Console steps are in `docs/seo.md`.
 
 **Keep SEO in sync with structure.** SEO depends on routes, layouts and content shapes, so when you change any of them, update the SEO pieces in the same change and `docs/seo.md` if the description is now wrong. Check these:
-- A page or route is added, removed, renamed or moved (including route groups like `app/(home)` and `app/work/(listing)`): its `pageMetadata` and canonical path, `opengraph-image.tsx`, `app/sitemap.ts` entry and the JSON-LD for it (`Person` in the root layout, `ProfilePage` on `/about`, `ItemList` on `/work`, `CreativeWork` and `BreadcrumbList` on case studies).
-- Work data changes: a case study is added, archived or has its slug, title, tagline or `atAGlanceImages` changed. The sitemap, the case study JSON-LD (`workImageUrls` in `lib/seo.ts`) and the `/work` `ItemList` read from `workData.ts`. `dynamicParams = false` means a new slug only exists through `generateStaticParams`.
-- The page shell or the sr-only article changes: crawlers read that HTML, so it must still hold the page's `h1`, headings and text from the content modules.
-- Robots, hosts or the rendered site change: `/rendered/*` stays `noindex, follow` with no canonical, and the `headers()` rule in `next.config.ts` keeps non-main hosts out (a domain change means editing `INDEXABLE_HOSTS` there). There is no `proxy.ts`: it ran a function on every request. `.md` URLs are a `rewrites()` rule in the same file. Do not add per-request code (proxy, dynamic route handlers) when a config rule or a `force-static` route will do.
-- After such a change, run `bun run build && bun run start` and check the canonical, JSON-LD, `/sitemap.xml` and a bad URL (it must return 404).
+- A page or route is added, removed, renamed or moved: its `pageMetadata` and canonical path, share image, sitemap entry and the JSON-LD for it (`Person` in `Base.astro`, `ProfilePage` on `/about`, `ItemList` on `/work`, `CreativeWork` and `BreadcrumbList` on case studies).
+- Work data changes: a case study is added, archived or has its slug, title, tagline or `atAGlanceImages` changed. The sitemap, the case study JSON-LD (`workImageUrls` in `lib/seo.ts`) and the `/work` `ItemList` read from `workData.ts`. A slug only exists if `getStaticPaths` lists it.
+- The page layout or the sr-only article changes: crawlers read that HTML, so it must still hold the page's `h1`, headings and text from the content modules.
+- Robots, hosts or the rendered site change: `/rendered/*` stays `noindex, follow` with no canonical, and `public/_headers` keeps the `workers.dev` address out. The site has no code that runs per request, which keeps hosting free. Do not add any when a rule in `public/_headers` or `public/_redirects`, or a file made at build time, will do (`docs/hosting.md`).
+- After such a change, run `bun run build && bun run preview`, then `SITE_URL=http://localhost:4330 bun test tests/site.test.ts tests/browser.test.ts`.
 
 ### Component decomposition
 
@@ -76,6 +78,6 @@ When building or modifying features, keep components small and focused. Extract 
 
 ### Markdown endpoints are pre-rendered at build time
 
-The `/md/*` routes (served from `app/md/[...path]/route.ts`) are statically generated via `generateStaticParams` on every `bun run build`. This means markdown regenerates from the content modules automatically — no runtime rendering, no stale cache.
+`/about.md`, `/work/<slug>.md` and so on are made by `src/pages/[...path].md.ts` on every `bun run build`, from the content modules. `/md/*` is another address for the same files (`public/_redirects`).
 
-**When adding a new top-level markdown path** (e.g. `/md/blog`): update both `generateMarkdownForPath` in `lib/markdownGenerators.ts` and the `generateStaticParams` array in `app/md/[...path]/route.ts`. Work slug paths are enumerated automatically from `workData.ts`, so adding a new case study needs no route changes.
+**When adding a new top-level markdown path** (e.g. `/blog.md`): update both `generateMarkdownForPath` in `lib/markdownGenerators.ts` and `getStaticPaths` in `src/pages/[...path].md.ts`. Work slug paths are enumerated automatically from `workData.ts`, so adding a new case study needs no route changes.

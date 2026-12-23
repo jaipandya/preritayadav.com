@@ -32,7 +32,7 @@ A shape record is `{ id, typeName: "shape", type, x, y, rot, z, props, meta }`. 
 
 `meta` carries the site's data (links, content bindings, items, see `docs/content-overrides.md`) and is kept when a shape is copied, duplicated or pasted.
 
-Quickdraw's own shapes that visitors can make here are `draw` (pen strokes) and `text`. A click on typed text that is already selected edits it. Pasting or dropping an image file makes a Quickdraw `image`. Case study screenshots are the custom `canvas-image` shape instead, so they go through the Next.js image optimizer at their on-screen size (`lib/canvasAssets.ts`) and keep their alt text.
+Quickdraw's own shapes that visitors can make here are `draw` (pen strokes) and `text`. A click on typed text that is already selected edits it. Pasting or dropping an image file makes a Quickdraw `image`. Case study screenshots are the custom `canvas-image` shape instead, so they load a copy close to their on-screen size (`lib/canvasAssets.ts`, made by `scripts/generate-images.ts`) and keep their alt text.
 
 ## Touch
 

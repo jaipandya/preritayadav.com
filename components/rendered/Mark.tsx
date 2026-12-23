@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Img } from "@/components/ui/Img";
 import type { CSSProperties } from "react";
 import { markSources } from "./markSources";
 
@@ -15,7 +15,7 @@ export function Mark({ slug, company, size = "md" }: { slug: string; company: st
       style={source?.pad !== undefined ? ({ "--pad": `${source.pad}px` } as CSSProperties) : undefined}
       aria-hidden="true"
     >
-      {source ? <Image src={source.src} alt="" width={px} height={px} sizes={`${px}px`} /> : company.charAt(0)}
+      {source ? <Img src={source.src} alt="" width={px} height={px} sizes={`${px}px`} /> : company.charAt(0)}
     </span>
   );
 }

@@ -30,6 +30,9 @@ const blogContent: Record<string, BlogData> = {
   },
 };
 
+/** Posts that have a page. */
+export const blogSlugs = Object.keys(blogContent);
+
 export function createBlogLayout(editor: Editor, slug: string) {
   const data = blogContent[slug];
   if (!data) {

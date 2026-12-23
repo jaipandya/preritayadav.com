@@ -1,0 +1,9 @@
+# Share images had no extension on the old host. Preview cards saved elsewhere still point there.
+/opengraph-image /opengraph-image.png 301
+/work/opengraph-image /work/opengraph-image.png 301
+/about/opengraph-image /about/opengraph-image.png 301
+/contact/opengraph-image /contact/opengraph-image.png 301
+# /md/about is another address for /about.md.
+/md /index.md 200
+/work/:slug/opengraph-image /work/:slug/opengraph-image.png 301
+/md/* /:splat.md 200

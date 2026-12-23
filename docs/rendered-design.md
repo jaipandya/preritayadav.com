@@ -1,6 +1,6 @@
 # Rendered site: design spec and redesign plan
 
-Scope: everything under `/rendered` (`app/rendered/**`, `components/rendered/**`, `app/rendered/rendered.css`).
+Scope: everything under `/rendered` (`src/pages/rendered/**`, `src/layouts/Rendered.astro`, `components/rendered/**`, `src/styles/rendered.css`).
 The WIP (canvas) site is out of scope except where a content field changes (see "Content wiring").
 
 Status: **implemented**, pending review. See "6. Decisions" for the answers to the open questions.
@@ -136,7 +136,7 @@ Contrast: the reference uses `#999`, `#c0c0c0` and `#ccc` for real text (about 2
 
 ### 3.4 Type
 
-One sans family plus one mono, both self-hosted through `next/font` (removes the render-blocking Google `@import`, no layout shift).
+One sans family plus one mono, both downloaded at build time by Astro's fonts API (`astro.config.ts`) and served from this site (no request to Google, no layout shift).
 
 - Sans: **Geist** (variable, 400/500/700). Neutral, Helvetica-like at small sizes, consistent on every OS. The reference leans on system Helvetica Neue, which is not on Windows/Android, so a self-hosted font gives the same look to everyone.
 - Mono: **Geist Mono** (400) for section labels, years, metadata.
@@ -309,7 +309,7 @@ Motion is CSS only (no animation library), uses only `transform` and `opacity`, 
 
 | Where | What moves | What it tells you |
 | --- | --- | --- |
-| Page change | Blocks settle in from 8px below, 360ms, small stagger. `app/rendered/template.tsx` remounts the page on every navigation | The route changed, and which way to read |
+| Page change | Blocks settle in from 8px below, 360ms, small stagger. The page content is replaced on every navigation, so it plays each time | The route changed, and which way to read |
 | Rows | Background to `#fafafa` on hover, `#f3f3f3` and `scale(0.99)` on press. Internal links slide in a `→` on hover | The row is a link to another page here |
 | External links | The corner arrow nudges up and right on hover | This leaves the site |
 | Floating bar | A dot under the current page link glides between links. Press scales to 0.96. The pencil tilts on hover | Where you are, and that the pencil draws |
@@ -346,7 +346,7 @@ Follows `docs/content-overrides.md` exactly. Decisions for this redesign:
 - `CardTitle`: reads `useContentOverrides()`. If `workListing.cards.<slug>` has an override it renders that as one `<span>`; otherwise it renders `<span>{company}</span><span>{title}</span>` (brief item 6). Fallbacks are the exact `item.company` and `item.title`. Home rows and prev/next rows use `Content` on `work.<slug>.company` and `work.<slug>.title`; only the Work listing uses `CardTitle`.
 - `ContentEmailRow`: renders `contact.email` as text and builds `mailto:` from the same resolved value, so a changed email changes both.
 
-Pages and layouts stay server components. Only these leaf components are client components. Fallback props are always the exact default from the `lib/` module, never retyped copy.
+Each page is one React island (`components/rendered/pages/`), rendered to HTML at build time and hydrated on load. These leaf components are the ones that read browser state. Fallback props are always the exact default from the `lib/` module, never retyped copy.
 
 ### 4.2 Key map per page
 
@@ -364,11 +364,11 @@ Every key that has a WIP canvas binding is rendered somewhere, except `work.<slu
 
 ### 4.3 Gate (decision, as built)
 
-`ContentGate` wraps the page content in `app/rendered/layout.tsx`. `ContentGateHead` (style + inline script) is rendered **once in the `<head>` of the root layout** (`app/layout.tsx`), not in the rendered layout. First attempt was to put it in the rendered body, but that layout is created on the client when a visitor navigates from the WIP site ("Visit rendered page"), and React logs "Encountered a script tag while rendering React component" for scripts rendered on the client. Found by driving the real Build flow.
+`ContentGate` wraps the page content in `components/rendered/RenderedMain.tsx`. Its style and script (`lib/gateHead.ts`) are inline in the `<head>` of every page (`src/layouts/Base.astro`).
 
 1. The script runs in `<head>` before first paint. It adds `content-pending` to `<html>` only when the path is `/rendered` or `/rendered/...` **and** `prerita-content-overrides` exists. A hard load of any other page is untouched.
-2. `app/layout.tsx` has `suppressHydrationWarning` on `<html>` because the script changes its class before React hydrates (same pattern as next-themes).
-3. On a client-side navigation WIP to rendered, the script does not run (it is already in the head and does not re-execute), and the rendered page renders on the client with overrides readable straight away, so there is nothing to hide.
+2. React only owns the islands, not `<html>`, so changing its class before React starts is safe.
+3. On a client-side navigation the script does not run again. It listens for `astro:before-swap` and sets the class on the incoming page before that page is shown.
 4. The spinner is scoped to `.content-pending:has([data-content-gate])` as a second guard against a stuck spinner.
 5. Verified in a browser: hard load (iframe, every frame sampled) and the real Build then "Visit rendered page" client navigation (every frame sampled): no frame shows default text while visible, no console errors.
 
@@ -378,7 +378,7 @@ Spinner (names `content-pending` and `data-content-gate` kept): 20px ring, 1.5px
 
 ### 4.6 Build gate ("not built yet")
 
-The rendered site is the result of the fake build, so `/rendered/*` shows a gate instead of the page until the build has run in this browser. Code: `components/rendered/BuildGate.tsx` (mounted in `app/rendered/layout.tsx`), `lib/buildFlag.ts`, the head script in `components/content/ContentGateHead.tsx`, `.r-gate*` and `.build-pending` in `rendered.css`, copy in `buildGate` in `lib/renderedChrome.ts`.
+The rendered site is the result of the fake build, so `/rendered/*` shows a gate instead of the page until the build has run in this browser. Code: `components/rendered/BuildGate.tsx` (mounted in `src/layouts/Rendered.astro`), `lib/buildFlag.ts`, the head script in `lib/gateHead.ts`, `.r-gate*` and `.build-pending` in `rendered.css`, copy in `buildGate` in `lib/renderedChrome.ts`.
 
 - **Flag:** `prerita-build-done` in **localStorage** (not sessionStorage), so a new tab, a cmd-click on "Visit rendered page", a shared link opened in the same browser and later visits all count as built. It also makes repeat builds use the "cached" log across visits. A `storage` event keeps open tabs in sync. If storage throws, a memory fallback lets the build open the page on that page view. To see the gate again, delete the key in devtools.
 - **No skip:** there is deliberately no way to skip the build. The site "does not exist" until it has run. The gate offers "Build it" and "Back to the sketch" (the same page on the canvas).
@@ -401,22 +401,22 @@ Floating bar labels (`Home`, `Work`, `About`, `Let's talk`), aria labels and the
 
 | Area | Where |
 | --- | --- |
-| Styles and tokens | `app/rendered/rendered.css`, everything scoped under `.rendered-root`. Layout primitives (column, section label, row, tile, tray, prose, list, steps) are CSS classes, not components. |
-| Fonts | Geist and Geist Mono via `next/font` in `app/rendered/layout.tsx` |
-| Layout | `app/rendered/layout.tsx`: skip link, `FloatingBar`, then `ContentGate` around `<main id="main">`. `ContentGateHead` lives in the root `<head>` (4.3). |
+| Styles and tokens | `src/styles/rendered.css`, everything scoped under `.rendered-root`. Layout primitives (column, section label, row, tile, tray, prose, list, steps) are CSS classes, not components. |
+| Fonts | Geist and Geist Mono via Astro's fonts API: declared in `astro.config.ts`, loaded in `src/layouts/Rendered.astro` |
+| Layout | `src/layouts/Rendered.astro`: skip link, `BuildGate`, `FloatingBar`, then the page. The bar and the gate persist from page to page (`transition:persist`). `components/rendered/RenderedMain.tsx` puts `ContentGate` around `<main id="main">` (4.3). |
 | Content components | `components/rendered/Content.tsx` (`Content`, `ContentParagraphs`, `ContentList`, `ContentLines`, `ContentEmailRow`, `CardTitle`) |
 | Case study sections | `lib/caseStudySections.ts`, tested against the canvas in `tests/caseStudySections.test.ts` |
 | Navigation | `components/rendered/FloatingBar.tsx`, `FloatingBack.tsx`, `BackLink.tsx` |
 | Logos | `Mark.tsx` + `markSources.ts` (tiles), `TeamLogos.tsx` (home grid), `SocialIcon.tsx`; files in `public/logos` and `public/logos/mark` |
 | Fixed text | `lib/renderedChrome.ts` (nav labels, skip link, new-tab hint, portrait alt) |
-| Pages | `app/rendered/{page,work/page,work/[slug]/page,about/page,contact/page}.tsx`, all static server components |
+| Pages | Routes in `src/pages/rendered*`, content in `components/rendered/pages/*Page.tsx`, all static HTML |
 | Docs | this file, `docs/content-overrides.md`, `.impeccable.md` |
 
 Removed: the old nav, footer, sketch toggle, grain overlay, 693 lines of inline SVG illustrations, `lib/renderedAnimations.ts` and the `motion` dependency, three unused avatar images and two broken logo files.
 
 ### 5.1 Verification
 
-Automated: `bun test`, `bun run lint`, `bunx tsc --noEmit`, `bun run build` (check `/md/*` output unchanged: diff the generated markdown before and after).
+Automated: `bun test`, `bun run lint`, `bun run check`, `bun run build` (check `/md/*` output unchanged: diff the generated markdown before and after).
 
 Manual in a real browser, widths 390, 768, 1440:
 

@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import "@quickdrawjs/core/quickdraw.css";
 import type { Store } from "@quickdrawjs/core";

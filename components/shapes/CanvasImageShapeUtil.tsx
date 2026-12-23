@@ -1,5 +1,3 @@
-"use client";
-
 import {
   ShapeUtil,
   HTMLContainer,
@@ -18,7 +16,7 @@ type CanvasImageShape = CanvasShape<"canvas-image">;
 
 const RADIUS = 12;
 
-/** URL of a screenshot at the size it shows at this zoom, through the Next.js image optimizer (lib/canvasAssets.ts). */
+/** URL of a screenshot at the size it shows at this zoom, as a resized copy (lib/canvasAssets.ts). */
 export function canvasImageUrl(shape: CanvasImageShape, zoom: number, dpr: number) {
   const { src, w, naturalWidth } = shape.props;
   return optimizedImageUrl(src, naturalWidth, steppedScreenScale(zoom * (w / naturalWidth)), dpr);
@@ -42,7 +40,6 @@ function CanvasImage({ shape }: { shape: CanvasImageShape }) {
         boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.08)",
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- already an optimizer URL, sized to the zoom */}
       <img
         src={url}
         alt={altText}
@@ -55,7 +52,7 @@ function CanvasImage({ shape }: { shape: CanvasImageShape }) {
   );
 }
 
-/** A case study screenshot. Kept as HTML (not drawn on the Quickdraw canvas) for the optimizer, alt text and placeholder. */
+/** A case study screenshot. Kept as HTML (not drawn on the Quickdraw canvas) for resized copies, alt text and placeholder. */
 export class CanvasImageShapeUtil extends ShapeUtil<CanvasImageShape> {
   static override type = "canvas-image" as const;
 

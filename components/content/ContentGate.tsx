@@ -1,5 +1,3 @@
-"use client";
-
 import { useLayoutEffect, type ReactNode } from "react";
 import { useContentReady } from "@/lib/useContentOverrides";
 
@@ -11,11 +9,10 @@ import { useContentReady } from "@/lib/useContentOverrides";
  * React has read the overrides, in the same render pass in which `useContent` returns them.
  * A spinner appears only if that takes longer than ~200ms. Without JavaScript the class is never added.
  *
- * Usage in the rendered layout (server component):
- *   <head><ContentGateHead /></head>   // from ./ContentGateHead
- *   <body><ContentGate>{children}</ContentGate></body>
+ * The script and style are in lib/gateHead.ts. Used by components/rendered/RenderedMain.tsx.
+ *
+ * Wrap the rendered page content. Hidden (not removed) while pending, so crawlers still get the default HTML.
  */
-/** Wrap the rendered page content. Hidden (not removed) while pending, so crawlers still get the default HTML. */
 export function ContentGate({ children }: { children: ReactNode }) {
   const ready = useContentReady();
 

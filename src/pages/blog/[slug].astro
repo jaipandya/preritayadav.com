@@ -1,0 +1,20 @@
+---
+// Short posts that live only here. The posts linked from the landing page are on Medium. Not for search engines.
+import Sketch from "../../layouts/Sketch.astro";
+import { BlogCanvas } from "@/components/canvas/pages/BlogCanvas";
+import { blogSlugs } from "@/lib/createBlogLayout";
+import { unlistedMetadata } from "@/lib/seo";
+
+export const getStaticPaths = () => blogSlugs.map((slug) => ({ params: { slug } }));
+
+const { slug } = Astro.params;
+const navLinks = [
+  { href: "/", label: "Back to Home" },
+  { href: "/contact", label: "Contact" },
+];
+---
+
+<Sketch meta={unlistedMetadata()} navLinks={navLinks}>
+  <h1>{slug.replace(/-/g, " ")}</h1>
+  <BlogCanvas client:load slot="canvas" slug={slug} />
+</Sketch>

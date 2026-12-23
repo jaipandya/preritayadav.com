@@ -1,7 +1,4 @@
-"use client";
-
-import { usePathname } from "next/navigation";
-import Link from "next/link";
+import { usePathname } from "@/lib/navigation";
 import { useState, useEffect, useRef } from "react";
 import { wobblyRect } from "@/lib/variationSeed";
 import { sounds } from "@/lib/sounds";
@@ -91,7 +88,7 @@ export function TopNav() {
       {NAV_LINKS.map((link) => {
         const active = isActive(link.href);
         return (
-          <Link
+          <a
             key={link.label}
             href={link.href}
             style={linkStyle(active)}
@@ -104,7 +101,7 @@ export function TopNav() {
             onMouseLeave={(e) => { e.currentTarget.style.opacity = active ? "1" : "0.6"; }}
           >
             {link.label}
-          </Link>
+          </a>
         );
       })}
 
@@ -159,7 +156,7 @@ export function TopNav() {
             </svg>
             <div style={{ position: "relative", padding: "4px 0" }}>
               {META_LINKS.map((link) => (
-                <Link
+                <a
                   key={link.href}
                   href={link.href}
                   style={{
@@ -181,7 +178,7 @@ export function TopNav() {
                   onMouseLeave={(e) => { e.currentTarget.style.opacity = isActive(link.href) ? "1" : "0.6"; }}
                 >
                   {link.label}
-                </Link>
+                </a>
               ))}
             </div>
           </div>

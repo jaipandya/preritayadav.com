@@ -1,5 +1,3 @@
-"use client";
-
 type NavLink = {
   href: string;
   label: string;

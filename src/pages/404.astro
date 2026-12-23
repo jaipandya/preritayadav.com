@@ -1,0 +1,14 @@
+---
+import Sketch from "../layouts/Sketch.astro";
+import { NotFoundCanvas } from "@/components/canvas/pages/NotFoundCanvas";
+import { unlistedMetadata } from "@/lib/seo";
+
+const navLinks = [{ href: "/", label: "Home" }, { href: "/about", label: "About" }];
+---
+
+<Sketch meta={unlistedMetadata()} navLinks={navLinks}>
+  <h1>Page not found</h1>
+  <p>The page you're looking for doesn't exist.</p>
+  <a href="/">Go back home</a>
+  <NotFoundCanvas client:load slot="canvas" />
+</Sketch>

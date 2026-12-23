@@ -1,14 +1,12 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Island } from "@/components/ui/Island";
+import { usePathname } from "@/lib/navigation";
 import { useLayoutEffect } from "react";
 import { BuildOverlayHost, runBuild } from "@/components/ui/BuildOverlay";
 import { isBuilt, subscribeBuildFlag } from "@/lib/buildFlag";
 import { dismissBuild, getSnapshot, openBuild, subscribe, useBuildSession } from "@/lib/buildSession";
 import { buildGate } from "@/lib/renderedChrome";
 
-/** The class the head script (ContentGateHead) adds before paint, and this component keeps in step afterwards. */
+/** The class the head script (lib/gateHead.ts) adds before paint, and this component keeps in step afterwards. */
 const PENDING_CLASS = "build-pending";
 
 /** The gate is up while the build has not run, and while a build started here is still around (until it is dismissed). */
@@ -21,7 +19,15 @@ function gateIsUp() {
  * by CSS (`.build-pending`, rendered.css), never removed: the server HTML is always the full page, so there is
  * no hydration mismatch and no flash, and it stays `noindex` anyway. See docs/rendered-design.md 4.6.
  */
-export function BuildGate() {
+export function BuildGate({ path }: { path: string }) {
+  return (
+    <Island path={path}>
+      <Gate />
+    </Island>
+  );
+}
+
+function Gate() {
   const pathname = usePathname();
   const snap = useBuildSession();
   const sketchPath = pathname.replace(/^\/rendered/, "") || "/";
@@ -41,9 +47,12 @@ export function BuildGate() {
     sync();
     const offFlag = subscribeBuildFlag(sync);
     const offSession = subscribe(sync);
+    // This stays mounted between rendered pages, but <html> takes the class list of the page that comes in.
+    document.addEventListener("astro:after-swap", sync);
     return () => {
       offFlag();
       offSession();
+      document.removeEventListener("astro:after-swap", sync);
       root.classList.remove(PENDING_CLASS);
     };
   }, []);
@@ -102,9 +111,9 @@ export function BuildGate() {
               >
                 {buildGate.build}
               </button>
-              <Link href={sketchPath} className="r-gate-link">
+              <a href={sketchPath} className="r-gate-link">
                 {buildGate.sketch}
-              </Link>
+              </a>
             </div>
           </>
         )}

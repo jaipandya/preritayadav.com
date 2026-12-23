@@ -1,7 +1,5 @@
-"use client";
-
 import { useCallback, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { navigate, prefetchPage } from "@/lib/navigation";
 import type { CanvasPointerEvent, Editor } from "@/lib/canvas";
 import { customShapeUtils } from "@/lib/shapes";
 import { useCanvasPersistence } from "./useCanvasPersistence";
@@ -58,7 +56,6 @@ export function WipCanvas({
   pageKey: string;
   onCreateLayout?: (editor: Editor) => void;
 }) {
-  const router = useRouter();
   const { store, initial, loadingState, reset, needsInitialLayout, attach } =
     useCanvasPersistence(pageKey);
   const layoutCreated = useRef(false);
@@ -141,7 +138,7 @@ export function WipCanvas({
             const href = getHref(s);
             if (href && href.startsWith("/") && !prefetched.current.has(href)) {
               prefetched.current.add(href);
-              router.prefetch(href);
+              prefetchPage(href);
             }
           }
           if (container) {
@@ -186,7 +183,7 @@ export function WipCanvas({
               if (href.startsWith("mailto:") || href.startsWith("http")) {
                 window.open(href, href.startsWith("mailto:") ? "_self" : "_blank");
               } else {
-                router.push(href);
+                navigate(href);
               }
               return;
             }
@@ -197,7 +194,7 @@ export function WipCanvas({
       setCanvasReady(true);
       return () => cleanups.forEach((cleanup) => cleanup());
     },
-    [router, needsInitialLayout, onCreateLayout, attach]
+    [needsInitialLayout, onCreateLayout, attach]
   );
 
   if (loadingState.status === "loading" || !store) {

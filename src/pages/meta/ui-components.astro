@@ -1,0 +1,11 @@
+---
+// Internal design reference page. Not for search engines.
+import Sketch from "../../layouts/Sketch.astro";
+import { UiComponentsCanvas } from "@/components/canvas/pages/UiComponentsCanvas";
+import { unlistedMetadata } from "@/lib/seo";
+---
+
+<Sketch meta={unlistedMetadata({ follow: false })} navLinks={[{ href: "/", label: "Back to Home" }]}>
+  <h1>UI Components</h1>
+  <UiComponentsCanvas client:load slot="canvas" />
+</Sketch>

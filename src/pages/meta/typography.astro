@@ -1,0 +1,11 @@
+---
+// Internal design reference page. Not for search engines.
+import Sketch from "../../layouts/Sketch.astro";
+import { TypographyCanvas } from "@/components/canvas/pages/TypographyCanvas";
+import { unlistedMetadata } from "@/lib/seo";
+---
+
+<Sketch meta={unlistedMetadata({ follow: false })} navLinks={[{ href: "/", label: "Back to Home" }]}>
+  <h1>Typography</h1>
+  <TypographyCanvas client:load slot="canvas" />
+</Sketch>

@@ -1,0 +1,8 @@
+---
+import Rendered from "../layouts/Rendered.astro";
+import { HomePage } from "@/components/rendered/pages/HomePage";
+---
+
+<Rendered path="/rendered">
+  <HomePage client:load />
+</Rendered>
