@@ -56,14 +56,14 @@ Keys mirror the property path in the content module.
 
 | Page | Keys |
 | --- | --- |
-| Work item | `work.<slug>.<path>`. Scalars: `company`, `title`, `tagline`, `summaryTagline`, `role`, `duration`, `tools`, `overview`, `overviewTitle`, `challenge`, `challengeTitle`, `processIntro`, `processTitle`, `process.<i>`, `approach`, `learnings`, `previewText`, `additionalSections.<i>.title`, `additionalSections.<i>.body`, `atAGlanceImages.<i>.caption`. **Lists:** `keyContributions`, `learningPoints`. **Labels:** `labels.<name>` for every name in `workPageLabels` (`back`, `role`, `duration`, `tools`, `overview`, `about`, `challenge`, `problem`, `designProcess`, `process`, `approach`, `whatIDid`, `keyContributions`, `highlights`, `outcome`, `atAGlance`, `learned`, `contactCta`). |
+| Work item | `work.<slug>.<path>`. Scalars: `company`, `title`, `tagline`, `summaryTagline`, `eyebrow`, `role`, `platforms`, `duration`, `tools`, `overview`, `overviewTitle`, `challenge`, `challengeTitle`, `processIntro`, `processTitle`, `process.<i>`, `approach`, `learnings`, `learningsTitle`, `outcomeTitle`, `previewText`, `additionalSections.<i>.title`, `additionalSections.<i>.body`, `atAGlanceImages.<i>.caption`. **Lists:** `keyContributions`, `learningPoints`. **Labels:** `labels.<name>` for every name in `workPageLabels` (`back`, `role`, `duration`, `tools`, `overview`, `about`, `challenge`, `problem`, `designProcess`, `process`, `approach`, `whatIDid`, `keyContributions`, `highlights`, `outcome`, `atAGlance`, `learned`, `contactCta`). |
 | Landing | `landing.hero.greeting`, `.hero.name`, `.hero.subtitle`, `.hero.cta.label`, `landing.featuredWorkHeading`, `landing.viewAllWorkLabel`, `landing.blogHeading`, `landing.blogPosts.<i>.title`, `landing.blogPosts.<i>.description`, `landing.outsideWork.heading`, `landing.teamsWorkedWith.heading`, `landing.footerClosing`, `landing.footerCta.label`. Featured work cards reuse `work.<slug>.company` and `work.<slug>.tagline`. |
 | About | `about.title`, `about.paragraphs.<i>`, `about.outro`, `about.footerText`, `about.cta.label` |
 | Contact | `contact.title`, `contact.subtitle`, `contact.email`, `contact.backLabel` |
 | Hidden items | `hidden`: a list of item ids (see "Deleting a whole item"). Written by Build only, never edited by hand. |
 | Work listing | `workListing.title`, `.subtitle`, `.archiveTitle`, `.archiveSubtitle`, `.backLabel`, `.ctaLabel`, `workListing.cards.<slug>` (card title, default `listingCardTitle(item)` = "Company: Title"), card description reuses `work.<slug>.tagline` |
 
-Rules for headings on a work page: if the work item has its own title field (`overviewTitle`, `challengeTitle`, `processTitle`, `additionalSections.<i>.title`) the heading uses that key. Otherwise it uses `work.<slug>.labels.<name>`, defaulting to `workPageLabels[name]`. Labels are per case study so editing "Overview" on one page does not change the other pages.
+Rules for headings on a work page: if the work item has its own title field (`overviewTitle`, `challengeTitle`, `processTitle`, `outcomeTitle`, `learningsTitle`, `additionalSections.<i>.title`) the heading uses that key. Otherwise it uses `work.<slug>.labels.<name>`, defaulting to `workPageLabels[name]`. Labels are per case study so editing "Overview" on one page does not change the other pages.
 
 Shared keys: a landing or listing card and the work detail page bind the same `work.<slug>.tagline`. If both are edited, an edit beats an unedited copy.
 
@@ -85,7 +85,7 @@ Other lists stay text-per-item (items carry non-text data): `process.<i>`, `land
 
 ## Bound on the canvas but not rendered
 
-- `work.<slug>.summaryTagline`: only used by the canvas hero card (a decorative card the rendered page does not draw). The rendered page shows `work.<slug>.tagline`.
+- `work.<slug>.summaryTagline` on a case study: it is on the canvas hero card (a decorative card the rendered case study does not draw), which shows `work.<slug>.tagline` instead. The home page cards show the pitch on both sites, so an edit does reach the rendered home page.
 - `work.<slug>.labels.atAGlance` when a case study has no images (process-heavy canvases show a bare heading). The rendered page skips an empty gallery.
 
 ## Rendered fields that are not content keys
@@ -228,7 +228,7 @@ It renders no element of its own. Ids must match the ones the layout creator gav
 Saved canvases only get bindings (and new shapes) when they are created, so every page that has bindings carries a layout version in its page key:
 
 - Work items: `layoutVersion` in `lib/workData.ts` (page key `work-<slug>-v<n>`).
-- Static pages: `landing-v5`, `about-v3`, `contact-v5`, `work-listing-v4` (set in each `components/canvas/pages/*Canvas.tsx`).
+- Static pages: `landing-v6`, `about-v3`, `contact-v5`, `work-listing-v5` (set in each `components/canvas/pages/*Canvas.tsx`).
 
 Adding or removing an item id (`withItem`) is a structure change too: older canvases have no `itemKeys` record, so deleting on them would hide nothing.
 

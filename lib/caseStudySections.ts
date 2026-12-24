@@ -19,7 +19,22 @@ export type Section =
   | { kind: "process"; id: string; heading: Field; steps: Field[] }
   | { kind: "gallery"; id: string; heading: Field; images: NonNullable<WorkItem["atAGlanceImages"]>; captions: Field[] };
 
-type OwnTitle = "overviewTitle" | "challengeTitle" | "processTitle";
+type OwnTitle = "overviewTitle" | "challengeTitle" | "processTitle" | "outcomeTitle" | "learningsTitle";
+
+/** Role, platforms (when set), duration and tools: the facts under the title of a case study. */
+export function caseStudyMeta(work: WorkItem): { name: "role" | "platforms" | "duration" | "tools"; value: string }[] {
+  return [
+    { name: "role", value: work.role },
+    ...(work.platforms ? [{ name: "platforms" as const, value: work.platforms }] : []),
+    { name: "duration", value: work.duration },
+    { name: "tools", value: work.tools },
+  ];
+}
+
+/** The small line above the title, with the WorkItem field it comes from. */
+export function caseStudyEyebrow(work: WorkItem): { field: "eyebrow" | "company"; text: string } {
+  return work.eyebrow ? { field: "eyebrow", text: work.eyebrow } : { field: "company", text: work.company };
+}
 
 export function caseStudySections(work: WorkItem): Section[] {
   const k = (path: string | number) => contentKey("work", work.slug, path);
@@ -62,7 +77,19 @@ export function caseStudySections(work: WorkItem): Section[] {
       text(`extra-${i}`, { key: k(`additionalSections.${i}.title`), fallback: extra.title }, `additionalSections.${i}.body`, extra.body)
     );
 
+  const outcome = (): Section[] => text("outcome", head("outcome", "outcomeTitle"), "outcome", work.outcome);
+
   switch (work.layoutFormat) {
+    case "story":
+      return [
+        ...text("overview", head("overview", "overviewTitle"), "overview", work.overview),
+        ...additional(),
+        ...(work.outcomeAfterGallery ? [] : outcome()),
+        ...gallery(),
+        ...(work.outcomeAfterGallery ? outcome() : []),
+        ...text("learned", head("learned", "learningsTitle"), "learnings", work.learnings ?? ""),
+      ];
+
     case "preview":
       return [
         ...text("overview", head("overview", "overviewTitle"), "overview", work.overview),

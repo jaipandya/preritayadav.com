@@ -11,6 +11,7 @@ import {
   blogHeading,
 } from "./landingContent";
 import { workPageLabels } from "./workPageContent";
+import { caseStudyEyebrow, caseStudyMeta, caseStudySections } from "./caseStudySections";
 import {
   aboutTitle,
   aboutParagraphs,
@@ -185,24 +186,47 @@ function workItemToMarkdown(data: WorkItem): string {
     ).join("\n\n"));
   };
 
+  const pushImages = (images: NonNullable<WorkItem["atAGlanceImages"]>) => {
+    for (const image of images) {
+      lines.push(`![${image.alt}](${image.src})`);
+      lines.push("");
+      lines.push(`*${image.caption}*`);
+      lines.push("");
+    }
+  };
+
   lines.push(`# ${data.title}`);
   lines.push("");
-  lines.push(`**${data.company}**: ${data.tagline}`);
+  lines.push(`**${caseStudyEyebrow(data).text}**: ${data.tagline}`);
   lines.push("");
 
   lines.push("| | |");
   lines.push("|---|---|");
-  lines.push(`| **${workPageLabels.role}** | ${data.role} |`);
-  lines.push(`| **${workPageLabels.duration}** | ${data.duration} |`);
-  lines.push(`| **${workPageLabels.tools}** | ${data.tools} |`);
+  for (const { name, value } of caseStudyMeta(data)) {
+    lines.push(`| **${workPageLabels[name]}** | ${value} |`);
+  }
   lines.push("");
 
-  lines.push(`## ${data.overviewTitle ?? workPageLabels.overview}`);
-  lines.push("");
-  pushText(data.overview);
-  lines.push("");
+  if (data.layoutFormat !== "story") {
+    lines.push(`## ${data.overviewTitle ?? workPageLabels.overview}`);
+    lines.push("");
+    pushText(data.overview);
+    lines.push("");
+  }
 
-  if (data.previewText) {
+  if (data.layoutFormat === "story") {
+    for (const section of caseStudySections(data)) {
+      if (section.heading) {
+        lines.push(`## ${section.heading.fallback}`);
+        lines.push("");
+      }
+      if (section.kind === "text") {
+        pushText(section.body.fallback);
+        lines.push("");
+      }
+      if (section.kind === "gallery") pushImages(section.images);
+    }
+  } else if (data.previewText) {
     pushText(data.previewText);
     lines.push("");
   } else {
@@ -256,12 +280,7 @@ function workItemToMarkdown(data: WorkItem): string {
     if (data.showAtAGlance || data.atAGlanceImages?.length) {
       lines.push(`## ${workPageLabels.atAGlance}`);
       lines.push("");
-      for (const image of data.atAGlanceImages ?? []) {
-        lines.push(`![${image.alt}](${image.src})`);
-        lines.push("");
-        lines.push(`*${image.caption}*`);
-        lines.push("");
-      }
+      pushImages(data.atAGlanceImages ?? []);
     }
 
     if (data.learnings || data.learningPoints) {

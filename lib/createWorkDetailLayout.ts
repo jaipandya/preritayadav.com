@@ -1,6 +1,7 @@
 import type { Editor } from "@/lib/canvas";
 import { CANVAS_W, LEFT_PAD, centerCamera, createBackButton } from "./layoutHelpers";
-import { getWorkBySlug, type WorkItem } from "./workData";
+import { getWorkBySlug, workPitch, type WorkItem } from "./workData";
+import { caseStudyEyebrow, caseStudyMeta } from "./caseStudySections";
 import { bind, bindList, contentKey, itemIds, withContent, withItem, type ContentBinding } from "./contentOverrides";
 import { workPageLabels, type WorkPageLabel } from "./workPageContent";
 
@@ -19,6 +20,9 @@ export function createWorkDetailLayout(editor: Editor, slug: string) {
   }
 
   switch (data.layoutFormat) {
+    case "story":
+      layoutStory(editor, data);
+      break;
     case "preview":
       layoutPreview(editor, data);
       break;
@@ -56,7 +60,8 @@ function header(editor: Editor, data: WorkItem): number {
   });
   y += 60;
 
-  annotation(editor, data.slug, "company", y, data.company, 13, 300, 20, LEFT_PAD, [bind(workKey(data.slug, "company"), data.company)]);
+  const eyebrow = caseStudyEyebrow(data);
+  annotation(editor, data.slug, "company", y, eyebrow.text, 13, CW, 20, LEFT_PAD, [bind(workKey(data.slug, eyebrow.field), eyebrow.text)]);
   y += 24;
 
   const titleHeight = data.title.length > 30 ? 84 : 45;
@@ -71,35 +76,34 @@ function header(editor: Editor, data: WorkItem): number {
 }
 
 function metaRow(editor: Editor, slug: string, data: WorkItem, y: number): number {
-  const details: Array<{ name: WorkPageLabel; value: string; path: string }> = [
-    { name: "role", value: data.role, path: "role" },
-    { name: "duration", value: data.duration, path: "duration" },
-    { name: "tools", value: data.tools, path: "tools" },
-  ];
+  const details = caseStudyMeta(data);
+  const step = details.length > 3 ? CW / details.length : 180;
+  const w = step - 20;
   const labelH = Math.ceil(13 * LINE_HEIGHT);
   let valueH = 0;
   details.forEach((d, i) => {
-    const x = LEFT_PAD + i * 180;
-    annotation(editor, slug, `meta-${i}-label`, y, workPageLabels[d.name], 13, 160, labelH, x, [
+    const x = LEFT_PAD + i * step;
+    annotation(editor, slug, `meta-${i}-label`, y, workPageLabels[d.name], 13, w, labelH, x, [
       bind(workKey(slug, `labels.${d.name}`), workPageLabels[d.name]),
     ]);
-    const h = textHeight(d.value, 13, 160);
-    annotation(editor, slug, `meta-${i}`, y + labelH, d.value, 13, 160, h, x, [bind(workKey(slug, d.path), d.value)]);
+    const h = textHeight(d.value, 13, w);
+    annotation(editor, slug, `meta-${i}`, y + labelH, d.value, 13, w, h, x, [bind(workKey(slug, d.name), d.value)]);
     valueH = Math.max(valueH, h);
   });
   return y + labelH + valueH + 40;
 }
 
 function heroCard(editor: Editor, data: WorkItem, y: number): number {
+  const pitch = workPitch(data);
   editor.createShape({
     type: "project-card",
     x: LEFT_PAD,
     y,
-    props: { w: CW, h: 160, number: data.number, title: data.company, description: data.summaryTagline ?? data.tagline, mediaType: data.illustrationType },
+    props: { w: CW, h: 160, number: data.number, title: data.company, description: pitch.text, mediaType: data.illustrationType },
     meta: withContent(
       { componentType: "project-card", variationId: `${data.slug}-hero-card` },
       bind(workKey(data.slug, "company"), data.company, { prop: "title" }),
-      bind(workKey(data.slug, data.summaryTagline ? "summaryTagline" : "tagline"), data.summaryTagline ?? data.tagline, { prop: "description" })
+      bind(workKey(data.slug, pitch.field), pitch.text, { prop: "description" })
     ),
   });
   return y + 190;
@@ -127,7 +131,7 @@ type Heading = { text: string; key: string };
  * Heading for a section. Uses the work item's own title field when it has one (e.g. `overviewTitle`),
  * otherwise the shared default label, overridable per case study as `labels.<name>`.
  */
-function heading(data: WorkItem, name: WorkPageLabel, field?: "overviewTitle" | "challengeTitle" | "processTitle"): Heading {
+function heading(data: WorkItem, name: WorkPageLabel, field?: "overviewTitle" | "challengeTitle" | "processTitle" | "outcomeTitle" | "learningsTitle"): Heading {
   const custom = field ? data[field] : undefined;
   return custom ? { text: custom, key: field! } : { text: workPageLabels[name], key: `labels.${name}` };
 }
@@ -193,6 +197,16 @@ function bulletList(editor: Editor, slug: string, y: number, head: Heading, item
     y += h + (i < items.length - 1 ? BULLET_GAP : 0);
   });
   return y + SECTION_GAP;
+}
+
+/** The case study's own titled sections, in order. */
+function additionalSections(editor: Editor, data: WorkItem, y: number): number {
+  (data.additionalSections ?? []).forEach((extra, i) => {
+    y = section(editor, data.slug, y, { text: extra.title, key: `additionalSections.${i}.title` }, extra.body, {
+      key: `additionalSections.${i}.body`,
+    });
+  });
+  return y;
 }
 
 function glanceLabel(editor: Editor, data: WorkItem, y: number): number {
@@ -345,7 +359,35 @@ function textHeight(text: string, fontSize = 14, width = CW): number {
   return Math.ceil(lines * fontSize * LINE_HEIGHT);
 }
 
-// ─── Layout: Process-Heavy (Fitpass) ────────────────────────────
+// ─── Layout: Story ─────────────────────────────────────────────
+// Overview, then the case study's own sections (`additionalSections`), outcome, screenshots and closing thoughts.
+
+function layoutStory(editor: Editor, data: WorkItem) {
+  const slug = data.slug;
+  let y = header(editor, data);
+  y = metaRow(editor, slug, data, y);
+  y = heroCard(editor, data, y);
+  y = section(editor, slug, y, heading(data, "overview", "overviewTitle"), data.overview, { key: "overview" });
+  y = additionalSections(editor, data, y);
+
+  const outcome = () => {
+    if (data.outcome) {
+      y = section(editor, slug, y, heading(data, "outcome", "outcomeTitle"), data.outcome, { key: "outcome" });
+    }
+  };
+  if (!data.outcomeAfterGallery) outcome();
+  if (data.atAGlanceImages?.length) {
+    y = imageGallery(editor, data, glanceLabel(editor, data, y));
+  }
+  if (data.outcomeAfterGallery) outcome();
+  if (data.learnings) {
+    y = section(editor, slug, y, heading(data, "learned", "learningsTitle"), data.learnings, { key: "learnings" });
+  }
+
+  footerCta(editor, data, y);
+}
+
+// ─── Layout: Process-Heavy ────────────────────────────
 
 function layoutProcessHeavy(editor: Editor, data: WorkItem) {
   const slug = data.slug;
@@ -382,7 +424,7 @@ function layoutProcessHeavy(editor: Editor, data: WorkItem) {
   footerCta(editor, data, y);
 }
 
-// ─── Layout: Before-After (Abhiloans) ──────────────────────────
+// ─── Layout: Before-After ──────────────────────────
 
 function layoutBeforeAfter(editor: Editor, data: WorkItem) {
   const slug = data.slug;
@@ -419,7 +461,7 @@ function layoutBeforeAfter(editor: Editor, data: WorkItem) {
   footerCta(editor, data, y);
 }
 
-// ─── Layout: Preview (Ema) ────────────────────────────────────
+// ─── Layout: Preview ────────────────────────────────────
 
 function layoutPreview(editor: Editor, data: WorkItem) {
   const slug = data.slug;
@@ -435,7 +477,7 @@ function layoutPreview(editor: Editor, data: WorkItem) {
   footerCta(editor, data, y);
 }
 
-// ─── Layout: Narrative (ZkAGI) ────────────────────────────────
+// ─── Layout: Narrative ────────────────────────────────
 
 function layoutNarrative(editor: Editor, data: WorkItem) {
   const slug = data.slug;
@@ -464,7 +506,7 @@ function layoutNarrative(editor: Editor, data: WorkItem) {
   footerCta(editor, data, y);
 }
 
-// ─── Layout: Standard (Epic, Super Teacher) ─────────────────────
+// ─── Layout: Standard ─────────────────────
 
 function layoutStandard(editor: Editor, data: WorkItem) {
   const slug = data.slug;
@@ -487,11 +529,7 @@ function layoutStandard(editor: Editor, data: WorkItem) {
     y = imagePlaceholders(editor, slug, y);
   }
 
-  (data.additionalSections ?? []).forEach((extra, i) => {
-    y = section(editor, slug, y, { text: extra.title, key: `additionalSections.${i}.title` }, extra.body, {
-      key: `additionalSections.${i}.body`,
-    });
-  });
+  y = additionalSections(editor, data, y);
 
   if (!data.showAtAGlance && !researchSections) {
     y = imagePlaceholders(editor, slug, y);
@@ -514,7 +552,7 @@ function layoutStandard(editor: Editor, data: WorkItem) {
   footerCta(editor, data, y);
 }
 
-// ─── Layout: Minimal (Portfolio, Toppr, BirdTab) ────────────────
+// ─── Layout: Minimal ────────────────
 
 function layoutMinimal(editor: Editor, data: WorkItem) {
   const slug = data.slug;

@@ -3,9 +3,13 @@ export interface WorkItem {
   number: string;
   title: string;
   tagline: string;
+  /** One-line pitch on the home page card and the case study card. Falls back to `tagline`. */
   summaryTagline?: string;
   company: string;
+  /** Shown above the title instead of `company`, e.g. for a capstone brief. Story format only. */
+  eyebrow?: string;
   role: string;
+  platforms?: string;
   duration: string;
   tools: string;
   illustrationType: string;
@@ -20,16 +24,20 @@ export interface WorkItem {
   approach: string;
   keyContributions: string[];
   additionalSections?: { title: string; body: string }[];
+  outcomeTitle?: string;
   outcome: string;
+  /** Story format: show the outcome after the screenshots instead of before them. */
+  outcomeAfterGallery?: boolean;
   showAtAGlance?: boolean;
   /** `caption` is shown under the image. The first image also leads the rendered page, under the header. */
   atAGlanceImages?: { src: string; caption: string; alt: string; width: number; height: number; row?: number }[];
+  learningsTitle?: string;
   learnings?: string;
   learningPoints?: string[];
   layoutVersion?: number;
   featured: boolean;
   archived: boolean;
-  layoutFormat: "standard" | "narrative" | "process-heavy" | "before-after" | "minimal" | "preview";
+  layoutFormat: "standard" | "narrative" | "process-heavy" | "before-after" | "minimal" | "preview" | "story";
 }
 
 // --- FEATURED WORK (shown on homepage + work page) ---
@@ -37,46 +45,45 @@ export interface WorkItem {
 const fitpass: WorkItem = {
   slug: "fitpass-partner-app",
   number: "01",
-  title: "Partner App Redesign",
-  tagline:
-    "Turning a fragmented partner experience into a clearer operating system for gym and studio teams",
-  summaryTagline:
-    "Rebuilding the operations console for India’s largest fitness network",
+  title: "From a list of features to a gym’s day",
+  tagline: "Fitpass Partner App redesign",
+  summaryTagline: "From a list of features to a gym’s day",
   company: "Fitpass",
   role: "Product Designer",
+  platforms: "Mobile and desktop",
   duration: "6 months",
   tools: "Figma, FigJam",
   illustrationType: "fitpass",
+  overviewTitle: "In short",
   overview:
-    "FITPASS connects fitness enthusiasts with gyms and studios across India. The Partner App is used by gym owners and managers to manage bookings, sessions, schedules, and day-to-day operations.\nAs the product evolved, more features and workflows were added over time. The opportunity was to bring these experiences together into a clearer, more structured product built around the way partners actually manage their day.",
-  challenge:
-    "Running a fitness centre means keeping track of several things at once. Bookings, upcoming sessions, active workouts, schedules, payments, and partner information all need attention throughout the day. The existing experience had grown around individual features, which made it harder to get a quick overview of what was happening and find the right action when needed.\n\nThe challenge was to create a more cohesive experience that helped gym owners and managers understand their day at a glance and get to important tasks quickly.",
-  processIntro:
-    "The redesign followed a structured, research-driven process from audit to handoff:",
-  process: [
-    "Interface Audit",
-    "Information Architecture",
-    "Workflow Mapping",
-    "Module Definition",
-    "Navigation Redesign",
-    "Design System Extension",
-    "Dashboard Design",
-    "Handoff & QA",
+    "Gym owners and managers use the Fitpass Partner App to run their day: bookings, sessions, schedules and who’s working out right now. Features had been added one at a time, and the app ended up organised the way it was built rather than the way a gym runs. I restructured it around the partner’s day. The work included a Today view, a live view of who’s in the gym, clearer modules, separate experiences for owners and managers, and new design system components to support all of it.",
+  challenge: "",
+  process: [],
+  approach: "",
+  keyContributions: [],
+  additionalSections: [
+    {
+      title: "The problem",
+      body:
+        "A gym’s day has a rhythm: the morning rush, classes back to back, members walking in and out. A manager’s questions are simple. Who’s booked for the next class? Who’s here right now? Is anything off? In the old app, answering even one of these often meant visiting several sections, because each feature was its own destination.",
+    },
+    {
+      title: "What the audit showed",
+      body:
+        "I audited every screen and mapped the daily workflows against them, and the same problems kept coming up. Navigation was organised by feature, so you had to know where something lived before you could get it done. Nothing told you how the day was going without digging around.\n\nOwners and managers were also getting the exact same app, even though they need different things. Owners look at the bigger picture, like schedules, business details and the week ahead. Managers mostly care about the next few hours.",
+    },
+    {
+      title: "Key decisions",
+      body:
+        "Before touching any screens, I sorted the app into modules like bookings, sessions, schedules and gym information, so new features would have a clear home instead of piling up in the navigation. The home screen became a Today view that a manager can read in a few seconds between other tasks, and a live view shows who’s working out without anyone having to walk the floor to check.\n\nOwners and managers each got an experience built around what they need, sitting on the same modules underneath, so nothing had to be designed twice. Where partner workflows needed components the design system didn’t have yet, I added them to the system rather than making one-offs, so they work on mobile and desktop alike.",
+    },
   ],
-  approach:
-    "Instead of treating each feature as a separate destination, I looked at the product around the tasks partners needed to accomplish every day. This led to a simpler information structure, clearer navigation, and a more visual way to surface the most important information.\n\nThe experience also needed to work for different partner roles, so the product was structured around the needs of both gym owners and managers.",
-  keyContributions: [
-    "Restructured the information architecture around partner workflows",
-    "Defined clearer modules for bookings, sessions, schedules, and other daily operations",
-    "Designed task-focused navigation to make important actions easier to find",
-    "Introduced a real-time view of people currently working out",
-    "Designed a visual Today view to give partners a quick overview of their day",
-    "Created role-specific experiences for gym owners and managers",
-    "Extended the existing design system with additional components for partner workflows",
-    "Worked across both mobile and desktop experiences",
-  ],
+  outcomeTitle: "Where it landed",
   outcome:
-    "The redesign brought more structure and visibility to the Partner App. Instead of navigating through individual features to understand what was happening, partners could get a clearer picture of their day and move between important operational tasks more easily.\n\nThe result was a more cohesive foundation for the growing set of tools partners use to run their fitness businesses.",
+    "A manager opening the app now sees today first, not a menu. Features are grouped by the job they help with. And for a product that keeps growing, new features now have a clear place to go.",
+  learningsTitle: "Looking back",
+  learnings:
+    "Operational products don’t always need more features. They need a better way to bring the right information together. The biggest change in this project wasn’t a new feature but deciding where everything lives.",
   showAtAGlance: true,
   atAGlanceImages: [
     {
@@ -108,54 +115,53 @@ const fitpass: WorkItem = {
       height: 823,
     },
   ],
-  learnings:
-    "Operational products don't always need more features. They need a better way to bring the right information together.\n\nFor the Partner App, the biggest shift was moving from a collection of features to an experience organised around the partner's day.",
-  layoutVersion: 8,
+  layoutVersion: 9,
   featured: true,
   archived: false,
-  layoutFormat: "process-heavy",
+  layoutFormat: "story",
 };
 
 const abhiloans: WorkItem = {
   slug: "abhiloans-onboarding",
   number: "02",
-  title: "Onboarding Redesign",
-  tagline:
-    "Streamlining the path from sign-up to first loan for 500K+ users",
+  title: "Streamlining the path from sign-up to first loan for 500K+ users",
+  tagline: "Abhiloans onboarding redesign",
+  summaryTagline: "Designing around steps that couldn’t change, in a loan onboarding flow",
   company: "Abhiloans",
   role: "Product Designer",
   duration: "3 months",
-  tools: "Figma, Maze",
+  tools: "Figma",
   illustrationType: "abhiloans",
+  overviewTitle: "In short",
   overview:
-    "Abhiloans (by Knab Finance) is a fintech platform trusted by over 500,000 Indians that lets users borrow against mutual funds, shares, and bonds, with funds disbursed within 4 hours and no impact on their credit score. I redesigned the onboarding flow to make the journey from sign-up to loan application fast, intuitive, and friction-free, directly targeting the high drop-off rates in the existing multi-step process.",
-  challengeTitle: "The Problem",
-  challenge:
-    "Getting a loan against your investments involves several financial and compliance-related steps.\nThe existing onboarding required users to navigate through multiple stages before completing their loan application. Progress was not always clear, information had to be entered more than once, and users frequently dropped off at key moments, particularly during KYC verification and securities pledging.\n\nThe challenge was to make a complex financial process feel simple and predictable, without removing the steps required to complete it",
-  process: [
-    "Existing Flow Audit",
-    "Journey Mapping",
-    "Friction Audit",
-    "Flow Restructuring",
-    "Progressive Disclosure",
-    "UI Design",
-    "Flow Refinement",
+    "Abhiloans lets people borrow against their mutual funds, shares and bonds. Its main promise is speed: money in your account within hours, with no effect on your credit score. The onboarding didn’t feel fast. It was long, progress was unclear, some details had to be entered twice, and many people gave up at KYC or while pledging their securities.\n\nThose two steps are regulated and partly run by third parties, so they couldn’t be redesigned. The redesign focused on what surrounds them: clearer stages, fewer repeated fields, a loan summary shown earlier, loan types explained in plain language, and short screens that prepare people before each hand-off.",
+  challenge: "",
+  process: [],
+  approach: "",
+  keyContributions: [],
+  additionalSections: [
+    {
+      title: "The problem",
+      body:
+        "A loan against your investments means proving who you are, linking your portfolio, choosing a loan type and pledging securities as collateral. Each step makes sense on its own, but together the old flow felt like one form after another with no end in sight.\n\nGoing through it, the problems were easy to spot. There were no visible stages, so people never knew how much was left. Some details were asked for twice, which in a financial app makes you wonder whether the first attempt went through. The hardest steps also came without warning. One tap on Continue and you were on a KYC or pledge screen that looked nothing like the rest of the app, and that’s where most people dropped off.",
+    },
+    {
+      title: "What couldn’t change",
+      body:
+        "KYC and pledging are required, regulated, and largely fixed in order, and their screens belonged to third parties. That changed the question from “how can these steps be simpler?” to “how can people get through them with enough context to finish?”",
+    },
+    {
+      title: "Key decisions",
+      body:
+        "The biggest change was showing people their loan early. In the old flow, most of the effort came before anyone saw what they’d get. Now people see how much they can borrow on their mutual funds and stocks, and on what terms, before they reach KYC. A tedious step is much easier to finish when you know what’s waiting at the end.\n\nThe third-party screens couldn’t be changed, so the screens just before them do the preparing: what’s about to happen, why it’s needed and what to keep handy. Loan types got the same plain treatment. Instead of defining “overdraft” and “term loan”, the comparison shows how you take the money out, how interest is charged and how you repay it. The whole flow now sits in six named stages with a progress indicator running through it, and the fields asking for things the app already knew are gone.",
+    },
   ],
-  approach:
-    "I looked at the onboarding journey as one continuous experience rather than a collection of individual steps. The goal was to reduce the cognitive load at each stage, make progress easier to understand, and give users the right information at the right moment.\n\nThe redesigned flow introduced clearer stages, reduced redundant information, surfaced the loan summary earlier, and simplified financial terminology. For third-party and regulated screens that could not be redesigned directly, the experience was improved through contextual screens that prepared users for what was coming next.",
-  keyContributions: [
-    "Restructured the multi-step onboarding journey into clearer stages",
-    "Reduced repeated information and unnecessary data entry",
-    "Introduced clearer progress indicators across the journey",
-    "Surfaced the loan summary early to set expectations",
-    "Simplified complex financial terms such as overdraft and term loans",
-    "Designed contextual screens to prepare users for third-party and regulated flows",
-    "Refined the UI to create a more consistent experience across the onboarding journey",
-  ],
+  outcomeTitle: "Where it landed",
   outcome:
-    "The redesigned flow brought greater structure and continuity to a complex financial journey. Users could understand where they were in the process, what was required next, and what they were applying for without having to navigate the entire journey at once.\n\nThe experience made a multi-step loan application feel more guided while continuing to accommodate the compliance and third-party requirements behind the scenes.",
+    "Every step that makes the loan secure is still there. What changed is how the flow feels: people know where they are, what comes next and what they’re applying for. They also know what an outside screen will ask of them before they reach it.",
+  learningsTitle: "Looking back",
   learnings:
-    "Financial products often come with complexity that design cannot simply remove.\nThe opportunity is to organise that complexity so users don't have to carry it themselves.",
+    "Some of the complexity in financial products can’t be designed away. The opportunity is to organise it so users don’t have to carry it themselves.\n\nOne thing worth doing differently next time: setting up stage-by-stage drop-off tracking before launch. Drop-off was the original problem, so a clean before-and-after would have been the most useful thing to have.",
   showAtAGlance: true,
   atAGlanceImages: [
     {
@@ -187,37 +193,52 @@ const abhiloans: WorkItem = {
       height: 825,
     },
   ],
-  layoutVersion: 11,
+  layoutVersion: 12,
   featured: true,
   archived: false,
-  layoutFormat: "before-after",
+  layoutFormat: "story",
 };
 
 const ema: WorkItem = {
   slug: "ema-persona-chatbot",
   number: "03",
-  title: "Personas & Chatbot Builder",
-  tagline:
-    "Designing a system for configuring, managing and using reusable AI-powered workflows across an organisation",
+  title: "Ema Personas & Chatbot Builder",
+  tagline: "Designing a system for configuring, managing and using reusable AI-powered workflows across an organisation",
+  summaryTagline: "How a company sets up its AI, and how its people talk to it",
   company: "Ema",
   role: "Product Designer",
   duration: "6 months",
   tools: "Figma, FigJam",
   illustrationType: "ema",
-  overviewTitle: "Context",
+  overviewTitle: "In short",
   overview:
-    "Ema is an enterprise AI platform that provides AI Employees to automate complex business workflows, backed by $140M in total funding. The platform connects with 250+ enterprise applications and uses EmaFusion™, its proprietary model-fusion technology that combines 100+ AI models to handle different tasks.\n\nEma Personas explored how AI-powered workflows could be configured, managed, and reused across an organisation.",
-  previewText:
-    "The experience had two distinct sides. For admins, the initial approach was template-based, giving them a way to configure and manage reusable workflows. For end users, those capabilities came together through Persona-based conversational experiences.\n\nI worked across these experiences, helping shape how Personas were created, managed, and ultimately used.\n\nBecause of the nature of the project, only a glimpse of the work is shown here.\n\nFor more about the project, design process, and solutions, get in touch.",
+    "Ema is an enterprise AI platform that provides “AI Employees” to automate business workflows. Personas is the part of the product that covers two things: how admins set up reusable AI workflows, and how employees then use those workflows through a conversation. There are two kinds of user in one system: the people who configure it and the people who talk to it.",
   challenge: "",
   process: [],
   approach: "",
   keyContributions: [],
+  additionalSections: [
+    {
+      title: "The design problem",
+      body:
+        "For admins, setting up an AI workflow involves a lot of complexity: what it connects to, what it’s allowed to do and how it should behave. Most admins aren’t engineers. End users shouldn’t need to know any of that. They want to ask for something and get it done. The question running through both sides was how much of the system each person should see.",
+    },
+    {
+      title: "Areas of work",
+      body:
+        "My work covered how Personas are created, from the setup flow to the decisions an admin makes along the way, and how they’re managed once an organisation has many of them. It also covered how end users meet them, in the conversational interface where those workflows become something you talk to.",
+    },
+    {
+      title: "A note on what’s shown",
+      body:
+        "This project is under confidentiality, so the details and screens here are limited. I’m happy to walk through it on a call.",
+    },
+  ],
   outcome: "",
-  layoutVersion: 6,
+  layoutVersion: 7,
   featured: true,
   archived: false,
-  layoutFormat: "preview",
+  layoutFormat: "story",
 };
 
 // --- MAIN WORK (shown on work page, not homepage) ---
@@ -225,57 +246,50 @@ const ema: WorkItem = {
 const epic: WorkItem = {
   slug: "epic-reading-onboarding",
   number: "01",
-  title: "Redesigning the Explore Page for Epic",
-  tagline:
-    "Making it easier for kids to discover something they want to read",
-  summaryTagline: "Redesigning the Explore Page for Epic",
+  title: "Helping kids find a book when they don’t know what they want",
+  tagline: "Epic Explore page redesign",
+  summaryTagline: "Helping kids find a book when they don’t know what they want",
   company: "Epic",
   role: "Product Designer",
-  duration: "2 month",
+  duration: "2 months",
   tools: "Figma, FigJam",
   illustrationType: "epic",
+  overviewTitle: "In short",
   overview:
-    "During my time at Epic, I worked across a range of product initiatives, from tackling churn and improving retention to designing cinematic content pages and rethinking how kids discover books.\n\nOf all the projects I worked on, redesigning the Explore page was one of the most fun to work on. It brought together a lot of the things I enjoy about product design: understanding how people discover content, creating visual systems for large content libraries, and thinking about how the same experience should adapt across web and tablet.",
-  challenge:
-    "Kids don't always know what they want to read. They might be looking for books about a favourite character, trying to find the next book in a series, looking for something seasonal, or simply browsing for something interesting.\nThe existing Explore experience relied heavily on rows of content and general search. This made it harder to discover content through specific interests and could feel overwhelming when many books were shown together.\n\nThe opportunity was to make discovery more visual, more varied, and easier to navigate.",
-  processTitle: "Design Process",
-  process: [
-    "Existing Experience Audit",
-    "Discovery Patterns",
-    "Content Organisation",
-    "Explore Page Concepts",
-    "Responsive Layouts",
-    "High-fidelity Design",
-  ],
-  approach:
-    "I looked at the different questions a child might have when opening Explore:\n“Show me books about my favourite character.”\n“Where's the next book in the series I'm reading?”\n“What are the popular books?”\n“I don't know what to read. Show me something interesting.”\nThese became the foundation for rethinking how content could be organised on the page.\nInstead of relying on the same type of content rail throughout, the redesigned Explore experience introduced different ways to browse, including characters, topics, series, popular books, new releases and themed collections.",
-  keyContributions: [
-    "Redesigned the Explore page around multiple discovery behaviours",
-    "Introduced Browse by Characters to help kids find books through familiar characters",
-    "Created dedicated character experiences with related books and content",
-    "Added clearer ways to discover the next book in a series",
-    "Introduced topic and theme-based discovery",
-    "Created more distinct treatments for popular books and top charts",
-    "Added themed collections around occasions such as Halloween and topics such as dinosaurs",
-    "Reworked content rails to create more visual variety and hierarchy",
-    "Explored responsive layouts that scale content density across different screen sizes",
-    "Designed a 12-column grid system to adapt the layout between tablet and larger web screens",
-  ],
+    "Epic is a digital library for kids, and Explore is where they go to find something new. The old page was mostly rows of books plus search. That works if you know what you’re looking for, and most kids don’t. I redesigned Explore around the different ways kids actually decide what to read: a favourite character, the next book in a series, what’s popular, a theme or season, or just something that looks interesting.",
+  challenge: "",
+  process: [],
+  approach: "",
+  keyContributions: [],
   additionalSections: [
     {
-      title: "Designing for Different Screens",
+      title: "Context",
       body:
-        "The Explore page needed to work across different screen sizes without simply stretching the same layout.\n\nOn larger screens, the existing layout could show too much content in a single row, making the page feel dense.\n\nThe redesign introduced a responsive grid and adjusted the number and size of cards based on available space, keeping the browsing experience more balanced across devices.",
+        "At Epic I worked across retention, content pages and discovery. Explore brought together the parts of product design I enjoy most: how people discover things, visual systems for large libraries, and making one experience work across screen sizes.",
+    },
+    {
+      title: "Starting from the kids’ questions",
+      body:
+        "I began by listing what a child might be thinking when they open Explore. “Show me books about my favourite character.” “Where’s the next book in the series I’m reading?” “What’s popular?” Or simply, “I don’t know what to read. Show me something interesting.”\n\nSearch only helps with the first of these, and only if the child can type what they want. Many of Epic’s readers are still learning to read, so the page needed ways in that don’t depend on words.",
+    },
+    {
+      title: "Key decisions",
+      body:
+        "Different questions needed different shelves, so the identical rows gave way to a mix of rails for characters, series, topics, top charts, new releases and themed collections. Each one has its own look, so the page no longer feels like the same row repeated all the way down.\n\nCharacters became a way in, because kids recognise a face long before they can read a title. Browse by Characters and a page for each character let them start from someone they already like. Series got a spot of their own too, since finishing a book is the easiest moment to suggest the next one. Themed collections like Halloween or dinosaurs give kids who are just browsing somewhere to begin.",
+    },
+    {
+      title: "Don’t stretch the tablet layout",
+      body:
+        "On large screens, the old layout fit too many books into a single row and the page felt crowded. A 12-column grid adjusts the number and size of cards to the screen, so browsing feels the same on tablet and web. The shared grid also kept the variety manageable, since more kinds of rail means more to build and maintain.",
     },
   ],
+  outcomeTitle: "Where it landed",
   outcome:
-    "The redesigned Explore experience created more ways for kids to discover books based on their interests, characters, topics, series and current context.\n\nIt also established a more consistent foundation for the Explore experience across web and tablet, while allowing the content density and layout to adapt to each screen size.",
+    "Explore went from one main way in to several, based on characters, series, topics, popularity and the time of year. It also gave tablet and web a common layout foundation that adapts to each screen.",
+  learningsTitle: "Looking back",
+  learnings:
+    "For a product full of content, discovery depends less on how much you have and more on how many ways people have into it.\n\nNext time, I’d want to know which entry points kids actually use. My guess is that characters and series do most of the work, and that would decide what sits at the top of the page.",
   showAtAGlance: true,
-  learningPoints: [
-    "For a content-heavy product, discovery isn't just about having more content.",
-    "It's about giving people different ways into that content",
-    "For kids especially, familiar characters, visual themes, series and curiosity can be just as useful as a search box when deciding what to read next.",
-  ],
   atAGlanceImages: [
     {
       src: "/work/epic-explore/redesigned-explore.webp",
@@ -327,10 +341,10 @@ const epic: WorkItem = {
       height: 901,
     },
   ],
-  layoutVersion: 11,
+  layoutVersion: 12,
   featured: false,
   archived: false,
-  layoutFormat: "standard",
+  layoutFormat: "story",
 };
 
 const portfolio: WorkItem = {
@@ -379,36 +393,27 @@ const portfolio: WorkItem = {
 const superTeacher: WorkItem = {
   slug: "super-teacher-fees",
   number: "01",
-  title: "Fee Management System for Super Teacher",
-  tagline:
-    "Helping independent coaching teachers manage fees with less manual work",
-  summaryTagline: "Fee Management System for Super Teacher",
-  company: "Toppr",
+  title: "Fee management for teachers who run their own coaching classes",
+  tagline: "Super Teacher fee management system",
+  summaryTagline: "Fee management for independent coaching teachers (10kdesigners capstone)",
+  company: "Super Teacher",
+  eyebrow: "10kdesigners capstone · Brief from Toppr (Super Teacher)",
   role: "Product Designer",
   duration: "1 month",
   tools: "Figma, FigJam",
   illustrationType: "superteacher",
+  overviewTitle: "In short",
   overview:
-    "As part of our capstone project at 10kdesigners, we worked on a problem statement from Toppr for Super Teacher.\n\nSuper Teacher is a platform designed to help independent teachers running coaching centres manage their classes and day-to-day operations.\n\nThe challenge was to design a fee management system that would help teachers set up fees, track payments, mark students as paid, and send reminders without adding unnecessary complexity to their existing workflows.",
-  challenge:
-    "Managing fees is more than just collecting payments.\n\nTeachers need to set different fee structures for different batches, keep track of individual student payments, follow up on overdue fees, and occasionally handle situations such as refunds or fee waivers.\n\nThe goal was to create a system that made these frequent actions easy to access while still supporting the different ways teachers manage their batches.\n\nThe problem statement focused on three core needs:\n\nSetting up fees for new or existing batches\nGetting a clear overview of fee collection\nMaking frequent actions like marking students paid and sending reminders easy to access",
-  processTitle: "Design Process",
-  process: [
-    "User Research",
-    "Competitive Analysis",
-    "Workflow Mapping",
-    "Information Architecture",
-    "Wireframing",
-    "Visual Design",
-    "Prototype testing",
-  ],
+    "For our 10kdesigners capstone, Toppr gave us a brief for Super Teacher, a platform for independent teachers who run coaching centres. The brief asked for a way for teachers to set up fees, track payments, mark students as paid and send reminders, without making their day more complicated.",
+  challenge: "",
+  process: [],
   approach: "",
   keyContributions: [],
   additionalSections: [
     {
-      title: "Understanding the Problem",
+      title: "Talking to teachers",
       body:
-        "We started by understanding how independent teachers currently manage fees and what they needed from a digital system. We brainstormed and structured our interview questions in FigJam, then spoke with teachers running coaching centres and tuition classes.\n\nWe also looked at existing fee management solutions to understand how they approached fee creation, payment tracking, dashboards, and frequent actions. The research helped us identify that the system needed to support both batch-level setup and individual student-level actions without making either workflow difficult to navigate.",
+        "Before designing anything, I spoke to the people who actually manage fees every day. I interviewed a few teachers running coaching centres and tuition classes, and alongside that we looked at how existing fee tools handle the same jobs.\n\nA few things stood out. Fees aren’t one structure, since different batches pay differently, and teachers think about the whole batch and each student in it at the same time. Chasing unpaid fees is a regular part of the job. Refunds, waivers and blocking access for students who haven’t paid don’t happen often, but when they do, they need to be quick.",
     },
     {
       title: "Mapping the Workflows",
@@ -416,25 +421,26 @@ const superTeacher: WorkItem = {
         "We broke the experience into smaller tasks and mapped how they connected.\nThe flow covered:\nCreating a batch → Setting up fees → Tracking payments → Marking students paid → Sending reminders\nWe also considered less frequent edge cases such as refunds, fee waivers, and restricting students when fees remain unpaid. The flow went through multiple iterations as we explored the different ways these actions could fit together.",
     },
     {
-      title: "Designing the System",
+      title: "What we designed",
       body:
-        "The main idea was to make fee management a dedicated part of the teacher's workflow rather than another isolated feature.\n\nThe system brought together:\nA dashboard for an overview of fee collection\nFlexible fee structure setup for new and existing batches\nPayment status at the student level\nQuick actions for marking students as paid\nReminder actions for overdue fees\nControls for less frequent cases such as refunds and fee restrictions\n\nThe design also explored ways to manage fees across multiple students and batches without forcing teachers to repeat the same actions individually.",
+        "The dashboard shows how fee collection is going at a glance, and fee setup works for new and existing batches, whatever structure a teacher uses. Every student has a clear payment status, and the everyday jobs, like marking someone as paid or sending a reminder, are one click away.\n\nThe rarer cases, refunds and access restrictions, have their own controls. Bulk actions mean a teacher doesn’t have to repeat the same step for every student in a batch.",
     },
     {
-      title: "From Wireframes to Prototype",
+      title: "Reviews",
       body:
-        "We started with low-fidelity wireframes to work through the different flows before moving into visual design. The early flows were reviewed by the Toppr design team, which helped us question some of our assumptions and refine the experience.\n\nAfter several iterations, we created a high-fidelity prototype covering the key fee management workflows.",
+        "The Toppr design team reviewed our early wireframes and questioned some of our assumptions, which changed the flows before we got to visual design.",
     },
     {
-      title: "Testing the Flows",
+      title: "Testing",
       body:
-        "We tested the prototype with one of the teachers we had interviewed earlier.\nThe session focused on realistic tasks:\nCreate a new batch and set up its fee structure\nAdd bank details\nSend a manual reminder to a student\nRestrict access for a student\nIssue a refund\n\nWatching someone work through these flows helped us identify where the experience needed more clarity and led to another round of iterations.",
+        "We then tested the prototype with one of the teachers we’d interviewed, using five real tasks: create a batch and set its fees, add bank details, send a reminder, restrict a student’s access and issue a refund. One session isn’t proof that the design works, but it showed us where the experience needed more clarity and led to another round of iterations.",
     },
   ],
   outcome:
     "The final concept brought the key fee management workflows into one structured experience, from setting up fees to tracking payments and following up with students.\n\nMore importantly, the project helped us move beyond designing individual screens and think about how a system should support frequent actions, edge cases, and different levels of information within the same workflow.",
+  learningsTitle: "Looking back",
   learnings:
-    "Design gets better through iteration\nOur first flow was not our final flow. As we moved from research to wireframes, reviews, and testing, several decisions changed. The project reinforced that a good solution often comes from repeatedly questioning and refining the first idea.\n\nResearch changes what you design\nTalking to teachers made the problem more concrete. Instead of designing a generic payment dashboard, we had to account for the actual situations teachers deal with when managing multiple batches and students.\n\nSystems thinking matters\nFee management is a collection of connected workflows rather than a single feature. Thinking about setup, tracking, reminders, payments, and edge cases together helped us design a more coherent experience rather than a collection of individual screens.",
+    "Our first flow wasn’t our last. The biggest change was realising that teachers keep switching between the batch and the individual student, and most of our iterations were about letting them do that without getting lost.",
   showAtAGlance: true,
   atAGlanceImages: [
     {
@@ -466,51 +472,48 @@ const superTeacher: WorkItem = {
       height: 825,
     },
   ],
-  layoutVersion: 8,
+  layoutVersion: 9,
   featured: false,
   archived: true,
-  layoutFormat: "standard",
+  layoutFormat: "story",
 };
 
 const zkagi: WorkItem = {
   slug: "zkagi-landing",
   number: "01",
-  title: "ZkAGI landing page case study",
-  tagline:
-    "Turning a complex AI infrastructure product into a clear web experience",
-  summaryTagline: "ZkAGI landing page case study",
-  company: "Zkagi",
+  title: "Making a technical AI product look credible and easy to read",
+  tagline: "ZkAGI landing page",
+  summaryTagline: "Making a technical AI product look credible and easy to read",
+  company: "ZkAGI",
   role: "Product Designer",
   duration: "3 weeks",
   tools: "Figma",
   illustrationType: "zkagi",
+  overviewTitle: "In short",
   overview:
-    "ZkAGI was an AI infrastructure startup working at the intersection of AI, privacy and decentralised technology. This was a three-week collaborative project to design the landing page for the product, covering its structure, visual direction, and high-fidelity design.\n\nThe original design has since been replaced as the product and brand have evolved.",
-  challenge:
-    "ZkAGI was working with concepts that could be difficult to communicate at a glance. The landing page needed to explain the product and its capabilities without overwhelming visitors with technical detail.\n\nThe challenge was to find a balance between technical credibility and visual clarity.",
-  processTitle: "Design Process",
-  process: [
-    "Product Understanding",
-    "Content & Information Hierarchy",
-    "Visual Direction",
-    "Landing Page Design",
-    "Responsive Design",
-    "Iteration",
-  ],
-  approach:
-    "We started by breaking down the product and identifying the information someone would need to understand it quickly.\nThe page was structured to move from the broader idea to the product itself, gradually introducing capabilities and technical concepts instead of presenting everything at once.\nThe visual direction leaned into the technical nature of the product while keeping the interface approachable and easy to scan.",
-  keyContributions: [
-    "Designed the landing page experience from the initial structure through high-fidelity UI",
-    "Worked on the information hierarchy and content flow",
-    "Explored visual directions for communicating technical concepts",
-    "Designed product and capability sections",
-    "Created responsive layouts for different screen sizes",
-    "Iterated on the page based on feedback throughout the project",
+    "ZkAGI was an early-stage startup working where AI, privacy and decentralised technology meet. This three-week project took the landing page from wireframe to final design. The page has since been replaced as the product and brand changed.",
+  challenge: "",
+  process: [],
+  approach: "",
+  keyContributions: [],
+  additionalSections: [
+    {
+      title: "The problem",
+      body:
+        "The wireframe already set out what goes where: the big idea first, then the products (ZkSurfer, the Social Quest Engine, the AI Model Launchpad and the Privacy Ad Engine), then the roadmap. The open question was visual. How do you make concepts this technical look credible to people who know the space, without losing everyone else in the first scroll?",
+    },
+    {
+      title: "The visual direction",
+      body:
+        "The look leans into the product’s technical side without turning into a wall of jargon or decoration. Each product section was built to make sense on its own and to be skimmed in a few seconds.\n\nThe roadmap became a timeline you can read at a glance, and it went through several rounds of iteration. The layouts are responsive too, so the page holds up on smaller screens.",
+    },
   ],
   outcome:
     "The project resulted in a complete landing page concept that gave ZkAGI a clearer way to introduce its product and communicate its technical positioning.\nWhile the page is no longer live, the project remains a useful snapshot of an early exploration in designing for a technical AI product.",
+  outcomeAfterGallery: true,
+  learningsTitle: "Looking back",
   learnings:
-    "Working on ZkAGI was a good exercise in making complex products feel understandable without making them feel simplistic.\n\nIt also reinforced how much of landing-page design happens before the visual design itself: deciding what information matters, what comes first, and how someone should move through the story.",
+    "The challenge was making a complex product understandable without making it seem simplistic. With the structure already in place, the visuals had to carry the credibility: if a technical product looks uncertain, people assume the technology is uncertain too.",
   showAtAGlance: true,
   atAGlanceImages: [
     {
@@ -535,45 +538,43 @@ const zkagi: WorkItem = {
       height: 950,
     },
   ],
-  layoutVersion: 8,
+  layoutVersion: 9,
   featured: false,
   archived: true,
-  layoutFormat: "narrative",
+  layoutFormat: "story",
 };
 
 const mentorDashboard: WorkItem = {
   slug: "toppr-mentor-dashboard",
   number: "08",
-  title: "Mentor Dashboard",
-  tagline:
-    "Empowering mentors to track student progress and communicate with parents in real time",
+  title: "Showing mentors which students need them",
+  tagline: "Toppr Mentor Dashboard",
+  summaryTagline: "Showing mentors which students need them",
   company: "Toppr",
   role: "UX Designer",
   duration: "1 month",
-  tools: "Figma, Sketch",
+  tools: "Figma",
   illustrationType: "toppr",
+  overviewTitle: "In short",
   overview:
-    "Toppr is India's leading adaptive learning platform, using AI to deliver personalized education to over a million students across K12 syllabi. During my first month at Toppr, I collaborated on the Mentor Dashboard, a tool that empowers mentors to monitor student progress in real time, track learning milestones, and communicate directly with parents about their child's performance.",
-  challenge:
-    "Mentors at Toppr needed to track dozens of students simultaneously, each with unique learning paths generated by the platform's AI. The existing tools gave mentors raw data but no structured way to identify which students needed attention, what milestones had been hit or missed, or how to communicate progress to parents. The dashboard needed to surface actionable insights from complex adaptive learning data.",
-  process: [
-    "Stakeholder Interviews",
-    "Data Analysis",
-    "Wireframing",
-    "Rapid Prototyping",
-    "Design Review",
+    "This was my first project at Toppr. Mentors there support students who each follow their own learning path, set by the platform. They had plenty of data but no easy way to see who was falling behind, who was doing well, or what to tell parents. I worked with the product and data teams to design a dashboard that answers those questions directly.",
+  challenge: "",
+  process: [],
+  approach: "",
+  keyContributions: [],
+  additionalSections: [
+    {
+      title: "The problem",
+      body:
+        "A mentor might look after dozens of students, each on a different path. Raw numbers tell a mentor what happened. They don’t tell them what to do next.",
+    },
+    {
+      title: "What I worked on",
+      body:
+        "I worked with the data team to figure out which signals actually matter to a mentor, and to put them in plain terms. Those became status indicators at the top of the dashboard, so the students who need attention stand out straight away.\n\nFrom there, a mentor can open any student to see their sessions, topics and milestones. Messaging parents happens on the same screen, so mentors can act on what they see without switching tools.",
+    },
   ],
-  approach:
-    "I worked with the product and data teams to understand what signals mattered most to mentors: which students were falling behind, who was making strong progress, and what patterns needed parent communication. The dashboard design prioritized at-a-glance status for each student, drill-down views for detailed progress, and integrated parent communication tools so mentors could act on insights without switching contexts.",
-  keyContributions: [
-    "Designed real-time student progress monitoring views for mentors",
-    "Created at-a-glance status indicators that surfaced students needing attention",
-    "Built drill-down views for individual student learning paths and milestones",
-    "Integrated parent communication tools directly into the mentor workflow",
-    "Collaborated with data team to translate adaptive learning metrics into mentor-friendly insights",
-  ],
-  outcome:
-    "Delivered a mentor dashboard that transformed raw adaptive learning data into actionable student insights, enabling mentors to proactively support students and keep parents informed, all within a single, focused interface.",
+  outcome: "",
   showAtAGlance: true,
   atAGlanceImages: [
     {
@@ -605,10 +606,10 @@ const mentorDashboard: WorkItem = {
       height: 825,
     },
   ],
+  layoutVersion: 8,
   featured: false,
   archived: true,
-  layoutVersion: 7,
-  layoutFormat: "minimal",
+  layoutFormat: "story",
 };
 
 const birdTab: WorkItem = {
@@ -677,6 +678,11 @@ export function getArchivedWork(): WorkItem[] {
 
 export function getWorkBySlug(slug: string): WorkItem | undefined {
   return workItems.find((item) => item.slug === slug);
+}
+
+/** One-line pitch for the home page card and the case study card, with the WorkItem field it comes from. */
+export function workPitch(item: WorkItem): { field: "summaryTagline" | "tagline"; text: string } {
+  return item.summaryTagline ? { field: "summaryTagline", text: item.summaryTagline } : { field: "tagline", text: item.tagline };
 }
 
 /** Title shown on the WIP work listing card ("Company: Title"). One field on the canvas, so one key: `workListing.cards.<slug>`. */

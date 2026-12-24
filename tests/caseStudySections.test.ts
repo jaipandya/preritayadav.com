@@ -8,7 +8,7 @@ import type { Editor } from "@/lib/canvas";
 
 
 const { createWorkDetailLayout } = await import("../lib/createWorkDetailLayout");
-const { caseStudySections } = await import("../lib/caseStudySections");
+const { caseStudyEyebrow, caseStudyMeta, caseStudySections } = await import("../lib/caseStudySections");
 const { workItems } = await import("../lib/workData");
 
 type Binding = { key: string };
@@ -28,10 +28,11 @@ function canvasKeys(slug: string): Set<string> {
 
 /** Keys the page header renders on every case study (not part of the sections list). */
 function headerKeys(slug: string) {
+  const work = workItems.find((w) => w.slug === slug)!;
   const k = (p: string) => `work.${slug}.${p}`;
   return [
-    "labels.back", "company", "title", "tagline",
-    "labels.role", "labels.duration", "labels.tools", "role", "duration", "tools",
+    "labels.back", caseStudyEyebrow(work).field, "title", "tagline",
+    ...caseStudyMeta(work).flatMap(({ name }) => [`labels.${name}`, name]),
     "labels.contactCta",
   ].map(k);
 }
@@ -59,10 +60,12 @@ describe("caseStudySections", () => {
         expect(missing).toEqual([]);
       });
 
-      test("every key the canvas binds is rendered (except the canvas-only summaryTagline and empty glance)", () => {
+      test("every key the canvas binds is rendered (except the hero card and empty glance)", () => {
         const rendered = new Set([...headerKeys(work.slug), ...sectionKeys(work.slug)]);
         const notRendered = [...canvas].filter((key) => !rendered.has(key));
         const allowed = [
+          // the canvas hero card: company and pitch, which the rendered case study page does not draw
+          `work.${work.slug}.company`,
           `work.${work.slug}.summaryTagline`,
           // process-heavy shows a heading with no images; the rendered page skips an empty gallery
           `work.${work.slug}.labels.atAGlance`,

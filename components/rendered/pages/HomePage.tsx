@@ -13,7 +13,7 @@ import {
 } from "@/lib/landingContent";
 import { itemIds } from "@/lib/contentOverrides";
 import { newTabLabel } from "@/lib/renderedChrome";
-import { getFeaturedWork } from "@/lib/workData";
+import { getFeaturedWork, workPitch } from "@/lib/workData";
 import { Content, ContentItem, ContentLines } from "@/components/rendered/Content";
 import { ExtArrow } from "@/components/rendered/ExtArrow";
 import { Mark } from "@/components/rendered/Mark";
@@ -49,7 +49,7 @@ export function HomePage() {
                       <Content k={`work.${item.slug}.company`} fallback={item.company} />
                     </span>
                     <span className="r-row-desc">
-                      <Content k={`work.${item.slug}.tagline`} fallback={item.tagline} />
+                      <Content k={`work.${item.slug}.${workPitch(item).field}`} fallback={workPitch(item).text} />
                     </span>
                   </span>
                 </span>

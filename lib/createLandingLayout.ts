@@ -1,6 +1,6 @@
 import type { Editor } from "@/lib/canvas";
 import { CANVAS_W, LEFT_PAD, centerCamera } from "./layoutHelpers";
-import { getFeaturedWork } from "./workData";
+import { getFeaturedWork, workPitch } from "./workData";
 import {
   hero,
   blogPosts,
@@ -121,17 +121,17 @@ export function createLandingLayout(editor: Editor) {
         h: 180,
         number: item.number,
         title: item.company,
-        description: item.tagline,
+        description: workPitch(item).text,
         mediaType: item.illustrationType,
       },
-      // Company and tagline are shared with the case study page, so deleting the card hides the row, not those fields.
+      // Company and pitch are shared with the case study page, so deleting the card hides the row, not those fields.
       meta: withContent(
         withItem(
           { componentType: "project-card", variationId: `work-${item.slug}`, href: `/work/${item.slug}` },
           itemIds.featuredWork(item.slug)
         ),
         bind(contentKey("work", item.slug, "company"), item.company, { prop: "title", noErase: true }),
-        bind(contentKey("work", item.slug, "tagline"), item.tagline, { prop: "description", noErase: true })
+        bind(contentKey("work", item.slug, workPitch(item).field), workPitch(item).text, { prop: "description", noErase: true })
       ),
     });
 

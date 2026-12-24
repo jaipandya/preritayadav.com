@@ -1,10 +1,23 @@
 import { CaseStudyGallery } from "@/components/ui/CaseStudyGallery";
 import type { WorkItem } from "@/lib/workData";
 import { workPageLabels } from "@/lib/workPageContent";
+import { caseStudyEyebrow, caseStudyMeta, caseStudySections } from "@/lib/caseStudySections";
+import { Fragment } from "react";
 
 function TextContent({ text }: { text: string }) {
   return text.split(/\n{2,}/).map((paragraph, index) => (
     <p key={index} style={{ whiteSpace: "pre-line" }}>{paragraph}</p>
+  ));
+}
+
+/** Story case studies: every section in the order the canvas shows it. */
+function StorySections({ work }: { work: WorkItem }) {
+  return caseStudySections(work).map((section) => (
+    <section key={section.id} aria-label={section.heading?.fallback}>
+      {section.heading && <h2>{section.heading.fallback}</h2>}
+      {section.kind === "text" && <TextContent text={section.body.fallback} />}
+      {section.kind === "gallery" && <CaseStudyGallery images={section.images} />}
+    </section>
   ));
 }
 
@@ -13,26 +26,30 @@ export function CaseStudyArticle({ data }: { data: WorkItem }) {
   return (
     <>
       <header>
-        <p>{data.company}</p>
+        <p>{caseStudyEyebrow(data).text}</p>
         <h1>{data.title}</h1>
         <p>{data.tagline}</p>
       </header>
 
       <dl>
-        <dt>{workPageLabels.role}</dt>
-        <dd>{data.role}</dd>
-        <dt>{workPageLabels.duration}</dt>
-        <dd>{data.duration}</dd>
-        <dt>{workPageLabels.tools}</dt>
-        <dd>{data.tools}</dd>
+        {caseStudyMeta(data).map(({ name, value }) => (
+          <Fragment key={name}>
+            <dt>{workPageLabels[name]}</dt>
+            <dd>{value}</dd>
+          </Fragment>
+        ))}
       </dl>
 
-      <section aria-label={data.overviewTitle ?? workPageLabels.overview}>
-        <h2>{data.overviewTitle ?? workPageLabels.overview}</h2>
-        <TextContent text={data.overview} />
-      </section>
+      {data.layoutFormat !== "story" && (
+        <section aria-label={data.overviewTitle ?? workPageLabels.overview}>
+          <h2>{data.overviewTitle ?? workPageLabels.overview}</h2>
+          <TextContent text={data.overview} />
+        </section>
+      )}
 
-      {data.previewText ? (
+      {data.layoutFormat === "story" ? (
+        <StorySections work={data} />
+      ) : data.previewText ? (
         <section aria-label="Project preview">
           <TextContent text={data.previewText} />
         </section>

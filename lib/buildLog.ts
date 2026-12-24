@@ -71,7 +71,7 @@ const PAGES: Record<Exclude<Page, "caseStudy">, { name: string; steps: Step[] }>
 function caseStudySteps({ screenshots, processSteps }: CaseStudy): Step[] {
   return [
     ["company and title", "a header with the logo"],
-    ["role, duration, tools", "three short facts"],
+    ["role, duration, tools", "a few short facts"],
     ...(screenshots > 0 ? [[screenshots === 1 ? "1 screenshot" : `${screenshots} screenshots`, "the first one leads, up to 800px wide"] as Step] : []),
     ...(processSteps > 0 ? [[`${processSteps} process steps`, "a numbered list"] as Step] : []),
     ["section titles", "small grey labels"],

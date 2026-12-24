@@ -2,11 +2,12 @@
  * Structural labels of a work case study page (headings, meta labels, buttons).
  * Shared defaults; each case study overrides them under its own key: `work.<slug>.labels.<name>`.
  * A heading that has a field on the work item (overviewTitle, challengeTitle, processTitle,
- * additionalSections.<i>.title) uses that field's key instead.
+ * outcomeTitle, learningsTitle, additionalSections.<i>.title) uses that field's key instead.
  */
 export const workPageLabels = {
   back: "← Back to work",
   role: "Role",
+  platforms: "Platforms",
   duration: "Duration",
   tools: "Tools",
   overview: "Overview",

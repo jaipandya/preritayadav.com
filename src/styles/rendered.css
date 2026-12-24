@@ -338,11 +338,12 @@ a.r-row:focus-visible { outline-offset: -2px; border-radius: 8px; }
   gap: 16px;
   margin-top: 32px;
 }
+.r-meta-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .r-meta-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .r-meta-item .r-mono-small { letter-spacing: -0.01em; }
 .r-meta-item span:last-child { font-size: 16px; line-height: 1.45; color: var(--r-text); }
 @media (max-width: 479px) {
-  .r-meta { grid-template-columns: 1fr; gap: 12px; }
+  .r-meta, .r-meta-pairs { grid-template-columns: 1fr; gap: 12px; }
 }
 
 .r-case-body { margin-top: 56px; display: flex; flex-direction: column; gap: 48px; }

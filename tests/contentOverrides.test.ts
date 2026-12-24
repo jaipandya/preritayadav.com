@@ -3,8 +3,9 @@
  * Runs against the real layout creators with a fake editor. Run with `bun test`.
  * See docs/content-overrides.md.
  */
-import { describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import type { Editor } from "@/lib/canvas";
+import type { WorkItem } from "@/lib/workData";
 
 
 const { createWorkDetailLayout } = await import("../lib/createWorkDetailLayout");
@@ -92,8 +93,19 @@ describe("unedited layouts", () => {
 });
 
 describe("work page edits", () => {
-  const SLUG = "abhiloans-onboarding";
-  const item = workItems.find((w) => w.slug === SLUG)!;
+  // A sample case study with process steps and bullets, so these tests do not depend on the real copy.
+  const SLUG = "sample-case-study";
+  const item: WorkItem = {
+    ...workItems.find((w) => w.slug === "preritayadav-portfolio")!,
+    slug: SLUG,
+    challenge: "Paragraph one.\nParagraph two.\n\nParagraph three.",
+    process: ["Audit", "Design", "Handoff"],
+    keyContributions: ["Bullet one", "Bullet two", "Bullet three", "Bullet four"],
+    layoutFormat: "before-after",
+  };
+  beforeAll(() => void workItems.push(item));
+  afterAll(() => void workItems.splice(workItems.indexOf(item), 1));
+
   const K = (path: string) => `work.${SLUG}.${path}`;
   const setup = () => {
     const f = fakeEditor();
@@ -349,7 +361,7 @@ describe("deleted items", () => {
     createContactLayout(contact.editor);
     expect(withoutItem(contact, itemIds.contactSocials)[HIDDEN_KEY]).toEqual([itemIds.contactSocials]);
 
-    const withImages = workItems.find((w) => w.atAGlanceImages?.length && w.layoutFormat === "before-after")!;
+    const withImages = workItems.find((w) => w.atAGlanceImages?.length && w.layoutFormat === "story")!;
     const detail = fakeEditor();
     createWorkDetailLayout(detail.editor, withImages.slug);
     const first = itemIds.caseStudyImage(withImages.slug, 0);

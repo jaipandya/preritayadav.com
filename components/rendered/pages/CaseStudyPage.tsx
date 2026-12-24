@@ -2,7 +2,7 @@ import { RenderedMain } from "@/components/rendered/RenderedMain";
 import { getWorkBySlug, workItems } from "@/lib/workData";
 import { itemIds } from "@/lib/contentOverrides";
 import { workPageLabels } from "@/lib/workPageContent";
-import { caseStudySections } from "@/lib/caseStudySections";
+import { caseStudyEyebrow, caseStudyMeta, caseStudySections } from "@/lib/caseStudySections";
 import { renderedCaseStudyNavLabel } from "@/lib/renderedChrome";
 import { Content, ContentItem, ContentList, ContentParagraphs } from "@/components/rendered/Content";
 import { Mark } from "@/components/rendered/Mark";
@@ -22,11 +22,8 @@ export function CaseStudyPage({ slug }: { slug: string }) {
   const index = workItems.findIndex((w) => w.slug === slug);
   const neighbours = [workItems[index - 1], workItems[index + 1]].filter(Boolean);
 
-  const meta = [
-    { name: "role", value: work.role },
-    { name: "duration", value: work.duration },
-    { name: "tools", value: work.tools },
-  ] as const;
+  const meta = caseStudyMeta(work);
+  const eyebrow = caseStudyEyebrow(work);
 
   return (
     <RenderedMain path={`/rendered/work/${slug}`}>
@@ -41,7 +38,7 @@ export function CaseStudyPage({ slug }: { slug: string }) {
           <Mark slug={slug} company={work.company} size="lg" />
           <div>
             <p className="r-small">
-              <Content k={k("company")} fallback={work.company} />
+              <Content k={k(eyebrow.field)} fallback={eyebrow.text} />
             </p>
             <h1 className="r-title">
               <Content k={k("title")} fallback={work.title} />
@@ -51,7 +48,7 @@ export function CaseStudyPage({ slug }: { slug: string }) {
         <p className="r-lede r-case-lede">
           <Content k={k("tagline")} fallback={work.tagline} />
         </p>
-        <dl className="r-meta">
+        <dl className={meta.length > 3 ? "r-meta r-meta-pairs" : "r-meta"}>
           {meta.map(({ name, value }) => (
             <div key={name} className="r-meta-item">
               <dt className="r-mono-small">

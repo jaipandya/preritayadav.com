@@ -205,7 +205,7 @@ Crafting intuitive...          13px #737373                landing.hero.subtitle
 
 Featured work                  section label               landing.featuredWorkHeading
 [mark] Fitpass  Partner App..                              work.<slug>.company, work.<slug>.title
-       Turning a fragmented...                             work.<slug>.tagline
+       From a list of features...                          work.<slug>.summaryTagline (else tagline)
 ...
 View all work →                row, 15px #737373           landing.viewAllWorkLabel
 
@@ -224,7 +224,7 @@ Let's build something great.   lede                        landing.footerClosing
 
 - Hero: `Hello!` and `I'm Prerita.` are two fields today. The greeting renders as a small mono line above the name, so both stay editable. The name is the page `h1`. `<title>` and metadata stay as they are.
 - Home loses: hero illustration, testimonial ("Kind words", decision 1), design principles, skills strip. None of these is editable on the WIP canvas (no keys), so no override is lost; they stay in `lib/landingContent.ts` for the canvas and the sr-only HTML.
-- Outside work: three items, each with its number (mono, `#737373`), title (17/500), subtitle (15/`#666`) and the full `description` (16/1.65, `#666`), the same text as the WIP card. The order follows `lib/landingContent.ts` (travel, mentoring, tinkering). Their text has no content keys (not editable on canvas), so they import straight from that module. The wobbly line illustrations belong to the sketch and are not shown. Each item has a 112px (80px on phones) watercolor thumbnail on the right, `public/rendered/generated/outside-<illustration>.webp` (about 7 KB each), chosen by the item's `illustration` field. They are painted by `scripts/generate-watercolors.py` (OpenCV: glazed washes with wobbly edges, pigment pooling, paper grain, fading into white so there is no box). Edit the scenes in that script and re-run it to change them. Decorative, `alt=""`.
+- Outside work: three items, each with its number (mono, `#737373`), title (17/500), subtitle (15/`#666`) and the full `description` (16/1.65, `#666`), the same text as the WIP card. The order follows `lib/landingContent.ts` (travel, tinkering, mentoring). Their text has no content keys (not editable on canvas), so they import straight from that module. The wobbly line illustrations belong to the sketch and are not shown. Each item has a 112px (80px on phones) watercolor thumbnail on the right, `public/rendered/generated/outside-<illustration>.webp` (about 7 KB each), chosen by the item's `illustration` field. They are painted by `scripts/generate-watercolors.py` (OpenCV: glazed washes with wobbly edges, pigment pooling, paper grain, fading into white so there is no box). Edit the scenes in that script and re-run it to change them. Decorative, `alt=""`.
 - Teams (`components/rendered/TeamLogos.tsx`): a fixed 4 by 2 grid, left aligned, so eight logos fill it exactly with no orphan row. Logos are sized by visual weight, not by one height: height shrinks with the square root of the aspect ratio (clamped 18 to 34px), so a wide wordmark and a square icon take up about the same area. One ink: `grayscale(1) brightness(.7) contrast(1.2)`, 60% opacity and `mix-blend-mode: multiply` (drops any white background). No hover state, because they are not links. Each logo has its intrinsic size in a map so nothing shifts while loading, and the company name is the `alt`. Source files are cropped marks in `public/logos/mark/`: taglines removed from Byju's and EMA, Fitpass as a wordmark, 10kdesigners as its lilac "10K" only (the rest of the wordmark is white, made for dark backgrounds), and zkAGI uses the dark mark in `logos/square/zkagi.png` because `logos/zkagi.svg` is all white. Crop boxes were measured from the real element bounds in a browser; the Next image cache keys on URL, so a changed file needs a new name.
 
 #### Work `/rendered/work`
@@ -282,7 +282,9 @@ Body: one column, each section = mono label + body. No cards, no boxes. Process 
 | What I learned | `labels.learned` ; `learnings` | same | not shown | same | `labels.learned` ; `learningPoints` (list) else `learnings` | not shown |
 | Contact CTA | `labels.contactCta` | same | same | same | same | same |
 
-Meta (Role/Duration/Tools) and the Back label appear in every format. `summaryTagline` is only used by the canvas hero card (a decorative card the rendered page does not draw), so the rendered page does not show it. This is recorded in `docs/content-overrides.md` as "bound on canvas, not rendered" (brief item 9). The old rendered page showed `processIntro` for every format and the contributions heading as "Key Contributions" for all; both change to match the canvas.
+**Story format** (`story`: Fitpass, Abhiloans, Ema, Epic, Super Teacher, ZkAGI, Toppr). Order: `overviewTitle`/`labels.overview` ; `overview`, then every `additionalSections.<i>.title` ; `.body`, then `outcomeTitle`/`labels.outcome` ; `outcome`, `labels.atAGlance` if images, and `learningsTitle`/`labels.learned` ; `learnings`. Empty sections are skipped, and `outcomeAfterGallery` puts the outcome after the screenshots. The title is the headline and the tagline is the project name. An optional `eyebrow` replaces the company above the title, and an optional `platforms` adds a fourth meta value.
+
+Meta (Role/Duration/Tools) and the Back label appear in every format. `summaryTagline` is the pitch on the home page card (both sites) and on the canvas hero card (a decorative card the rendered case study does not draw), so the rendered case study page does not show it. This is recorded in `docs/content-overrides.md` as "bound on canvas, not rendered" (brief item 9). The old rendered page showed `processIntro` for every format and the contributions heading as "Key Contributions" for all; both change to match the canvas.
 
 Other case study rules:
 
@@ -360,7 +362,7 @@ Keys exactly as in the doc's key schema. Case study heading and body keys come f
 | About | `about.title`, `about.paragraphs.<i>`, `about.outro`, `about.footerText`, `about.cta.label` | |
 | Contact | `contact.title`, `contact.subtitle`, `contact.email`, `contact.backLabel` | social labels and URLs |
 
-Every key that has a WIP canvas binding is rendered somewhere, except `work.<slug>.summaryTagline` (canvas hero card only, see 3.7). That exception is added to `docs/content-overrides.md`.
+Every key that has a WIP canvas binding is rendered somewhere, except `work.<slug>.summaryTagline` of case studies that are not featured (see 3.7). That exception is added to `docs/content-overrides.md`.
 
 ### 4.3 Gate (decision, as built)
 
@@ -423,7 +425,7 @@ Manual in a real browser, widths 390, 768, 1440:
 
 1. Every rendered page, every case study: one column, text column is 492px at 1440, no horizontal scroll at 390, the bar never covers the last row.
 2. Content-overrides checklist from the doc: Reset, edit paragraph + heading + button label + bullets on the WIP canvas, Build, "Visit rendered page": edits appear with no flash of the old text (record a screen capture or check `content-pending` timing). Private window shows defaults. Reset returns defaults. Edit-back removes the override.
-3. Case-study headings, one slug per format (Fitpass process-heavy, Abhiloans before-after, Ema preview, Zkagi narrative, Epic standard, Toppr minimal): edit each heading on the canvas, Build, and confirm the same heading changes on the rendered page. Own-title fields (`overviewTitle`, `challengeTitle`, `processTitle`, `additionalSections.<i>.title`) win over `labels.<name>`.
+3. Case-study headings, one slug per format (Fitpass story, Portfolio minimal): edit each heading on the canvas, Build, and confirm the same heading changes on the rendered page. Own-title fields (`overviewTitle`, `challengeTitle`, `processTitle`, `additionalSections.<i>.title`) win over `labels.<name>`.
 4. Work card: override `workListing.cards.<slug>` shows one title; without override, company + title.
 5. View source of a page: default copy is in the HTML (crawlers, no-JS). Check the console for hydration warnings and that no spinner is stuck after navigating rendered to WIP and back.
 6. Landmarks: the gate has `role="main"`, the page has `<main>`, and only one of them is ever shown.
