@@ -202,7 +202,7 @@ const abhiloans: WorkItem = {
 const ema: WorkItem = {
   slug: "ema-persona-chatbot",
   number: "03",
-  title: "Ema Personas & Chatbot Builder",
+  title: "Building personas & chatbot builder",
   tagline: "Designing a system for configuring, managing and using reusable AI-powered workflows across an organisation",
   summaryTagline: "How a company sets up its AI, and how its people talk to it",
   company: "Ema",
@@ -235,7 +235,7 @@ const ema: WorkItem = {
     },
   ],
   outcome: "",
-  layoutVersion: 7,
+  layoutVersion: 8,
   featured: true,
   archived: false,
   layoutFormat: "story",
@@ -393,7 +393,7 @@ const portfolio: WorkItem = {
 const superTeacher: WorkItem = {
   slug: "super-teacher-fees",
   number: "01",
-  title: "Fee management for teachers who run their own coaching classes",
+  title: "Fee Management System for Super Teacher",
   tagline: "Super Teacher fee management system",
   summaryTagline: "Fee management for independent coaching teachers (10kdesigners capstone)",
   company: "Super Teacher",
@@ -418,7 +418,7 @@ const superTeacher: WorkItem = {
     {
       title: "Mapping the Workflows",
       body:
-        "We broke the experience into smaller tasks and mapped how they connected.\nThe flow covered:\nCreating a batch → Setting up fees → Tracking payments → Marking students paid → Sending reminders\nWe also considered less frequent edge cases such as refunds, fee waivers, and restricting students when fees remain unpaid. The flow went through multiple iterations as we explored the different ways these actions could fit together.",
+        "We broke the experience into smaller tasks and mapped how they connected.\n\nThe flow covered creating a batch, setting up fees, tracking payments, marking students paid, and sending reminders.\n\nWe also considered less frequent edge cases such as refunds, fee waivers, and restricting students when fees remain unpaid. The flow went through multiple iterations as we explored the different ways these actions could fit together.",
     },
     {
       title: "What we designed",
@@ -433,11 +433,11 @@ const superTeacher: WorkItem = {
     {
       title: "Testing",
       body:
-        "We then tested the prototype with one of the teachers we’d interviewed, using five real tasks: create a batch and set its fees, add bank details, send a reminder, restrict a student’s access and issue a refund. One session isn’t proof that the design works, but it showed us where the experience needed more clarity and led to another round of iterations.",
+        "We then tested the prototype with one of the teachers we’d interviewed, using five real tasks: create a batch and set its fees, add bank details, send a reminder, restrict a student’s access and issue a refund. They were able to finish the tasks.",
     },
   ],
   outcome:
-    "The final concept brought the key fee management workflows into one structured experience, from setting up fees to tracking payments and following up with students.\n\nMore importantly, the project helped us move beyond designing individual screens and think about how a system should support frequent actions, edge cases, and different levels of information within the same workflow.",
+    "This was a project for our 10kdesigners cohort. We weren’t working at Toppr at the time, so there are no product results to share.\n\nWe presented the case study and our solution, went through an interview, and got the job at Toppr.",
   learningsTitle: "Looking back",
   learnings:
     "Our first flow wasn’t our last. The biggest change was realising that teachers keep switching between the batch and the individual student, and most of our iterations were about letting them do that without getting lost.",
@@ -472,7 +472,7 @@ const superTeacher: WorkItem = {
       height: 825,
     },
   ],
-  layoutVersion: 9,
+  layoutVersion: 10,
   featured: false,
   archived: true,
   layoutFormat: "story",
@@ -481,7 +481,7 @@ const superTeacher: WorkItem = {
 const zkagi: WorkItem = {
   slug: "zkagi-landing",
   number: "01",
-  title: "Making a technical AI product look credible and easy to read",
+  title: "Turning a complex AI infrastructure product into a clear web experience",
   tagline: "ZkAGI landing page",
   summaryTagline: "Making a technical AI product look credible and easy to read",
   company: "ZkAGI",
@@ -538,7 +538,7 @@ const zkagi: WorkItem = {
       height: 950,
     },
   ],
-  layoutVersion: 9,
+  layoutVersion: 10,
   featured: false,
   archived: true,
   layoutFormat: "story",
@@ -547,8 +547,8 @@ const zkagi: WorkItem = {
 const mentorDashboard: WorkItem = {
   slug: "toppr-mentor-dashboard",
   number: "08",
-  title: "Showing mentors which students need them",
-  tagline: "Toppr Mentor Dashboard",
+  title: "Empowering mentors to track student progress in real time",
+  tagline: "Designing Mentor Dashboard",
   summaryTagline: "Showing mentors which students need them",
   company: "Toppr",
   role: "UX Designer",
@@ -606,7 +606,7 @@ const mentorDashboard: WorkItem = {
       height: 825,
     },
   ],
-  layoutVersion: 8,
+  layoutVersion: 9,
   featured: false,
   archived: true,
   layoutFormat: "story",
