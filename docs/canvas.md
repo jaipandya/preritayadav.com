@@ -34,6 +34,10 @@ A shape record is `{ id, typeName: "shape", type, x, y, rot, z, props, meta }`. 
 
 Quickdraw's own shapes that visitors can make here are `draw` (pen strokes) and `text`. A click on typed text that is already selected edits it. Pasting or dropping an image file makes a Quickdraw `image`. Case study screenshots are the custom `canvas-image` shape instead, so they load a copy close to their on-screen size (`lib/canvasAssets.ts`, made by `scripts/generate-images.ts`) and keep their alt text.
 
+## Previews
+
+`editor.setPreview(id, patch)` shows a custom shape differently (moved, turned, other props, hidden) without changing its record. Prerita's cursor works this way (`docs/prerita-cursor.md`). A preview emits `change` but never `document`, so it is not saved, undone or built. Clicks land on the shape where it shows. When the visitor presses a shape with a tool or edits it, its preview goes and the editor emits `grab`.
+
 ## Touch
 
 Quickdraw cancels `touchstart` on the canvas, so browsers send no mouse or click events for taps on it. Listen for pointer events (`pointerdown`, or `editor.on("event")`) in anything that should react to a tap on the canvas.

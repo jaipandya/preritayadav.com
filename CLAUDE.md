@@ -30,6 +30,10 @@ Always use `bun` instead of `npm`, `yarn`, or `pnpm` for all operations (install
 
 The sketch canvas is Quickdraw (`@quickdrawjs/core`, MIT) with the site's own layer in `lib/canvas/` for custom HTML shapes, the browse tool, editing and saving. Import canvas APIs from `@/lib/canvas`, never from Quickdraw directly (except the `Store` in the persistence hook). How it fits together, and the Quickdraw internals it overrides, is in `docs/canvas.md`. Do not add tldraw back: it needs a license key in production.
 
+### Prerita's cursor
+
+A second cursor works on the sketch pages (`lib/cursor/`, `components/cursor/`, described with its state chart in `docs/prerita-cursor.md`). Its changes are previews (`Editor.setPreview`) and never reach the store, undo, saving or Build. Everything it says is in `lib/cursorContent.ts`. It finds shapes by `variationId`, so when you rename or remove one, or move things on a page, update the acts that use it and play them with `/?rehearse` in `bun dev`. Never let it claim to be Prerita live.
+
 ### Reuse before creating
 
 Always check for existing shared hooks, helpers, and components before writing new code. Build on top of what already exists:

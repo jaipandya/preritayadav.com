@@ -141,6 +141,12 @@ Everything on the sketch site sounds like something on a desk. Links turn a page
 
 ---
 
+## Prerita's cursor
+
+A second cursor that works on the canvas while someone visits, and answers what they do. How it works, every case it handles, and how to rehearse and record it: `docs/prerita-cursor.md`.
+
+---
+
 ## Custom cursors
 
 Custom SVG cursors are defined in `src/styles/globals.css`. They use the `data-tool` attribute the editor sets on `.cv-container` (e.g. `data-tool="eraser"`). The cursor is set with `!important` on the container and inherited by everything in it, so Quickdraw's own cursors never show for these tools. The toolbar is portaled to `body`, so its buttons keep `cursor: pointer`.

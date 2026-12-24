@@ -1,6 +1,7 @@
 import react from "@astrojs/react";
 import { defineConfig, fontProviders } from "astro/config";
 import { generateImages } from "./scripts/generate-images";
+import { takesPlugin } from "./scripts/takes-plugin";
 
 export default defineConfig({
   site: "https://preritayadav.com",
@@ -20,5 +21,5 @@ export default defineConfig({
     { provider: fontProviders.google(), name: "Geist", cssVariable: "--font-r-sans", weights: ["100 900"], styles: ["normal"], subsets: ["latin"] },
     { provider: fontProviders.google(), name: "Geist Mono", cssVariable: "--font-r-mono", weights: [400], styles: ["normal"], subsets: ["latin"] },
   ],
-  vite: { define: { __BUILD_YEAR__: String(new Date().getFullYear()) } },
+  vite: { plugins: [takesPlugin()], define: { __BUILD_YEAR__: String(new Date().getFullYear()) } },
 });

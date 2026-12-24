@@ -49,7 +49,7 @@ class Stroke {
   private readonly volume: GainNode;
   private readonly side: StereoPannerNode;
 
-  constructor(private readonly context: AudioContext, output: AudioNode, private readonly kind: Rubber, buffer: AudioBuffer) {
+  constructor(private readonly context: AudioContext, output: AudioNode, private readonly kind: Rubber, buffer: AudioBuffer, private readonly level = 1) {
     const { loop, body, bright } = RUBS[kind];
     // Skip the silence an MP3 can start with.
     const loopStart = 0.1;
@@ -68,7 +68,7 @@ class Stroke {
     const { rate, cutoff, gain } = rubbing(this.kind, speed, pressure);
     this.set(this.source.playbackRate, rate);
     this.set(this.tone.frequency, cutoff);
-    this.set(this.volume.gain, gain);
+    this.set(this.volume.gain, gain * this.level);
     this.set(this.side.pan, pan);
   }
 
@@ -100,12 +100,17 @@ class Hand {
   private speed = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
+  /** `level` turns it down, for someone working further away. */
+  constructor(private readonly level = 1) {}
+
   /** The tool was picked up. */
   ready(kind: Rubber) {
     void this.recordings[kind].load();
   }
 
   down(kind: Rubber, point: Point) {
+    // Someone else's hand: nothing to hear, so nothing to download, until the visitor has done something.
+    if (this.level < 1 && !sounds.unlocked) return;
     this.up();
     this.ready(kind);
     this.kind = kind;
@@ -119,7 +124,7 @@ class Hand {
     if (!kind || !this.recordings[kind].buffer) return;
     sounds.use((context, output) => {
       // It may have ended, or begun, while the sound was starting up.
-      if (this.kind === kind && !this.stroke) this.stroke = new Stroke(context, output, kind, this.recordings[kind].buffer!);
+      if (this.kind === kind && !this.stroke) this.stroke = new Stroke(context, output, kind, this.recordings[kind].buffer!, this.level);
     });
   }
 
@@ -152,6 +157,8 @@ class Hand {
 }
 
 export const hand = new Hand();
+/** Prerita's cursor draws too (lib/cursor), quieter than the visitor. */
+export const otherHand = new Hand(0.35);
 
 /** Which key it is, from its place on the keyboard. Some phone keyboards only tell the letter. */
 function codeOf(e: KeyboardEvent): string | null {
@@ -185,12 +192,21 @@ class Keyboard {
     if (code && this.held.delete(code)) this.play(code, false);
   }
 
+  /** One letter typed by Prerita's cursor (lib/cursor), quieter than the visitor. */
+  tap(letter: string) {
+    if (!sounds.unlocked) return;
+    const code = letter === "\b" ? "Backspace" : codeOf({ code: "", key: letter } as KeyboardEvent);
+    if (!code) return;
+    this.play(code, true, 0.35);
+    setTimeout(() => this.play(code, false, 0.35), 60 + Math.random() * 40);
+  }
+
   /** The page lost the keyboard, so the keys coming up will not be seen. */
   forget() {
     this.held.clear();
   }
 
-  private play(code: string, down: boolean) {
+  private play(code: string, down: boolean, level = 1) {
     this.ready();
     const { buffer, shift } = this.recording;
     const key = KEY_SOUNDS.get(code);
@@ -199,7 +215,7 @@ class Keyboard {
     sounds.use((context, output) => {
       // A finger never lands the same way twice.
       const source = new AudioBufferSourceNode(context, { buffer, playbackRate: key.rate * (0.988 + Math.random() * 0.024) });
-      const volume = new GainNode(context, { gain: (down ? 0.42 : 0.17) * (0.85 + Math.random() * 0.3) });
+      const volume = new GainNode(context, { gain: level * (down ? 0.42 : 0.17) * (0.85 + Math.random() * 0.3) });
       source.connect(volume).connect(new StereoPannerNode(context, { pan: key.pan })).connect(output);
       source.start(0, at, down ? PRESS_SECONDS : RELEASE_SECONDS);
     });

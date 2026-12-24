@@ -96,7 +96,7 @@ function ShapeLayer({ editor, front }: { editor: Editor; front: boolean }) {
   const ref = useCameraTransform(editor);
   useEditorValue((e) => e.getVersion());
   const editingId = editor.getEditingShapeId();
-  const shapes = editor.getCurrentPageShapes().filter((s) => editor.isCustomShape(s));
+  const shapes = editor.getCurrentPageShapes().filter((s) => editor.isCustomShape(s) && !editor.getPreview(s.id)?.hidden);
   const hovered = front ? editor.getHoveredShapeId() : null;
   const hoveredShape = hovered && !editor.getSelectedShapeIds().includes(hovered) ? editor.getShape(hovered) : undefined;
 
@@ -108,7 +108,7 @@ function ShapeLayer({ editor, front }: { editor: Editor; front: boolean }) {
           <ShapeView
             key={shape.id}
             editor={editor}
-            shape={shape}
+            shape={editor.present(shape)}
             editing={shape.id === editingId}
             ghost={editor.isErasing(shape.id)}
           />

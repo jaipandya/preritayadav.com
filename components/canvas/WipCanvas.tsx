@@ -12,6 +12,8 @@ import { BOUND_KEYS_META, ITEM_KEYS_META, boundKeysOf, itemKeysOf } from "@/lib/
 import { CANVAS_W } from "@/lib/layoutHelpers";
 import { attachCanvasSounds } from "@/lib/canvasSounds";
 import { desk } from "@/lib/foley";
+import { CursorLayer } from "@/components/cursor/CursorLayer";
+import { takeLink } from "@/lib/cursor/links";
 import { attachInterfaceSounds, linkSound } from "@/lib/interfaceSounds";
 
 const DRAG_THRESHOLD = 5;
@@ -65,6 +67,7 @@ export function WipCanvas({
   const [canvasReady, setCanvasReady] = useState(false);
 
   const editorRef = useRef<Editor | null>(null);
+  const [liveEditor, setLiveEditor] = useState<Editor | null>(null);
 
   const handleReset = useCallback(() => {
     reset(() => {
@@ -175,6 +178,7 @@ export function WipCanvas({
           for (const shape of shapesAtPoint) {
             const href = getHref(shape);
             if (href) {
+              if (takeLink(href)) return;
               desk.play(linkSound(href));
               if (href.startsWith("mailto:") || href.startsWith("http")) {
                 window.open(href, href.startsWith("mailto:") ? "_self" : "_blank");
@@ -188,7 +192,11 @@ export function WipCanvas({
       }));
 
       setCanvasReady(true);
-      return () => cleanups.forEach((cleanup) => cleanup());
+      setLiveEditor(editor);
+      return () => {
+        setLiveEditor(null);
+        cleanups.forEach((cleanup) => cleanup());
+      };
     },
     [needsInitialLayout, onCreateLayout, attach]
   );
@@ -242,6 +250,7 @@ export function WipCanvas({
         <QuickdrawCanvas store={store} shapeUtils={customShapeUtils} initial={initial} onMount={handleMount}>
           <CanvasUI onReset={handleReset} />
         </QuickdrawCanvas>
+        {liveEditor && <CursorLayer editor={liveEditor} />}
       </div>
     </BrowserChrome>
   );

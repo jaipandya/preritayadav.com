@@ -35,6 +35,9 @@ class SoundManager {
 
   get enabled() { return this._enabled; }
 
+  /** The visitor has clicked, tapped or typed, so the browser allows sound. */
+  get unlocked() { return this.context !== undefined; }
+
   toggle() {
     this._enabled = !this._enabled;
     try {

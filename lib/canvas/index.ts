@@ -18,6 +18,7 @@ export type {
   ResizeInfo,
   ShapeId,
   ShapePartial,
+  ShapePreview,
   ShapeRecord,
   ShapeUpdate,
   ToolId,

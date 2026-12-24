@@ -16,4 +16,10 @@ export const colors = {
   divider: "#e0e0e0",
   /** The hand drawn line above the footer, and between groups of tools. */
   softLine: "#d0d0d0",
+  /** Cursors with a name on them (lib/cursor). White text on each passes AA. */
+  prerita: "#c2410c",
+  you: "#1c5fd4",
+  stakeholder: "#7048e8",
+  sticky: "#ffe98a",
+  coffee: "#b08968",
 } as const;

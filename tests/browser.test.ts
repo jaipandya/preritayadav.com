@@ -12,6 +12,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { BUILD_DONE_KEY } from "../lib/buildFlag";
+import { HIDDEN_KEY, MEMORY_KEY } from "../lib/cursor/memory";
 
 const SITE = process.env.SITE_URL?.replace(/\/$/, "");
 const CHROME =
@@ -150,7 +151,8 @@ describe.skipIf(!SITE)("in Chrome", () => {
   beforeEach(async () => {
     await size(1440, 900, false);
     await open("/robots.txt");
-    await evaluate("localStorage.clear()");
+    // Prerita's cursor stays away, except in its own tests: it draws, talks and makes sounds.
+    await evaluate(`localStorage.clear(); localStorage.setItem("${HIDDEN_KEY}", "1")`);
   });
 
   test.each(["/", "/work", "/about", "/contact", "/work/fitpass-partner-app", "/meta/typography", "/meta/ui-components"])(
@@ -340,6 +342,68 @@ describe.skipIf(!SITE)("in Chrome", () => {
     expect(errors).toEqual([]);
   });
 
+  describe("Prerita's cursor", () => {
+    const HERS = "[...document.querySelectorAll('.pc-cursor')].find((c) => /Prerita/.test(c.textContent))";
+    const press = async (element: string) => {
+      const { x, y } = await center(element);
+      await drag([x, y]);
+    };
+    beforeEach(() => evaluate(`localStorage.removeItem("${HIDDEN_KEY}")`));
+
+    test("comes in, works on the headline without changing the saved canvas, and names the visitor", async () => {
+      await openCanvas("/");
+      const saved = "JSON.stringify(JSON.parse(localStorage['prerita-wip-landing-v5'] ?? 'null')?.document)";
+      const before = await until<string>(`(${saved}) !== undefined && ${saved}`);
+      await until(HERS, 15_000);
+      await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 600, y: 700 });
+      await until("document.querySelector('.pc-you').dataset.shown === 'true'");
+      await until("document.querySelector('.pc-focus')", 12_000);
+      const text = "[...document.querySelectorAll('.cv-shape')].find((s) => /Product Designer/.test(s.textContent)).textContent";
+      const original = await evaluate<string>(text);
+      await until(`${text} !== ${JSON.stringify(original)}`, 8_000);
+      await Bun.sleep(1_000);
+      expect(await evaluate<string>(saved)).toBe(before);
+      // She is typing, but the visitor has not pressed anything yet: no sound, and none downloaded.
+      expect(requests.filter((url) => url.includes("/sounds/"))).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+
+    test("the visitor can send her away, also for the next page, and invite her back", async () => {
+      await openCanvas("/about");
+      await until(HERS, 15_000);
+      await press("document.querySelector('.pc-face')");
+      await until(button("Send her away"));
+      await press(button("Send her away"));
+      await until(`!(${HERS})`);
+      await openCanvas("/contact");
+      await Bun.sleep(6_000);
+      expect(await evaluate(`!(${HERS})`)).toBe(true);
+      await press("document.querySelector('.pc-face')");
+      await press(button("Invite her back"));
+      await until(HERS, 15_000);
+      expect(errors).toEqual([]);
+    });
+
+    test("does not come to the meta pages, or when less motion is asked for", async () => {
+      await openCanvas("/meta/typography");
+      expect(await evaluate("!document.querySelector('.pc-face')")).toBe(true);
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+      try {
+        await openCanvas("/");
+        await Bun.sleep(6_000);
+        expect(await evaluate(`!(${HERS}) && !document.querySelector('.pc-face')`)).toBe(true);
+      } finally {
+        await send("Emulation.setEmulatedMedia", { features: [] });
+      }
+    });
+
+    test("counts a visit once, from page to page", async () => {
+      await openCanvas("/about");
+      await openCanvas("/contact");
+      expect(await until(`JSON.parse(localStorage["${MEMORY_KEY}"]).visits`)).toBe(1);
+    });
+  });
+
   describe("on a touch screen", () => {
     beforeEach(() => size(390, 844, true));
 
@@ -347,6 +411,22 @@ describe.skipIf(!SITE)("in Chrome", () => {
       await openCanvas("/work");
       await tap(await center(CARD));
       await until("location.pathname.startsWith('/work/')");
+    });
+
+    test("Prerita's cursor comes, stays on the canvas, and a tap on it is a high five", async () => {
+      await evaluate(`localStorage.removeItem("${HIDDEN_KEY}")`);
+      await openCanvas("/");
+      const name = "document.querySelector('.pc-cursor b')";
+      await until(name, 15_000);
+      // She moves: tap again if she was just gone.
+      for (let i = 0; i < 12 && !(await evaluate("/high five|yes!|teamwork/.test(document.querySelector('.pc-bubble')?.textContent)")); i++) {
+        await tap(await center(name));
+        await Bun.sleep(1_000);
+      }
+      await until("/high five|yes!|teamwork/.test(document.querySelector('.pc-bubble')?.textContent)", 8_000);
+      expect(await evaluate("location.pathname")).toBe("/");
+      expect(await evaluate("(() => { const r = document.querySelector('.pc-tag').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()")).toBe(true);
+      expect(errors).toEqual([]);
     });
 
     test("a double tap edits text in select", async () => {

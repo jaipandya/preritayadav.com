@@ -444,3 +444,38 @@ describe("saving and Build", () => {
     localStorage.clear();
   });
 });
+
+describe("previews", () => {
+  test("show a shape differently without changing, saving or undoing anything, and give way to the visitor", () => {
+    const { editor, canvas } = setup();
+    editor.createShape({ id: "shape:p" as ShapeId, type: "annotation", x: 100, y: 100, props: { w: 100, h: 40, text: "one" } });
+    editor.clearHistory();
+    const before = JSON.stringify(editor.getSnapshot());
+    let saved = 0;
+    const grabbed: string[] = [];
+    editor.on("document", () => saved++);
+    editor.on("grab", (id: string) => grabbed.push(id));
+
+    editor.setPreview("shape:p" as ShapeId, { dx: 300, props: { text: "two" } });
+    const shape = editor.getShape("shape:p" as ShapeId)!;
+    expect(editor.present(shape)).toMatchObject({ x: 400, props: { text: "two", w: 100 } });
+    expect(editor.present(shape)).toBe(editor.present(shape));
+    expect(shape).toMatchObject({ x: 100, props: { text: "one" } });
+    expect([JSON.stringify(editor.getSnapshot()) === before, editor.canUndo(), saved]).toEqual([true, false, 0]);
+    // Clicks land where it shows.
+    expect(editor.getShapesAtPoint({ x: 450, y: 120 }).length).toBe(1);
+    expect(editor.getShapesAtPoint({ x: 150, y: 120 }).length).toBe(0);
+
+    const press = () => canvas.dispatchEvent(new PointerEvent("pointerdown", { clientX: 450, clientY: 120, bubbles: true, button: 0, pointerId: 1 }));
+    press();
+    expect(grabbed).toEqual([]);
+    editor.setCurrentTool("select");
+    press();
+    expect(grabbed).toEqual(["shape:p"]);
+    expect(editor.getPreview("shape:p" as ShapeId)).toBeNull();
+    editor.setPreview("shape:p" as ShapeId, { hidden: true });
+    expect(editor.getShapesAtPoint({ x: 150, y: 120 }).length).toBe(0);
+    editor.clearPreviews();
+    expect(editor.getShapesAtPoint({ x: 150, y: 120 }).length).toBe(1);
+  });
+});

@@ -16,6 +16,7 @@ import type {
   CanvasPointerEvent,
   ShapeId,
   ShapePartial,
+  ShapePreview,
   ShapeUpdate,
   ToolId,
   Vec,
@@ -23,7 +24,7 @@ import type {
 
 type AnyUtil = ShapeUtil<any>;
 type Listener = (...args: any[]) => void;
-type EditorEventName = "event" | "change" | "camera" | "document";
+type EditorEventName = "event" | "change" | "camera" | "document" | "grab";
 
 export const TOOL_IDS: readonly ToolId[] = ["browse", "select", "draw", "text", "eraser", "hand"];
 
@@ -54,6 +55,7 @@ export class Editor {
   private erasing: ReadonlySet<string> | null = null;
   private hoveredId: ShapeId | null = null;
   private pageMeta: Record<string, unknown>;
+  private readonly previews = new Map<ShapeId, { patch: ShapePreview; base?: AnyShape; shown?: AnyShape }>();
   private destroyed = false;
   private version = 0;
 
@@ -121,7 +123,10 @@ export class Editor {
 
   // ─── Events ────────────────────────────────────────────────
 
-  /** `event`: pointer events on the canvas. `change`: anything shown changed. `camera`: the view moved. */
+  /**
+   * `event`: pointer events on the canvas. `change`: anything shown changed. `camera`: the view moved.
+   * `document`: something to save changed. `grab`: the visitor took hold of a shape that had a preview.
+   */
   on(name: EditorEventName, fn: Listener) {
     if (!this.listeners.has(name)) this.listeners.set(name, new Set());
     this.listeners.get(name)!.add(fn);
@@ -146,6 +151,9 @@ export class Editor {
     const send = (name: CanvasPointerEvent["name"]) => (e: PointerEvent) => {
       if (name === "pointer_down" && this.editingId && !(e.target as Element)?.closest?.("[data-editing]")) {
         this.setEditingShape(null);
+      }
+      if (name === "pointer_down" && this.previews.size && this.tool !== "browse" && this.tool !== "hand") {
+        this.grab(this.getShapesAtPoint(this.screenToPage({ x: e.clientX, y: e.clientY }))[0]?.id);
       }
       if (name === "pointer_move") this.updateHover(e);
       this.emit("event", {
@@ -178,6 +186,50 @@ export class Editor {
       this.hoveredId = next;
       this.emit("change");
     }
+  }
+
+  // ─── Previews ──────────────────────────────────────────────
+
+  /**
+   * Show a custom shape differently without changing it. Nothing is saved, undone or built from a preview.
+   * Null shows the shape as it is again.
+   */
+  setPreview(id: ShapeId, patch: ShapePreview | null) {
+    if (patch) this.previews.set(id, { patch });
+    else if (!this.previews.delete(id)) return this;
+    this.emit("change");
+    return this;
+  }
+
+  getPreview(id: ShapeId): ShapePreview | null {
+    return this.previews.get(id)?.patch ?? null;
+  }
+
+  clearPreviews() {
+    if (this.previews.size) {
+      this.previews.clear();
+      this.emit("change");
+    }
+    return this;
+  }
+
+  /** The shape as it shows on screen, with its preview. The same object until either of them changes. */
+  present(shape: AnyShape): AnyShape {
+    const preview = this.previews.get(shape.id);
+    if (!preview) return shape;
+    if (preview.base !== shape) {
+      const { dx = 0, dy = 0, rot = 0, props } = preview.patch;
+      preview.base = shape;
+      preview.shown = { ...shape, x: shape.x + dx, y: shape.y + dy, rot: shape.rot + rot, props: { ...shape.props, ...props } };
+    }
+    return preview.shown!;
+  }
+
+  /** The visitor takes hold of a shape: it is theirs, so its preview goes. */
+  private grab(id: ShapeId | undefined) {
+    if (!id || !this.previews.has(id)) return;
+    this.setPreview(id, null);
+    this.emit("grab", id);
   }
 
   // ─── Shapes ────────────────────────────────────────────────
@@ -249,7 +301,8 @@ export class Editor {
 
   private hitCustom(shape: AnyShape, x: number, y: number, margin: number) {
     const util = this.utils.get(shape.type);
-    if (!util) return false;
+    if (!util || this.previews.get(shape.id)?.patch.hidden) return false;
+    shape = this.present(shape);
     const geometry = util.getGeometry(shape);
     let local = { x: x - shape.x, y: y - shape.y };
     if (shape.rot) {
@@ -342,6 +395,7 @@ export class Editor {
     }
     const shape = this.getShape(id);
     if (!shape || !this.canEditShape(shape) || this.getEditingShapeId() === id) return this;
+    this.grab(id);
     if (this.tool !== "select") this.setCurrentTool("select");
     this.setEditingShape(null);
     this.engine.setSelection([id]);

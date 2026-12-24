@@ -52,6 +52,16 @@ export type ShapeUpdate = {
   meta?: Record<string, unknown>;
 };
 
+/** A change shown on a shape without changing the shape: Prerita's cursor at work (lib/cursor). Never saved. */
+export type ShapePreview = {
+  /** Moved by this much from where the shape really is. */
+  dx?: number;
+  dy?: number;
+  rot?: number;
+  props?: Record<string, unknown>;
+  hidden?: boolean;
+};
+
 export type Vec = { x: number; y: number };
 export type Camera = { x: number; y: number; z: number };
 export type Box = { x: number; y: number; w: number; h: number };
