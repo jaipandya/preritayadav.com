@@ -200,6 +200,23 @@ describe.skipIf(!SITE)("in Chrome", () => {
     expect(errors).toEqual([]);
   });
 
+  test("the round back button on a case study lines up with the bar at every width", async () => {
+    await evaluate(`localStorage.setItem("${BUILD_DONE_KEY}", "1")`);
+    for (const width of [640, 1024, 1440, 1920]) {
+      await size(width, 900, false);
+      await open("/rendered/work/fitpass-partner-app");
+      await evaluate("window.scrollTo(0, 600)");
+      await until("(() => { const b = document.querySelector('.r-float-back[data-visible=true]'); return b && b.getAnimations().length === 0; })()");
+      const [gap, offCentre, left] = await evaluate<number[]>(`(() => {
+        const [back, bar] = [".r-float-back", ".r-bar"].map((s) => document.querySelector(s).getBoundingClientRect());
+        return [bar.left - back.right, back.top + back.height / 2 - (bar.top + bar.height / 2), back.left];
+      })()`);
+      expect(gap).toBeCloseTo(12, 0);
+      expect(offCentre).toBeCloseTo(0, 0);
+      expect(left).toBeGreaterThanOrEqual(0);
+    }
+  });
+
   test("an unknown address shows the 404 canvas with that address in the frame", async () => {
     await openCanvas("/nope");
     await until("document.body.innerText.includes('preritayadav.com/nope')");
