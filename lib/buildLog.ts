@@ -51,7 +51,7 @@ const PAGES: Record<Exclude<Page, "caseStudy">, { name: string; steps: Step[] }>
   about: {
     name: "the about page",
     steps: [
-      ["line drawing", "a watercolor portrait"],
+      ["pencil drawings", "a watercolor portrait"],
       ["your story", "one column of plain text"],
       ["last line of it", "larger, to close the page"],
       ["button at the end", "a link to the contact page"],

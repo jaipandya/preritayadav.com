@@ -167,6 +167,33 @@ describe.skipIf(!SITE)("in Chrome", () => {
     }
   );
 
+  test("the pencil drawings load, move with the select tool, and open their case study", async () => {
+    const drawings = "[...document.querySelectorAll('.cv-shape img[src*=\"/drawings/\"]')]";
+    for (const [path, least] of [["/about", 1], ["/work", 2], ["/", 2]] as const) {
+      await openCanvas(path);
+      await until(`${drawings}.filter((i) => i.complete && i.naturalWidth > 0).length >= ${least}`);
+    }
+    const spot = () => evaluate<{ x: number; y: number }>(`(({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2 }))(${drawings}[0].getBoundingClientRect())`);
+    const before = await spot();
+    // Saving waits half a second after a change.
+    const saved = `localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith("prerita-wip-landing")))`;
+    await until(`!!${saved}`);
+    await evaluate(`window.savedBefore = ${saved}`);
+    await key("v");
+    await drag([before.x, before.y], [before.x - 40, before.y + 30]);
+    const after = await spot();
+    expect([Math.round(after.x - before.x), Math.round(after.y - before.y)]).toEqual([-40, 30]);
+    await until(`${saved} !== window.savedBefore`);
+    // The moved drawing is still there after a visit, and the page is back in browse mode.
+    await openCanvas("/");
+    await until(`${drawings}.some((i) => i.src.includes("desk") && i.naturalWidth > 0)`);
+    expect(Math.round((await spot()).x - before.x)).toBe(-40);
+    const card = await center(`${drawings}.find((i) => i.src.includes("fitpass"))`);
+    await drag([card.x, card.y]);
+    await until("location.pathname === '/work/fitpass-partner-app'");
+    expect(errors).toEqual([]);
+  });
+
   test("/rendered shows its content without errors", async () => {
     await open("/rendered");
     expect(await evaluate<string>("document.querySelector('main').textContent")).toContain("Prerita");

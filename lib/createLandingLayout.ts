@@ -80,7 +80,7 @@ export function createLandingLayout(editor: Editor) {
     ),
   });
 
-  // Hero illustration — girl working on MacBook with nature background
+  // Prerita at her desk (lib/drawings.ts)
   editor.createShape({
     type: "hand-drawn-illustration",
     x: CANVAS_W - 220,

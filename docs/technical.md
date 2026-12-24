@@ -90,6 +90,8 @@ All custom shapes live in `components/shapes/` and are registered in `lib/shapes
 | `BrowserFrameShapeUtil.tsx` | Mini browser-window frame as a canvas shape |
 | `CanvasImageShapeUtil.tsx` | Case study screenshot, loaded in a size close to its on-screen size |
 
+The pencil drawings (Prerita, the projects, outside work, the about page) are images in `public/drawings`, listed in `lib/drawings.ts` and shown by `components/shapes/Drawing.tsx`. They are see-through, so they can lie on top of other things. To replace one with a scan or photo of a drawing on white paper: `bun scripts/prepare-drawing.ts <file> <name>`. A new project needs a drawing named after its `illustrationType` (`tests/drawings.test.ts` checks it).
+
 Shared behaviour across shapes is centralised in `lib/useShapeInteraction.ts`:
 - **`useShapeHover(editor, shapeId, enabled?)`** — tracks hover/press state from the editor's pointer events (`editor.on("event")`), active only in browse mode so shapes don't react when drawing tools are selected.
 - **`useFocusOnEdit(isEditing, ref)`** — auto-focuses and selects an input/textarea when editing begins.

@@ -26,6 +26,8 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
 /fonts/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/drawings/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
 /logos/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
 /sounds/*

@@ -44,6 +44,7 @@ Always check for existing shared hooks, helpers, and components before writing n
 - **Page layouts**: `src/layouts/Sketch.astro` gives every canvas page its accessible nav, sr-only semantic HTML article and canvas. `src/layouts/Rendered.astro` does the same for rendered pages. Both use `Base.astro` (head, SEO tags). Use them for any new page instead of assembling the pieces manually.
 - **React on a page**: a page's React part is an island (`components/canvas/pages/*Canvas.tsx`, `components/rendered/pages/*Page.tsx`). Wrap its root in `components/ui/Island.tsx`, and use `usePathname` and `navigate` from `lib/navigation.ts`.
 - **Colours**: the sketch site takes its colours from `lib/colors.ts`, the rendered site from the `--r-*` variables. Do not type a colour value in a component.
+- **Drawings**: the pencil drawings are listed in `lib/drawings.ts` and shown with `components/shapes/Drawing.tsx`. A new project needs one in the same hand (soft pencil with a little burnt orange, on white). Add it with `bun scripts/prepare-drawing.ts <file> <name>`.
 - **Images**: use `components/ui/Img.tsx` for `<img>`. It picks a size made by `scripts/generate-images.ts`.
 
 ### Single source of truth for page content
