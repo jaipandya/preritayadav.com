@@ -440,7 +440,7 @@ const superTeacher: WorkItem = {
     "This was a project for our 10kdesigners cohort. We weren’t working at Toppr at the time, so there are no product results to share.\n\nWe presented the case study and our solution, went through an interview, and got the job at Toppr.",
   learningsTitle: "Looking back",
   learnings:
-    "Our first flow wasn’t our last. The biggest change was realising that teachers keep switching between the batch and the individual student, and most of our iterations were about letting them do that without getting lost.",
+    "This was the first real project I got to work on.\n\nIt took me through the whole process for the first time: talking to teachers, mapping their workflows, having my assumptions questioned in a review, and watching someone use what we’d designed. Our first flow wasn’t our last, and that taught me to treat early ideas as a starting point.",
   showAtAGlance: true,
   atAGlanceImages: [
     {
@@ -472,7 +472,7 @@ const superTeacher: WorkItem = {
       height: 825,
     },
   ],
-  layoutVersion: 11,
+  layoutVersion: 12,
   featured: false,
   archived: true,
   layoutFormat: "story",
