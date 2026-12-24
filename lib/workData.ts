@@ -433,7 +433,7 @@ const superTeacher: WorkItem = {
     {
       title: "Testing",
       body:
-        "We then tested the prototype with one of the teachers we’d interviewed, using five real tasks: create a batch and set its fees, add bank details, send a reminder, restrict a student’s access and issue a refund. They were able to finish the tasks.",
+        "We then tested the prototype with one of the teachers we’d interviewed, using five real tasks: create a batch and set its fees, add bank details, send a reminder, restrict a student’s access and issue a refund. They were able to finish all five tasks.",
     },
   ],
   outcome:
@@ -472,7 +472,7 @@ const superTeacher: WorkItem = {
       height: 825,
     },
   ],
-  layoutVersion: 10,
+  layoutVersion: 11,
   featured: false,
   archived: true,
   layoutFormat: "story",
