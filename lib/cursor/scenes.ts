@@ -1,10 +1,13 @@
-/** The main scenes: one a visit, in this order. Each ends with everything as the visitor left it. */
+/**
+ * The main scenes: one a visit, in this order. Each ends with everything as the visitor left it. Browsers remember them by
+ * id, so an id is not changed or used again. There is no 02 any more.
+ */
 import { headlines, lines } from "@/lib/cursorContent";
 import { colors } from "@/lib/colors";
 import { contactEmail } from "@/lib/contactContent";
 import type { Director } from "./director";
-import { circle, longestPause } from "./motion";
-import { readMemory, remember } from "./memory";
+import { circle } from "./motion";
+import { readMemory } from "./memory";
 import type { Act } from "./types";
 
 const HEADLINE = "hero-sub";
@@ -16,58 +19,12 @@ const freeSpot = (d: Director) => {
   return { x: x + 190, y: y - 30 };
 };
 
-/** Whether a link gets someone in touch with her. */
-export const isContact = (href: string) => href === "/contact" || href.startsWith("mailto:");
-
-async function userTest(d: Director) {
-  const { test } = lines;
-  await d.say(test.hello);
-  const answer = await d.ask(test.ask, [{ id: "yes", label: test.yes }, { id: "no", label: test.no }]);
-  if (answer !== "yes") {
-    if (answer === "no") await d.say(test.declined);
-    return d.hush();
-  }
-  await d.say(d.touch ? test.taskTouch : test.task, 0);
-  const { samples, href, ms } = await d.watch(40_000, { links: true });
-  await d.say(href === null ? test.timeout : isContact(href) ? test.right(ms) : test.wrong);
-  // Nothing was pressed, so there is nothing to show or to fix.
-  if (href === null) return d.hush();
-
-  // Show the visitor their own path, then where they were not sure.
-  const step = Math.max(1, Math.floor(samples.length / 60));
-  const path = samples.filter((_, i) => i % step === 0);
-  if (path.length > (d.touch ? 1 : 3)) {
-    await d.say(test.path, 0);
-    await d.draw([path], { color: colors.you, dashed: true, pace: 1.6 });
-  }
-  // The first moments go into reading the question.
-  const pause = d.touch ? null : longestPause(samples.filter((s) => s.at > 1_500));
-  // Taps do not show where someone hesitated, only how long it took.
-  const slow = d.touch && ms > 9_000;
-  remember((m) => ({ test: { visit: m.visits, paused: !!pause || slow } }));
-  if (pause) {
-    await d.draw([circle(pause.point.x, pause.point.y, 30, 24)], { color: colors.prerita });
-    await d.say(test.paused(pause.ms));
-  } else await d.say(slow ? test.slow(ms) : test.smooth);
-  d.hush();
-
-  if (d.has(CTA) && d.sees(CTA)) {
-    await d.openText(CTA, "label", true);
-    d.change(CTA, { props: { w: 176 } });
-    await d.type(CTA, test.fix, "label");
-    d.closeText();
-    await d.say(test.fixed);
-    await d.think(1200);
-  }
-  d.hush();
-}
-
 export const scenes: Act[] = [
   {
     id: "scene-01-headline",
     kind: "scene",
-    title: "Stuck on the headline, then borrows the visitor as a test user",
-    brief: "Rewrite the line under your name a few times, the way you really would. End with the text as it was. Stop there: the user test after it runs by itself.",
+    title: "Stuck on the headline",
+    brief: "Rewrite the line under your name a few times, the way you really would. End with the text as it was.",
     pages: ["home"],
     anchor: HEADLINE,
     async perform(d) {
@@ -82,38 +39,6 @@ export const scenes: Act[] = [
       await d.think(1500);
       await d.undo();
       await d.think(300);
-    },
-    after: userTest,
-  },
-  {
-    id: "scene-02-back",
-    kind: "scene",
-    title: "Remembers the visitor and shows the fix",
-    brief: "Change the label of the first button to something clearer and make it a little wider. Look at it. Stop there: the question comes by itself.",
-    pages: ["home"],
-    anchor: CTA,
-    async perform(d) {
-      const { test, visits } = readMemory();
-      // Only what really happened: a finished test in an earlier visit.
-      const earlier = test && test.visit < visits ? test : null;
-      await d.say(earlier?.paused ? lines.back.fixed : earlier ? lines.back.tested : lines.back.plain);
-      d.hush();
-      await d.openText(CTA, "label", true);
-      d.change(CTA, { props: { w: 176 } });
-      await d.type(CTA, lines.back.label, "label");
-      d.closeText();
-      await d.to(CTA, { fx: 1.15, fy: 1.5 });
-      await d.think(900);
-    },
-    async after(d) {
-      const answer = await d.ask(lines.back.ask, [{ id: "yes", label: lines.back.yes }, { id: "no", label: lines.back.no }]);
-      if (answer === "yes") await d.say(lines.back.onYes);
-      if (answer === "no") {
-        await d.say(lines.back.onNo);
-        d.hush();
-        await d.undo();
-      }
-      d.hush();
     },
   },
   {

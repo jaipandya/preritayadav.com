@@ -43,7 +43,7 @@ export const TABLE: Record<State, Record<Event, Next>> = {
   reacting: { allow: "-", forbid: "off", arrive: "-", arrived: "-", perform: "-", performed: "-", react: "-", reacted: "back", ask: "-", answered: "-", watch: "-", watched: "-", takeover: "resting", reset: "resting", leave: "-", left: "-" },
   // Waiting for an answer. No answer in time counts as an answer.
   asking: { allow: "-", forbid: "off", arrive: "-", arrived: "-", perform: "-", performed: "-", react: "-", reacted: "-", ask: "-", answered: "performing", watch: "-", watched: "-", takeover: "resting", reset: "resting", leave: "-", left: "-" },
-  // The visitor is her test user, or has the pen. Running out of time ends it too.
+  // The visitor has the pen, or a turn in a game. Running out of time ends it too.
   watching: { allow: "-", forbid: "off", arrive: "-", arrived: "-", perform: "-", performed: "-", react: "-", reacted: "-", ask: "-", answered: "-", watch: "-", watched: "performing", takeover: "resting", reset: "resting", leave: "-", left: "-" },
   leaving: { allow: "-", forbid: "off", arrive: "-", arrived: "-", perform: "-", performed: "-", react: "-", reacted: "-", ask: "-", answered: "-", watch: "-", watched: "-", takeover: "-", reset: "-", leave: "-", left: "away" },
 };

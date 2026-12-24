@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { EVENTS, Machine, STATES, TABLE, chart, type Event, type State } from "../lib/cursor/machine";
-import { BACKSPACE, circle, longestPause, planMove, planStroke, planTyping, randomFrom } from "../lib/cursor/motion";
+import { BACKSPACE, circle, planMove, planStroke, planTyping, randomFrom } from "../lib/cursor/motion";
 import { placeTag } from "../lib/cursor/place";
 import { placeSheet } from "../lib/cursor/board";
 import { chooseMove, emptyBoard, isFull, other, readDrawing, winningLine, winningMove, type Cells, type Letter } from "../lib/cursor/ticTacToe";
@@ -100,14 +100,6 @@ describe("hand", () => {
     const points = planStroke(line, randomFrom(1));
     expect(points.at(-1)).toEqual(line.at(-1)!);
     expect(points.length).toBeGreaterThan(line.length);
-  });
-
-  test("finds where the visitor stopped", () => {
-    const moving = Array.from({ length: 20 }, (_, i) => ({ x: i * 60, y: 0, at: i * 50 }));
-    expect(longestPause(moving)).toBeNull();
-    const stopped = [...moving, ...Array.from({ length: 30 }, (_, i) => ({ x: 1300, y: 4, at: 1000 + i * 50 }))];
-    expect(longestPause(stopped)).toEqual({ point: { x: 1300, y: 4 }, ms: 1450 });
-    expect(longestPause([])).toBeNull();
   });
 });
 
@@ -275,7 +267,7 @@ describe("memory", () => {
     expect(parseMemory('{"games":{"you":2,"her":1,"draw":0}}')).toMatchObject({ letters: { you: 2, her: 1, draw: 0 }, dots: { you: 0, her: 0, draw: 0 } });
   });
 
-  test("ten visits show ten different scenes, and after that the one seen longest ago", () => {
+  test("nine visits show nine different scenes, and after that the one seen longest ago", () => {
     let seen: string[] = [];
     const ids = scenes.map((s) => s.id);
     const shown = Array.from({ length: 12 }, () => {
@@ -283,9 +275,9 @@ describe("memory", () => {
       seen = [...seen.filter((s) => s !== id), id];
       return id;
     });
-    expect(ids.length).toBe(10);
-    expect(shown.slice(0, 10)).toEqual(ids);
-    expect(shown.slice(10)).toEqual(ids.slice(0, 2));
+    expect(ids.length).toBe(9);
+    expect(shown.slice(0, 9)).toEqual(ids);
+    expect(shown.slice(9)).toEqual(ids.slice(0, 3));
   });
 
   test("no small moment comes back before all were seen", () => {

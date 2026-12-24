@@ -6,7 +6,7 @@ It is a performance, not a live person. The menu behind her face in the corner h
 
 ## Rules
 
-- **Her work is never saved.** What she changes is a preview on top of the shape (`Editor.setPreview`). The store, undo, the saved canvas and Build do not see it. The exceptions are what the visitor chooses, or had before: the headline in scene 5, "Keep it like this" after a rampage, and shapes she brings back. Those are normal changes, one undo step each.
+- **Her work is never saved.** What she changes is a preview on top of the shape (`Editor.setPreview`). The store, undo, the saved canvas and Build do not see it. The exceptions are what the visitor chooses, or had before: the headline in `scene-05-vote`, "Keep it like this" after a rampage, and shapes she brings back. Those are normal changes, one undo step each.
 - **Shapes belong to the visitor.** When they take hold of a shape she is working on, she lets go.
 - **She is an extra.** If anything in her code fails, she disappears and the canvas goes on.
 - **No timers in what she does.** Every step waits for animation frames (`Director.frame`), so all of it can be paused and cut short at any moment.
@@ -121,10 +121,9 @@ She puts a sheet of paper on the page, where it covers the least, and the visito
 | What she needs is not on the page, or off screen | The act is not chosen | `Show.fits`, `Show.shows` |
 | Visitor scrolls away from her | Her name stays at the edge of the canvas. Pressing it goes to her | `CursorLayer` |
 | No answer to a question, or "not now" | She goes on without it | `Director.ask` |
-| A link is pressed in the user test | It is the answer, and the page stays | `lib/cursor/links.ts` |
 | Going to another page in the middle of an act | It ends. A scene counts as seen after 8 seconds | `Show.act` |
 | `/meta`, `/blog`, 404, `/rendered` | She does not come | `pageKind` |
-| Touch screens | No "You" tag, because a finger is only there while it taps. A tap on her is a high five. In the user test she looks at the taps and the time | `YouTag`, `Show.touchHer`, `Director.tap` |
+| Touch screens | No "You" tag, because a finger is only there while it taps. A tap on her is a high five. | `YouTag`, `Show.touchHer` |
 | Phones | Notes are larger, a "pixel" is three, and she does three things a stay, not four | `isSmall` |
 | Any screen, also a phone on its side | What she says is moved until all of it is on the canvas, clear of the toolbar | `lib/cursor/place.ts` |
 | The phone turns, zooms or scrolls in the middle of something | Everything is measured from the page at every frame, so she goes on | `CursorLayer` |
@@ -133,7 +132,7 @@ She puts a sheet of paper on the page, where it covers the least, and the visito
 | Two tabs | They share one memory, and the hidden one stands still | `lib/cursor/memory.ts` |
 | Storage blocked or unreadable | Counts as a first visit | `parseMemory` |
 | A recording is missing or does not load | The written version plays | `lib/cursor/takes.ts` |
-| Eleventh visit and later | The scene seen longest ago | `nextInOrder` |
+| Tenth visit and later | The scene seen longest ago | `nextInOrder` |
 
 ## Visits
 
@@ -141,8 +140,8 @@ A visit ends after 30 minutes without the visitor. Each visit shows one new scen
 
 ## Rehearsing and recording
 
-Run `bun dev` and open `/?rehearse`. The panel plays any act, opens the site as visit 1 to 11, and records. It is not in the built site.
+Run `bun dev` and open `/?rehearse`. The panel plays any act, opens the site as visit 1 to 10, and records. It is not in the built site.
 
-To record: press Record next to an act, wait for the countdown, and work with the normal tools. Press `/` to say something, like the cursor chat in Figma. Stop, watch it, save it. The recording lands in `lib/cursor/takes/<act>.json` and plays instead of the written version from then on. The canvas goes back to how it was. Questions and user tests after an act always run by themselves.
+To record: press Record next to an act, wait for the countdown, and work with the normal tools. Press `/` to say something, like the cursor chat in Figma. Stop, watch it, save it. The recording lands in `lib/cursor/takes/<act>.json` and plays instead of the written version from then on. The canvas goes back to how it was. Questions after an act always run by themselves.
 
 Positions are measured from a shape, so recordings survive small layout changes. Record an act again when its shape is redesigned.
