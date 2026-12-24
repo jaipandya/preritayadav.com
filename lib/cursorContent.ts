@@ -15,11 +15,20 @@ export const presence = {
   you: "You",
   guest: "Stakeholder",
   menuLabel: "About this cursor",
-  /** While any of what she does is not her own recording. */
-  aboutScripted: "This is a performance, not a live person. It shows how Prerita works.",
-  /** While she plays back a recording. */
-  aboutRecorded: "Really me, recorded while working on this page. Not live.",
-  privacy: "What you do here stays in your browser.",
+  /** What this cursor is, in the menu. A wink, not a disclaimer, but never as if Prerita were here live. */
+  about: {
+    /** Another one each visit. */
+    here: [
+      "The cursor is hers. The hand is out for chai.",
+      "She taught this cursor everything she knows. It still moves things by one pixel.",
+      "Her cursor works late so she doesn't have to.",
+    ],
+    playing: "Her cursor plays for fun. It also keeps score.",
+    away: "Her cursor stepped out. The best ideas come on walks.",
+    sentAway: "You asked for white space. Her cursor respects that.",
+    /** While a recording by Prerita plays. */
+    recorded: "Her own hand, from an earlier afternoon.",
+  },
   follow: "Follow her",
   unfollow: "Stop following",
   hide: "Send her away",

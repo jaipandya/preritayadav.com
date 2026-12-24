@@ -2,7 +2,7 @@
 
 A second cursor on the sketch pages, named Prerita, that works on the canvas while someone visits: it tries headlines, moves cards, draws, asks for help and answers what the visitor does. The visitor's own cursor is named "You".
 
-It is a performance, not a live person, and the menu behind her face in the corner says so (`components/cursor/Face.tsx`). Nothing the visitor does leaves their browser. Every line she says is in `lib/cursorContent.ts`, a stand-in until Prerita has made it hers.
+It is a performance, not a live person. The menu behind her face in the corner hints at that in one line that fits what she is doing (`presence.about`): with a wink, but never as if she were here live. Nothing the visitor does leaves their browser. Every line she says is in `lib/cursorContent.ts`, a stand-in until Prerita has made it hers.
 
 ## Rules
 

@@ -1,9 +1,19 @@
 import { useCallback, useRef, useState } from "react";
 import { colors } from "@/lib/colors";
 import { lines, presence } from "@/lib/cursorContent";
+import { readMemory } from "@/lib/cursor/memory";
 import type { Show } from "@/lib/cursor/show";
 import { useDismiss } from "@/lib/useDismiss";
 import { Face } from "./Face";
+
+function about(show: Show): string {
+  const { here, playing, away, sentAway, recorded } = presence.about;
+  const { stage } = show.director;
+  if (show.machine.state === "off") return sentAway;
+  if (stage.board) return playing;
+  if (!stage.visible) return away;
+  return show.recorded ? recorded : here[readMemory().visits % here.length];
+}
 
 /** Her face in the corner, like in a design tool. Opens what this is, and how to follow her or send her away. */
 export function Presence({ show }: { show: Show }) {
@@ -26,8 +36,8 @@ export function Presence({ show }: { show: Show }) {
       </button>
       {open && (
         <div className="pc-menu">
-          <p><b>{presence.name}</b> {status}</p>
-          <p>{show.recorded ? presence.aboutRecorded : presence.aboutScripted} {presence.privacy}</p>
+          <p><b>{presence.name}</b></p>
+          <p>{about(show)}</p>
           <div>
             {stage.board ? (
               <button type="button" onClick={act(() => show.stopGame())}>{lines.game.stop}</button>
