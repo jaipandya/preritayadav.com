@@ -9,7 +9,6 @@ import type { AnyShape, CanvasPointerEvent, Editor, ShapeId } from "@/lib/canvas
 import { answerActs, answers, answersTo, whatChanged } from "./answers";
 import { Director, Missing, Stopped } from "./director";
 import { offerGame, startGame, type Game } from "./game";
-import { setLinkTaker } from "./links";
 import { Machine, type State } from "./machine";
 import { arriveAt, isHidden, nextByChance, nextInOrder, readMemory, remember, see, setHidden } from "./memory";
 import { moments } from "./moments";
@@ -85,8 +84,6 @@ export class Show {
     this.director.onCommit = observer.skip;
     this.cleanups.push(observer.stop);
     this.listen();
-    setLinkTaker((href) => this.director.takeLink(href));
-    this.cleanups.push(() => setLinkTaker(null));
 
     if (this.kind) arriveAt(Date.now());
     this.updateAllowed();
@@ -171,9 +168,9 @@ export class Show {
 
   private listen() {
     const { editor, director } = this;
-    const on = <K extends keyof WindowEventMap>(name: K, fn: (e: WindowEventMap[K]) => void, target: EventTarget = window, capture = false) => {
-      target.addEventListener(name, fn as EventListener, { capture, passive: !capture });
-      this.cleanups.push(() => target.removeEventListener(name, fn as EventListener, { capture }));
+    const on = <K extends keyof WindowEventMap>(name: K, fn: (e: WindowEventMap[K]) => void, target: EventTarget = window) => {
+      target.addEventListener(name, fn as EventListener, { passive: true });
+      this.cleanups.push(() => target.removeEventListener(name, fn as EventListener));
     };
 
     this.cleanups.push(
@@ -191,10 +188,6 @@ export class Show {
         this.cutShort("takeover");
       })
     );
-    on("pointerdown", (e) => {
-      director.touch = e.pointerType !== "mouse";
-      if (director.touch && editor.getContainer().contains(e.target as Node)) director.tap(editor.screenToPage({ x: e.clientX, y: e.clientY }));
-    }, window, true);
     // Let go outside the canvas.
     on("pointerup", () => (this.pressed = false));
     on("pointercancel", () => (this.pressed = false));
@@ -209,18 +202,6 @@ export class Show {
       if (director.stage.following) this.follow(false);
     });
     on("pointerleave", () => (director.visitor = null), editor.getContainer());
-    // Links outside the canvas (the menu, the footer) count in a user test too.
-    on(
-      "click",
-      (e) => {
-        const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
-        if (!link || link.closest("[data-cursor-ui]") || !director.takeLink(link.getAttribute("href")!)) return;
-        e.preventDefault();
-        e.stopPropagation();
-      },
-      window,
-      true
-    );
 
     const onVisibility = () => {
       if (document.hidden) this.hiddenAt = performance.now();

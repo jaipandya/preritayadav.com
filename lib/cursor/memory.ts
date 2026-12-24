@@ -16,8 +16,6 @@ export type Memory = {
   sceneVisit: number;
   /** Ids of everything seen, oldest first. Seen again means moved to the end. */
   seen: string[];
-  /** The visitor finished a user test. `paused`: she saw them hesitate. */
-  test?: { visit: number; paused: boolean };
   /** The visitor moved something in an earlier visit. */
   movedVisit?: number;
   /** Tic tac toe, and dots and boxes: who won how often. */
@@ -45,7 +43,6 @@ export function parseMemory(raw: string | null): Memory {
       // Called `games` when there was only one.
       letters: score(m.letters ?? (m as { games?: Partial<Score> }).games),
       dots: score(m.dots),
-      ...(m.test && typeof m.test === "object" ? { test: { visit: count(m.test.visit), paused: m.test.paused === true } } : {}),
       ...(m.movedVisit ? { movedVisit: count(m.movedVisit) } : {}),
     };
   } catch {

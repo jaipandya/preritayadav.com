@@ -47,8 +47,6 @@ export const headlines = {
   untouched: headline,
 };
 
-const seconds = (ms: number) => (ms < 1500 ? "one second" : `${Math.round(ms / 1000)} seconds`);
-
 export const lines = {
   /** The visitor changed what she was working on, or a lot of the page (lib/cursor/answers.ts). */
   answers: {
@@ -80,35 +78,6 @@ export const lines = {
     moved: ["ok, new hierarchy. I can work with that", "aligned with nothing. I kind of like it", "you have opinions about spacing. good"],
     resized: ["that changes what people see first. sure?", "bigger is a decision too", "ok. scale does the talking now"],
     rewrote: ["clearer than mine. keeping it", "you cut my words. that's my job", "good copy is half the design. thanks"],
-  },
-  test: {
-    hello: "oh hi. didn't see you there",
-    ask: "can I borrow you for a sec?",
-    yes: "Sure",
-    no: "Not now",
-    declined: "fair. carry on, I'm just moving things around",
-    task: "pretend you want to hire me. where would you click?",
-    taskTouch: "pretend you want to hire me. where would you tap?",
-    right: (ms: number) => `there! ${seconds(ms)}. noted`,
-    wrong: "interesting. not where I expected. noted",
-    timeout: "no click at all. that's a finding too",
-    path: "so this was you",
-    paused: (ms: number) => `you stopped here for ${seconds(ms)}. that's on me, not you`,
-    slow: (ms: number) => `took you ${seconds(ms)} to find. that's on me, not you`,
-    smooth: "didn't even hesitate. I'm keeping this one",
-    fix: "Hire me? Let's talk",
-    fixed: "better. thanks, that helped",
-  },
-  back: {
-    fixed: "you're back! I fixed the thing you got stuck on",
-    tested: "you're back! I kept thinking about your test",
-    plain: "you're back! still not finished, as you can see",
-    label: "Hire me? Let's talk",
-    ask: "clearer?",
-    yes: "Clearer",
-    no: "Worse",
-    onYes: "good. it stays on the maybe pile",
-    onNo: "honest. I like you. back it goes",
   },
   cards: { start: "what if these were the other way round", hate: "no", more: "no no no", done: "ok. it was right the first time" },
   chai: { note: "chai, back in 5", back: "ok. chai secured", done: "where was I" },
