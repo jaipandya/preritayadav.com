@@ -21,5 +21,8 @@ export const colors = {
   you: "#1c5fd4",
   stakeholder: "#7048e8",
   sticky: "#ffe98a",
+  /** Her face in the corner. */
+  hair: "#4a4644",
+  skin: "#f6ece4",
   coffee: "#b08968",
 } as const;

@@ -18,9 +18,11 @@ export type Memory = {
   test?: { visit: number; paused: boolean };
   /** The visitor moved something in an earlier visit. */
   movedVisit?: number;
+  /** Tic tac toe: who won how often. */
+  games: { you: number; her: number; draw: number };
 };
 
-const EMPTY: Memory = { visits: 0, lastAt: 0, sceneVisit: 0, seen: [] };
+const EMPTY: Memory = { visits: 0, lastAt: 0, sceneVisit: 0, seen: [], games: { you: 0, her: 0, draw: 0 } };
 let fallback: Memory = EMPTY;
 
 const count = (n: unknown) => (typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : 0);
@@ -35,6 +37,7 @@ export function parseMemory(raw: string | null): Memory {
       lastAt: count(m.lastAt),
       sceneVisit: count(m.sceneVisit),
       seen: Array.isArray(m.seen) ? m.seen.filter((id) => typeof id === "string") : [],
+      games: { you: count(m.games?.you), her: count(m.games?.her), draw: count(m.games?.draw) },
       ...(m.test && typeof m.test === "object" ? { test: { visit: count(m.test.visit), paused: m.test.paused === true } } : {}),
       ...(m.movedVisit ? { movedVisit: count(m.movedVisit) } : {}),
     };

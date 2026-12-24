@@ -7,6 +7,9 @@ import type { Act, Trigger } from "./types";
 
 const TRIGGERS: Array<{ trigger: Trigger; title: string; brief: string }> = [
   { trigger: "moved", title: "The visitor moved something", brief: "Someone just moved a thing at the cross. Come over and react." },
+  { trigger: "resized", title: "The visitor resized something", brief: "Someone just made a thing at the cross larger or smaller. React." },
+  { trigger: "wrote", title: "The visitor wrote something", brief: "Someone just wrote something of their own at the cross. React." },
+  { trigger: "undid", title: "The visitor brought something back", brief: "Someone deleted a thing at the cross and undid it. React." },
   { trigger: "drew", title: "The visitor drew something", brief: "Someone just drew something at the cross. Come over and react." },
   { trigger: "deleted", title: "The visitor deleted something", brief: "Someone just deleted your work at the cross. React." },
   { trigger: "edited", title: "The visitor changed a text", brief: "Someone just rewrote your words at the cross. React." },

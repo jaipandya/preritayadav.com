@@ -270,6 +270,12 @@ export class Editor {
     return this;
   }
 
+  /** Put back shapes that were deleted, as they were. One undo step. */
+  putShapes(shapes: AnyShape[]) {
+    this.run(() => shapes.forEach((shape) => !this.store.has(shape.id) && this.store.put(shape as any)));
+    return this;
+  }
+
   deleteShapes(ids: Iterable<ShapeId>) {
     this.store.remove([...ids]);
     return this;

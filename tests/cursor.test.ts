@@ -4,10 +4,14 @@ import { readFileSync } from "node:fs";
 import { EVENTS, Machine, STATES, TABLE, chart, type Event, type State } from "../lib/cursor/machine";
 import { BACKSPACE, circle, longestPause, planMove, planStroke, planTyping, randomFrom } from "../lib/cursor/motion";
 import { placeTag } from "../lib/cursor/place";
+import { placeSheet } from "../lib/cursor/board";
+import { chooseMove, emptyBoard, isFull, other, readDrawing, winningLine, winningMove, type Cells, type Letter } from "../lib/cursor/ticTacToe";
 import { nextByChance, nextInOrder, parseMemory } from "../lib/cursor/memory";
 import { compare } from "../lib/cursor/observer";
 import { difference } from "../lib/cursor/recorder";
 import { scenes } from "../lib/cursor/scenes";
+import { offerGame } from "../lib/cursor/game";
+import { ANSWERS, DID, answers, answersChart, answersTo, whatChanged } from "../lib/cursor/answers";
 import { moments } from "../lib/cursor/moments";
 import { reactions } from "../lib/cursor/reactions";
 import { pageKind } from "../lib/cursor/types";
@@ -121,6 +125,83 @@ test("what she says is always on the canvas in full, on every screen", () => {
   }
 });
 
+describe("tic tac toe", () => {
+  const origin = { x: 200, y: 100 };
+  const size = 240;
+  /** Draws in a square like a hand: off the middle, not straight, and not the same twice. */
+  const hand = (cell: number, seed: number) => {
+    const random = randomFrom(seed);
+    const off = () => (random() - 0.5) * 12;
+    const c = { x: origin.x + ((cell % 3) + 0.5) * 80 + off(), y: origin.y + (Math.floor(cell / 3) + 0.5) * 80 + off() };
+    const r = 16 + random() * 18;
+    const line = (ax: number, ay: number, bx: number, by: number) => planStroke([{ x: c.x + ax * r + off() / 3, y: c.y + ay * r + off() / 3 }, { x: c.x + bx * r + off() / 3, y: c.y + by * r + off() / 3 }], random);
+    return {
+      x: [line(-1, -1, 1, 1), line(1, -1, -1, 1)],
+      // Without lifting the pencil.
+      loopX: [[...line(-1, -1, 1, 1), ...line(1, 1, 1, -1), ...line(1, -1, -1, 1)]],
+      o: [planStroke(circle(c.x, c.y, r, r * (0.8 + random() * 0.4)), random)],
+      line: [line(-1, -1, 1, 1)],
+      flat: [line(-1, 0, 1, 0)],
+      dot: [[c, { x: c.x + 1, y: c.y }]],
+    };
+  };
+
+  test("reads an X, an O, half an X and a tap in the right square, however shaky", () => {
+    for (let seed = 1; seed <= 900; seed++) {
+      const cell = seed % 9;
+      const drawn = hand(cell, seed);
+      const read = (strokes: { x: number; y: number }[][]) => readDrawing(strokes, origin, size);
+      expect(read(drawn.x)).toEqual({ cell, letter: "x", dot: false });
+      expect(read(drawn.loopX)).toEqual({ cell, letter: "x", dot: false });
+      expect(read(drawn.o)).toEqual({ cell, letter: "o", dot: false });
+      expect(read(drawn.line)).toEqual({ cell, letter: null, dot: false });
+      expect(read(drawn.flat)).toEqual({ cell, letter: null, dot: false });
+      expect(read(drawn.dot)).toEqual({ cell, letter: null, dot: true });
+    }
+  });
+
+  test("asks again when a drawing does not say which square", () => {
+    expect(readDrawing([], origin, size)).toBeNull();
+    expect(readDrawing([[{ x: 210, y: 110 }, { x: 430, y: 330 }]], origin, size)).toBe("too big");
+    expect(readDrawing([[{ x: 100, y: 110 }, { x: 130, y: 140 }]], origin, size)).toBe("outside");
+  });
+
+  test("every game ends, she only takes free squares, always takes a win, and can be beaten", () => {
+    const wins = { x: 0, o: 0, none: 0 };
+    for (let seed = 0; seed < 2_000; seed++) {
+      const random = randomFrom(seed);
+      const cells: Cells = emptyBoard();
+      let turn: Letter = seed % 2 ? "x" : "o";
+      while (!winningLine(cells) && !isFull(cells)) {
+        const win = winningMove(cells, turn);
+        // The visitor (x) sees everything.
+        const cell = chooseMove(cells, turn, random, turn === "x" ? 0 : 0.3);
+        expect(cells[cell]).toBeNull();
+        if (win !== null) expect(winningLine(cells.map((c, i) => (i === cell ? turn : c)))).not.toBeNull();
+        cells[cell] = turn;
+        turn = other(turn);
+      }
+      const row = winningLine(cells);
+      wins[row ? cells[row[0]]! : "none"]++;
+    }
+    expect(wins.x).toBeGreaterThan(wins.o);
+    expect(Math.min(wins.o, wins.none)).toBeGreaterThan(50);
+  });
+
+  test("the sheet fits on every screen, with room for her beside or under it", () => {
+    for (const [w, h] of [[256, 430], [326, 700], [780, 226], [756, 1030], [838, 740]]) {
+      for (const shapes of [[], [{ x: 0, y: 0, w: 300, h: 200 }], [{ x: 100, y: 100, w: 900, h: 2_000 }]]) {
+        const sheet = placeSheet({ w, h }, shapes);
+        expect(sheet.squares / 3).toBeGreaterThanOrEqual(42);
+        expect(Math.min(sheet.x, sheet.y)).toBeGreaterThanOrEqual(6);
+        expect(sheet.y + sheet.h).toBeLessThanOrEqual(h - 52);
+        if (sheet.wide) expect(w - sheet.x - sheet.w).toBeGreaterThanOrEqual(255);
+        else expect(h - 52 - sheet.y - sheet.h).toBeGreaterThanOrEqual(100);
+      }
+    }
+  });
+});
+
 describe("memory", () => {
   test("anything unreadable is a first visit", () => {
     for (const raw of [null, "", "{", "null", "3", "[]", '{"visits":"x","seen":4,"test":1}']) expect(parseMemory(raw)).toMatchObject({ visits: 0, seen: [] });
@@ -165,13 +246,27 @@ describe("what she notices", () => {
     ["edited", canvas(shape("a", { text: "two" }), b), { trigger: "edited" }],
     ["deleted", canvas(a), { trigger: "deleted" }],
     ["drew", canvas(a, b, shape("c", {}, { type: "draw" })), { trigger: "drew" }],
+    ["wrote", canvas(a, b, shape("c", {}, { type: "text" })), { trigger: "wrote" }],
+    ["undid a deletion", canvas(a, b, shape("c")), { trigger: "undid" }],
+    ["resized", canvas(shape("a", { text: "one", w: 90 }), b), { trigger: "resized" }],
     ["reset", canvas(shape("x"), shape("y")), "reset"],
-    ["everything deleted", canvas(), "reset"],
+    ["everything deleted", canvas(), "cleared"],
   ];
   test.each(cases)("%s", (_name, after, expected) => {
     const seen = compare(canvas(a, b), after);
     if (expected && typeof expected === "object") expect(seen).toMatchObject(expected);
     else expect(seen).toEqual(expected as never);
+  });
+
+  test("she has an answer for everything the visitor can do to her work", () => {
+    expect(whatChanged(a, undefined)).toBe("erased");
+    expect(whatChanged(a, a)).toBe("only held");
+    expect(whatChanged(a, shape("a", { text: "two" }))).toBe("rewrote");
+    expect(whatChanged(a, shape("a", { text: "one", h: 9 }))).toBe("resized");
+    expect(whatChanged(a, shape("a", { text: "one" }, { x: 40 }))).toBe("moved");
+    for (const did of ["erased", "erased again", "only held", "rewrote", "resized", "moved"] as const) expect(answersTo(did).length).toBeGreaterThan(0);
+    for (const did of DID) expect(ANSWERS[did].hers !== "-" || ANSWERS[did].other !== "-").toBe(true);
+    expect(readFileSync("docs/prerita-cursor.md", "utf8")).toContain("```mermaid\n" + answersChart() + "\n```");
   });
 
   test("a recording keeps only what changed", () => {
@@ -182,7 +277,7 @@ describe("what she notices", () => {
 });
 
 describe("acts", () => {
-  const all = [...scenes, ...moments, ...reactions];
+  const all = [...scenes, ...moments, offerGame, ...reactions, ...answers];
   test("there are enough of them, each with its own id", () => {
     expect(new Set(all.map((a) => a.id)).size).toBe(all.length);
     expect(moments.filter((m) => m.kind === "moment").length).toBeGreaterThanOrEqual(20);
@@ -201,7 +296,7 @@ describe("acts", () => {
 
   test("no dashes in what she says", () => {
     const texts = (value: unknown): string[] =>
-      typeof value === "string" ? [value] : typeof value === "function" ? [String(value(2000))] : value && typeof value === "object" ? Object.values(value).flatMap(texts) : [];
+      typeof value === "string" ? [value] : typeof value === "function" ? [String(value(2000, 1, null))] : value && typeof value === "object" ? Object.values(value).flatMap(texts) : [];
     for (const text of texts({ ...content })) expect(text).not.toMatch(/—|–| -- /);
   });
 });

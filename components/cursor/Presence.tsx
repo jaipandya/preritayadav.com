@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from "react";
-import { Img } from "@/components/ui/Img";
 import { colors } from "@/lib/colors";
-import { presence } from "@/lib/cursorContent";
+import { lines, presence } from "@/lib/cursorContent";
 import type { Show } from "@/lib/cursor/show";
 import { useDismiss } from "@/lib/useDismiss";
+import { Face } from "./Face";
 
 /** Her face in the corner, like in a design tool. Opens what this is, and how to follow her or send her away. */
 export function Presence({ show }: { show: Show }) {
@@ -22,14 +22,18 @@ export function Presence({ show }: { show: Show }) {
   return (
     <div ref={ref} className="pc-presence">
       <button type="button" className="pc-face" style={{ borderColor: colors.prerita }} data-away={!stage.visible} data-sound="fold" aria-expanded={open} aria-label={`${presence.menuLabel}. ${presence.name}: ${status}`} onClick={() => setOpen(!open)}>
-        {/* The button says who it is. */}
-        <Img src="/prerita-avatar.webp" alt="" width={36} height={36} sizes="36px" priority />
+        <Face />
       </button>
       {open && (
         <div className="pc-menu">
           <p><b>{presence.name}</b> {status}</p>
           <p>{show.recorded ? presence.aboutRecorded : presence.aboutScripted} {presence.privacy}</p>
           <div>
+            {stage.board ? (
+              <button type="button" onClick={act(() => show.stopGame())}>{lines.game.stop}</button>
+            ) : (
+              <button type="button" onClick={act(() => show.startGame())}>{lines.game.menu}</button>
+            )}
             {stage.visible && <button type="button" onClick={act(() => show.follow(!stage.following))}>{stage.following ? presence.unfollow : presence.follow}</button>}
             {sentAway ? (
               <button type="button" onClick={act(() => show.invite())}>{presence.invite}</button>

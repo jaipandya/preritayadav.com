@@ -32,7 +32,7 @@ The sketch canvas is Quickdraw (`@quickdrawjs/core`, MIT) with the site's own la
 
 ### Prerita's cursor
 
-A second cursor works on the sketch pages (`lib/cursor/`, `components/cursor/`, described with its state chart in `docs/prerita-cursor.md`). Its changes are previews (`Editor.setPreview`) and never reach the store, undo, saving or Build. Everything it says is in `lib/cursorContent.ts`. It finds shapes by `variationId`, so when you rename or remove one, or move things on a page, update the acts that use it and play them with `/?rehearse` in `bun dev`. Never let it claim to be Prerita live.
+A second cursor works on the sketch pages (`lib/cursor/`, `components/cursor/`, described with its state chart in `docs/prerita-cursor.md`). Its changes are previews (`Editor.setPreview`) and never reach the store, undo, saving or Build. Everything it says is in `lib/cursorContent.ts`. It finds shapes by `variationId`, so when you rename or remove one, or move things on a page, update the acts that use it and play them with `/?rehearse` in `bun dev`. What she does when the visitor changes the page is the table in `lib/cursor/answers.ts`; her games are in `lib/cursor/game.ts`. When you change a table there, paste its chart into the doc (`bun test` checks it). Never let it claim to be Prerita live.
 
 ### Reuse before creating
 

@@ -29,6 +29,10 @@ export class Director {
   visitor: Vec | null = null;
   /** Where the visitor did the thing she is reacting to. */
   spot: Vec = { x: 0, y: 0 };
+  /** What the visitor took away: what she can bring back. */
+  lost: AnyShape[] = [];
+  /** Every shape this act is about, as it was. */
+  readonly touched = new Map<ShapeId, AnyShape>();
   /** The visitor uses a finger: there is no pointer between taps. */
   touch = false;
   /** 1 is real time. The rehearsal panel can go faster. */
@@ -118,13 +122,15 @@ export class Director {
 
   shape(name: string): AnyShape {
     const shape = this.stage.find(this.resolve(name));
-    if (!shape) throw new Missing(name);
+    if (!shape) throw new Missing(this.resolve(name));
+    this.touched.set(shape.id, shape);
     return shape;
   }
 
   box(name: string) {
     const box = this.stage.boxOf(this.resolve(name));
-    if (!box) throw new Missing(name);
+    if (!box) throw new Missing(this.resolve(name));
+    this.shape(name);
     return box;
   }
 
@@ -385,6 +391,20 @@ export class Director {
       this.stage.set({ pressed: false });
     }
     this.stage.set({ tool: "arrow" });
+  }
+
+  /** Rub out a whole shape, as far as anyone can see. */
+  async scrub(name: string) {
+    const { x, y } = this.stage.cursor;
+    otherHand.down("eraser", this.onScreen());
+    this.stage.set({ pressed: true });
+    try {
+      for (const [dx, dy] of [[34, -8], [4, 10], [44, 4]]) await this.glide({ x: x + dx, y: y + dy }, () => otherHand.move(this.onScreen()));
+    } finally {
+      otherHand.up();
+      this.stage.set({ pressed: false });
+    }
+    this.change(name, { hidden: true });
   }
 
   // ─── Talking ───────────────────────────────────────────────

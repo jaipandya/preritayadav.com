@@ -18,7 +18,7 @@ export function pageKind(path: string): PageKind | null {
 
 export type ActKind = "scene" | "moment" | "reaction" | "rare";
 /** What the visitor did that she can answer. */
-export type Trigger = "moved" | "drew" | "deleted" | "edited" | "idle" | "returned" | "highfive";
+export type Trigger = "moved" | "resized" | "drew" | "wrote" | "deleted" | "undid" | "edited" | "idle" | "returned" | "highfive";
 
 /**
  * Something she does. `perform` is the part Prerita can record herself: with a recording in ./takes/<id>.json that

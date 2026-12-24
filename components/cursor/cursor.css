@@ -69,6 +69,29 @@
 .pc-cursor[data-outside="up"] .pc-tag b::before { content: "\2191  "; }
 .pc-cursor[data-outside="down"] .pc-tag b::before { content: "\2193  "; }
 
+/* Tic tac toe (GameBoard.tsx). */
+.pc-board {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 12px;
+  transform-origin: 0 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  pointer-events: auto;
+  touch-action: none;
+}
+.pc-squares { display: grid; grid-template-columns: repeat(3, 1fr); cursor: none; -webkit-user-select: none; user-select: none; }
+.pc-squares button { cursor: none; }
+.pc-board button:focus-visible { outline: 2px solid var(--color-foreground); outline-offset: -3px; border-radius: 6px; }
+.pc-foot { display: flex; justify-content: flex-end; }
+.pc-foot button { position: relative; margin-top: 8px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pc-foot button::after { content: ""; position: absolute; inset: -8px -12px -12px; }
+.pc-board[data-low="true"] { display: flex; gap: 12px; }
+.pc-board[data-low="true"] .pc-foot { align-items: flex-end; }
+.pc-pen { position: absolute; left: 0; top: 0; z-index: 1; opacity: 0; }
+.pc-pen[data-shown="true"] { opacity: 1; }
+.pc-pen .pc-tag { font-size: 12px; padding: 2px 8px; }
+
 /* A tap or click on her name goes to where she is. On touch screens, a tap on her is a high five. */
 .pc-cursor[data-outside]:not([data-outside=""]) b { pointer-events: auto; cursor: pointer; }
 @media (any-pointer: coarse) {
@@ -95,7 +118,7 @@
   cursor: pointer;
   transition: opacity 0.2s, filter 0.2s;
 }
-.pc-face img { width: 100%; height: 100%; border-radius: 50%; }
+.pc-face svg { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .pc-face[data-away="true"] { opacity: 0.6; filter: grayscale(1); }
 .pc-face:focus-visible { outline: 2px solid var(--color-foreground); outline-offset: 2px; }
 .pc-menu {
@@ -112,7 +135,7 @@
   line-height: 1.4;
 }
 .pc-menu p + p { margin-top: 5px; font-size: 13px; }
-.pc-menu div { display: flex; gap: 14px; margin-top: 6px; }
+.pc-menu div { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 6px; }
 .pc-menu button { min-height: 32px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pc-menu button:hover { text-decoration-thickness: 2px; }
 @media (any-pointer: coarse) {

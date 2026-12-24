@@ -9,6 +9,7 @@ import { placeTag } from "@/lib/cursor/place";
 import { isSmall, type Stage } from "@/lib/cursor/stage";
 import { pageKind, type Mark } from "@/lib/cursor/types";
 import { CursorArrow, CursorTag } from "./CursorArrow";
+import { GameBoard } from "./GameBoard";
 import { Presence } from "./Presence";
 import { useFrame } from "./useFrame";
 import { YouTag } from "./YouTag";
@@ -58,6 +59,7 @@ function Layer({ show }: { show: Show }) {
 
   return (
     <div className="pc-layer" data-cursor-ui="">
+      {stage.board && <GameBoard show={show} board={stage.board} />}
       {(stage.visible || stage.marks.length > 0 || stage.notes.length > 0) && <OnPage stage={stage} />}
       {stage.visible && <Hers show={show} />}
       {stage.guest && <GuestCursor stage={stage} />}

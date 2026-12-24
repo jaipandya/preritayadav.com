@@ -5,22 +5,23 @@
  * What she may do when is in ./machine.ts. All other conditions (hidden tab, build window, visitor busy, less motion)
  * are handled here, in one place each.
  */
-import type { CanvasPointerEvent, Editor } from "@/lib/canvas";
-import { lines } from "@/lib/cursorContent";
+import type { AnyShape, CanvasPointerEvent, Editor, ShapeId } from "@/lib/canvas";
+import { answerActs, answers, answersTo, whatChanged } from "./answers";
 import { Director, Missing, Stopped } from "./director";
+import { offerGame, startGame } from "./game";
 import { setLinkTaker } from "./links";
 import { Machine, type State } from "./machine";
 import { arriveAt, isHidden, nextByChance, nextInOrder, readMemory, remember, see, setHidden } from "./memory";
 import { moments } from "./moments";
 import { randomFrom } from "./motion";
-import { observe } from "./observer";
+import { observe, type Seen } from "./observer";
 import { reactions } from "./reactions";
 import { scenes } from "./scenes";
 import { isSmall } from "./stage";
 import { loadTake } from "./takes";
 import { pageKind, type Act, type PageKind, type Trigger } from "./types";
 
-export const allActs: Act[] = [...scenes, ...moments, ...reactions];
+export const allActs: Act[] = [...scenes, ...moments, offerGame, ...reactions, ...answers];
 
 /** Things she does on a page before she leaves for a while. */
 const PER_STAY = 4;
@@ -33,6 +34,9 @@ const REACTION_REST_MS = 22_000;
 const IDLE_MS = 45_000;
 const AWAY_LONG_ENOUGH_MS = 15_000;
 const HIGH_FIVE_MS = 700;
+/** Erasing this many things in this time looks like a plan. */
+const SPREE = 3;
+const SPREE_MS = 60_000;
 
 export class Show {
   readonly director: Director;
@@ -51,6 +55,11 @@ export class Show {
   private readonly random = randomFrom((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0);
   private readonly stay: AbortController = new AbortController();
   private waiting: { trigger: Trigger; at: { x: number; y: number } } | null = null;
+  /** The visitor did something to what she was working on. */
+  private taken: AnyShape | null = null;
+  /** What she brought back once, by `variationId`. She does not do that twice. */
+  private readonly broughtBack = new Set<unknown>();
+  private erasedAt: number[] = [];
   private lastReaction = -Infinity;
   private lastAction = performance.now();
   private idleSaid = false;
@@ -71,14 +80,7 @@ export class Show {
     this.director.between = () => this.answerVisitor();
     this.director.busy = () => this.visitorBusy();
 
-    const observer = observe(editor, () => this.visitorBusy(), (seen) => {
-      if (seen === "reset") {
-        remember(() => ({ movedVisit: undefined }));
-        return this.cutShort("reset");
-      }
-      if (seen.trigger === "moved") remember((m) => ({ movedVisit: m.visits }));
-      this.notice(seen.trigger, seen.at);
-    });
+    const observer = observe(editor, () => this.visitorBusy(), (seen, gone) => this.onChange(seen, gone));
     this.skipOwn = observer.skip;
     this.director.onCommit = observer.skip;
     this.cleanups.push(observer.stop);
@@ -132,6 +134,20 @@ export class Show {
     else if (performance.now() - this.lastReaction > 6_000) this.notice("highfive", stage.cursor);
   }
 
+  /** The visitor wants to play, whatever she is doing, and also when they sent her away. */
+  startGame() {
+    this.asked = startGame;
+    if (this.machine.state === "off") this.invite();
+    // Between two things she sees it by herself.
+    else if (this.current || this.machine.state === "reacting") this.cutShort("takeover");
+  }
+
+  stopGame() {
+    if (!this.director.stage.board) return;
+    this.taken = null;
+    this.cutShort("takeover");
+  }
+
   follow(on: boolean) {
     this.director.stage.set({ following: on });
   }
@@ -170,7 +186,10 @@ export class Show {
         }
         if (e.name === "pointer_up") this.pressed = false;
       }),
-      editor.on("grab", () => this.cutShort("takeover"))
+      editor.on("grab", (id: ShapeId) => {
+        this.taken = editor.getShape(id) ?? null;
+        this.cutShort("takeover");
+      })
     );
     on("pointerdown", (e) => {
       director.touch = e.pointerType !== "mouse";
@@ -224,6 +243,72 @@ export class Show {
     this.cleanups.push(() => motion.removeEventListener("change", onMotion));
     // Another tab sent her away.
     on("storage", () => this.updateAllowed());
+  }
+
+  /** The visitor finished changing the page. Everything that can be is in the table in ./answers.ts. */
+  private onChange(seen: Exclude<Seen, null>, gone: AnyShape[]) {
+    const { director, machine } = this;
+    if (seen === "reset" || seen === "cleared") {
+      this.erasedAt = [];
+      this.taken = null;
+      if (seen === "reset") {
+        this.broughtBack.clear();
+        remember(() => ({ movedVisit: undefined }));
+      } else director.lost = gone.filter((s) => this.editor.isCustomShape(s));
+      this.next(seen === "reset" ? answerActs.freshStart : answerActs.blank);
+      return this.cutShort("reset");
+    }
+    if (seen.trigger === "moved") remember((m) => ({ movedVisit: m.visits }));
+    // Being dealt with in `answerTaken`.
+    if (this.taken) return;
+    if (seen.trigger === "deleted") {
+      const shape = gone.find((s) => s.id === seen.id);
+      // Without a press on the shape itself: with the keyboard, or the eraser came from somewhere else.
+      const hers = !!this.current && machine.state !== "watching" && director.touched.has(seen.id as ShapeId);
+      if (shape && (hers || this.broughtBack.has(shape.meta?.variationId))) {
+        this.taken = shape;
+        if (this.current) return this.cutShort("takeover");
+        director.lost = [shape];
+        this.taken = null;
+        return this.next(answerActs.giveIn);
+      }
+      const now = performance.now();
+      this.erasedAt = [...this.erasedAt.filter((at) => now - at < SPREE_MS), now];
+      if (this.erasedAt.length >= SPREE) {
+        this.erasedAt = [];
+        director.lost = shape ? [shape] : [];
+        return this.next(answerActs.rampage);
+      }
+    }
+    this.notice(seen.trigger, seen.at);
+  }
+
+  /** Something she does as soon as she can, if she is here to see it. */
+  private next(act: Act) {
+    if (!this.manual && this.director.stage.visible) this.asked = act;
+  }
+
+  /** She was interrupted by the visitor taking her work. Once they are done with it she sees what they did. */
+  private async answerTaken() {
+    const { taken, director } = this;
+    if (!taken) return;
+    try {
+      for (let ms = 0; ms < 20_000 && this.visitorBusy(); ) ms += await director.frame();
+      await this.rest(500);
+    } finally {
+      this.taken = null;
+    }
+    if (this.asked) return;
+    const name = taken.meta?.variationId;
+    let did = whatChanged(taken, this.editor.getShape(taken.id));
+    if (did === "erased" && this.broughtBack.has(name)) did = "erased again";
+    const options = answersTo(did);
+    const id = nextByChance(options.map((a) => a.id), readMemory().seen, this.random);
+    const answer = options.find((a) => a.id === id);
+    if (!answer) return;
+    director.lost = [taken];
+    if (answer === answerActs.bringBack) this.broughtBack.add(name);
+    await this.act(answer);
   }
 
   /** The visitor did something she could answer. She does not always, and never twice in a row. */
@@ -313,6 +398,7 @@ export class Show {
     const { director } = this;
     this.current = act;
     const began = performance.now();
+    director.touched.clear();
     const markSeen = () => {
       if (this.manual) return;
       see(act.id);
@@ -325,7 +411,7 @@ export class Show {
       }
     }, 1000);
     try {
-      if (act.kind === "reaction") director.spot = this.director.visitor ?? { ...director.stage.cursor };
+      if (act.kind === "reaction" && !act.id.startsWith("reaction-mine") && !act.id.startsWith("reaction-erased")) director.spot = this.director.visitor ?? { ...director.stage.cursor };
       await this.perform(act);
       this.recorded = false;
       await act.after?.(director);
@@ -335,8 +421,9 @@ export class Show {
     } catch (e) {
       if (!(e instanceof Missing)) throw e;
       // The visitor deleted what she was working on.
+      this.taken ??= [...director.touched.values()].find((s) => s.meta?.variationId === e.message) ?? null;
       this.cutShort("takeover");
-      director.carryOn();
+      throw new Stopped("takeover");
     } finally {
       clearInterval(timer);
       this.current = null;
@@ -387,7 +474,7 @@ export class Show {
       const scene = scenes.find((s) => s.id === next);
       if (scene && this.shows(scene)) return scene;
     }
-    const pool = moments.filter((m) => this.shows(m));
+    const pool = [...moments, offerGame].filter((m) => this.shows(m));
     const rare = pool.filter((m) => m.kind === "rare");
     const usual = pool.filter((m) => m.kind !== "rare");
     const from = rare.length && this.random() < RARE ? rare : usual;
@@ -427,6 +514,9 @@ export class Show {
         const act = this.asked;
         this.asked = null;
         await this.act(act);
+        if (this.manual) continue;
+        done++;
+        await this.rest(9_000 + random() * 11_000, called);
         continue;
       }
       if (this.manual) {
@@ -475,11 +565,17 @@ export class Show {
         director.carryOn();
         director.tidy();
         // Hands off for a moment before going on.
-        if ((machine.state as State) !== "resting" || !director.stage.visible) continue;
+        if ((machine.state as State) !== "resting" || !director.stage.visible) {
+          this.taken = null;
+          continue;
+        }
         try {
-          await this.rest(900);
-          if (e.reason === "takeover" && !this.manual) await director.say(lines.takeover);
-          director.hush();
+          await this.rest(this.asked || this.taken ? 200 : 900);
+          if (this.asked) {
+            this.taken = null;
+            continue;
+          }
+          if (e.reason === "takeover") await this.answerTaken();
         } catch (again) {
           if (!(again instanceof Stopped)) throw again;
           // Interrupted once more: the loop starts over.

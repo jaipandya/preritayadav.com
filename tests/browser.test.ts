@@ -397,6 +397,36 @@ describe.skipIf(!SITE)("in Chrome", () => {
       }
     });
 
+    test("plays tic tac toe: what the visitor draws is read, and none of it is on the canvas", async () => {
+      await openCanvas("/contact");
+      await press("document.querySelector('.pc-face')");
+      await press(button("Play tic tac toe"));
+      await until("document.querySelector('.pc-squares button[aria-disabled=false]')", 25_000);
+      const shapes = await evaluate<number>("document.querySelectorAll('.cv-shape').length");
+      const { x, y } = await center("document.querySelectorAll('.pc-squares button')[4]");
+      await drag([x - 18, y - 18], [x + 18, y + 18]);
+      await drag([x + 18, y - 18], [x - 18, y + 18]);
+      await until("/: X$/.test(document.querySelectorAll('.pc-squares button')[4].ariaLabel)", 8_000);
+      // Her answer.
+      await until("[...document.querySelectorAll('.pc-squares button')].some((b) => /: O$/.test(b.ariaLabel))", 12_000);
+      expect(await evaluate("document.querySelectorAll('.cv-shape').length")).toBe(shapes);
+      await press(button("Stop playing"));
+      await until("!document.querySelector('.pc-board') && !document.querySelector('.pc-marks path')");
+      expect(errors).toEqual([]);
+    });
+
+    test("answers when the visitor erases what she is working on", async () => {
+      await openCanvas("/");
+      await until("document.querySelector('.pc-focus')", 25_000);
+      const headline = "[...document.querySelectorAll('.cv-shape')].find((s) => /Product Designer/.test(s.textContent))";
+      const { x, y } = await evaluate<{ x: number; y: number }>(`(() => { const r = (${headline}).getBoundingClientRect(); return { x: r.x + 60, y: r.y + 12 }; })()`);
+      await key("e");
+      await drag([x, y], [x + 8, y]);
+      await until(`!(${headline}) || !document.querySelector('.pc-focus')`);
+      await until("document.querySelector('.pc-cursor .pc-bubble')?.textContent.length > 5", 12_000);
+      expect(errors).toEqual([]);
+    });
+
     test("counts a visit once, from page to page", async () => {
       await openCanvas("/about");
       await openCanvas("/contact");

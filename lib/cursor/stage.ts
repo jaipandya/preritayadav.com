@@ -3,6 +3,7 @@
  * shapes. Drawn by components/cursor/CursorLayer.tsx. The visitor's canvas itself is never changed from here.
  */
 import type { Box, Editor, ShapeId, ShapePreview, Vec } from "@/lib/canvas";
+import type { Board } from "./board";
 import type { Guest, Mark, Note } from "./types";
 
 /** The canvas is zoomed out to fit a phone: what she writes is made larger, and single pixels do not show. */
@@ -24,6 +25,8 @@ export class Stage {
   /** The shape whose text she is changing. */
   focus: Focus | null = null;
   guest: Guest | null = null;
+  /** The sheet for tic tac toe. */
+  board: Board | null = null;
   asleep = false;
   following = false;
 
@@ -41,7 +44,7 @@ export class Stage {
   getVersion = () => this.version;
 
   /** Something other than the position of the cursor changed. */
-  set(change: Partial<Pick<Stage, "visible" | "pressed" | "tool" | "bubble" | "choices" | "focus" | "guest" | "asleep" | "following">> = {}) {
+  set(change: Partial<Pick<Stage, "visible" | "pressed" | "tool" | "bubble" | "choices" | "focus" | "guest" | "board" | "asleep" | "following">> = {}) {
     Object.assign(this, change);
     this.version++;
     this.listeners.forEach((fn) => fn());
@@ -110,6 +113,6 @@ export class Stage {
     this.patched.clear();
     this.marks = [];
     this.notes = [];
-    this.set({ bubble: "", choices: [], focus: null, guest: null, tool: "arrow", pressed: false, asleep: false });
+    this.set({ bubble: "", choices: [], focus: null, guest: null, board: null, tool: "arrow", pressed: false, asleep: false });
   }
 }

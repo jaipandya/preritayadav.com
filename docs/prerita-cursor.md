@@ -2,11 +2,11 @@
 
 A second cursor on the sketch pages, named Prerita, that works on the canvas while someone visits: it tries headlines, moves cards, draws, asks for help and answers what the visitor does. The visitor's own cursor is named "You".
 
-It is a performance, not a live person, and the menu behind her face in the corner says so (`public/prerita-avatar.webp`, cut from the watercolour on the rendered About page). Nothing the visitor does leaves their browser. Every line she says is in `lib/cursorContent.ts`, a stand-in until Prerita has made it hers.
+It is a performance, not a live person, and the menu behind her face in the corner says so (`components/cursor/Face.tsx`). Nothing the visitor does leaves their browser. Every line she says is in `lib/cursorContent.ts`, a stand-in until Prerita has made it hers.
 
 ## Rules
 
-- **Her work is never saved.** What she changes is a preview on top of the shape (`Editor.setPreview`). The store, undo, the saved canvas and Build do not see it. One exception: the headline the visitor chooses in scene 5 is a normal change, because it is the visitor's.
+- **Her work is never saved.** What she changes is a preview on top of the shape (`Editor.setPreview`). The store, undo, the saved canvas and Build do not see it. The exceptions are what the visitor chooses, or had before: the headline in scene 5, "Keep it like this" after a rampage, and shapes she brings back. Those are normal changes, one undo step each.
 - **Shapes belong to the visitor.** When they take hold of a shape she is working on, she lets go.
 - **She is an extra.** If anything in her code fails, she disappears and the canvas goes on.
 - **No timers in what she does.** Every step waits for animation frames (`Director.frame`), so all of it can be paused and cut short at any moment.
@@ -48,6 +48,64 @@ stateDiagram-v2
 
 `forbid` is the visitor sending her away, a device that asks for less motion, or an error. `takeover` is the visitor taking hold of a shape she is working on, or deleting it. `answered` and `watched` also happen when time runs out.
 
+## When the visitor changes the page
+
+What a visitor can do to a shape, and how she answers, as a product designer would. Made from the table in `lib/cursor/answers.ts` (`answersChart()`, checked by `bun test`). Where there are several answers, chance picks one, and none comes back until the others were seen. Nothing here is final: Undo and Reset always work, and a rampage is only for show until the visitor presses "Keep it like this".
+
+```mermaid
+flowchart LR
+  hers(["On what she is working on"])
+  other(["On the rest of the page"])
+  bringBack["Brings it back"]
+  rampage["Goes on a rampage: erases more, for show"]
+  agree["Agrees, it stays gone"]
+  giveIn["Gives in, it stays gone"]
+  remark["Says what she thinks of it"]
+  letGo["Lets go"]
+  blank["Offers to bring it all back"]
+  freshStart["Likes a fresh start"]
+  back(["The page is whole again"])
+  kept(["It is really gone, and saved"])
+  hers -->|"erased"| bringBack
+  hers -->|"erased"| rampage
+  hers -->|"erased"| agree
+  hers -->|"erased again"| giveIn
+  hers -->|"moved, resized, rewrote, undid it"| remark
+  hers -->|"only held"| letGo
+  hers -->|"erased everything"| blank
+  hers -->|"pressed Reset"| freshStart
+  other -->|"erased, moved, resized, rewrote, undid it, drew, wrote"| remark
+  other -->|"erased again"| giveIn
+  other -->|"erased three things"| rampage
+  other -->|"erased everything"| blank
+  other -->|"pressed Reset"| freshStart
+  bringBack -->|"erased again"| giveIn
+  rampage -->|"Bring it back, or no answer"| back
+  rampage -->|"Keep it like this"| kept
+  blank -->|"Bring it back"| back
+  blank -->|"Leave it empty, or no answer"| kept
+  kept -->|"Undo or Reset"| back
+```
+
+"Working on" is every shape the act has used so far (`Director.touched`). `Show.onChange` and `Show.answerTaken` decide which row it is. The remarks about the rest of the page are in `reactions.ts`.
+
+## Tic tac toe
+
+The visitor starts it in the menu behind her face, on any page, also when they sent her away. She also suggests it herself now and then, as one of the small moments.
+
+She puts a sheet of paper on the page, where it covers the least, and the visitor has a pencil over the squares. What they draw is read (`readDrawing` in `ticTacToe.ts`): which square, and an X, an O or something else. The first drawing decides who is what. The squares also work with the keyboard. The sheet is not on the canvas, so nothing of it is saved or built. She misses a threat about one time in four, less after she lost, so she can be beaten.
+
+| Case | What happens |
+|---|---|
+| Drawn over several squares, outside, or in a taken square | She says so, rubs it out, and the visitor tries again |
+| Only a line, a scribble, or a tap | Counts in that square |
+| Her letter instead of theirs | Counts, with a remark |
+| Drawing while she draws | Not possible, she mentions it |
+| No move for 30 seconds, twice | She puts the game away |
+| Stop playing, sent away, Reset, another page | The sheet goes |
+| The phone is turned | The sheet moves into view, and the page zooms out if it has to |
+| Hidden tab, build window | The game waits |
+
 ## Everything else that can happen
 
 | Case | What happens | Where |
@@ -55,8 +113,8 @@ stateDiagram-v2
 | Tab hidden, build window open | Everything stands still, then goes on | `Show.isPaused` |
 | Back after 15 seconds or more in another tab | She may say something | `Show.listen` |
 | Visitor types, drags or draws | She finishes her step, then waits | `Show.visitorBusy` |
-| Visitor grabs, edits or deletes her shape | The act ends and the shape is as it was | `takeover` |
-| Reset | The act ends. Shapes get new ids, so she looks them up by `variationId` | `reset`, `Stage.find` |
+| Visitor grabs, edits or deletes her shape | The act ends, and once they are done she answers what they did | `takeover`, `Show.answerTaken` |
+| Reset | The act ends and she likes the fresh start. Shapes get new ids, so she looks them up by `variationId` | `reset`, `Stage.find` |
 | What she needs is not on the page, or off screen | The act is not chosen | `Show.fits`, `Show.shows` |
 | Visitor scrolls away from her | Her name stays at the edge of the canvas. Pressing it goes to her | `CursorLayer` |
 | No answer to a question, or "not now" | She goes on without it | `Director.ask` |
