@@ -31,7 +31,7 @@ Measured in Chrome with computed styles at 1440 wide (Tailwind CSS site). Pages 
 | Bottom padding | 128px (`pb-32`), clears the floating bar |
 | Background | `#ffffff`, body text `#1a1a1a` |
 | Page height | Home about 1800px. Short, one scroll. |
-| Chrome | **No header.** A floating bar at the bottom and a floating round back button (top left, appears after scrolling on detail pages) |
+| Chrome | **No header.** A floating bar at the bottom and a floating round back button (left of the bar, appears after scrolling on detail pages) |
 
 ### 2.2 Typography
 
@@ -189,7 +189,7 @@ The reference has social icons and "Let's chat" in a floating bar at the bottom.
 - Social icons (LinkedIn, Medium, X, from `socials`) show from 640px up, with an accessible name that includes "(opens in a new tab)". Below that they are hidden so the bar fits; checked down to 320px.
 - Styling: `rgba(255,255,255,.86)` with 24px backdrop blur (falls back to `.95` without `backdrop-filter`), 16px radius, 1px white border, hairline ring, soft shadow. Position: `top: 16px` from 640px, otherwise `bottom: max(20px, env(safe-area-inset-bottom))`.
 - The page content starts below the bar: `padding-top: 112px` from 640px; on phones `padding-bottom: 128px` so the bar never covers the last row.
-- The round floating back button on case studies sits at `top: 84px` below the bar and only shows from 960px, where there is room beside the column.
+- The round floating back button on case studies (44px) sits 12px to the left of the bar, on the same centre line, so it stays with the column at every window width. It shows from 640px, where the bar is at the top. Its position comes from `--r-bar-w`, `--r-bar-h` and `--r-bar-top`, which the bar uses too.
 
 ### 3.7 Pages
 

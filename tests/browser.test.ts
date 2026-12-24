@@ -112,11 +112,14 @@ const CARD = "document.querySelector('.cv-shape[data-shape-type*=\"card\"]')";
 /** The visible button with this text. */
 const button = (text: string) => `[...document.querySelectorAll("button")].find((b) => b.checkVisibility() && /${text}/i.test(b.textContent))`;
 
+/** Chrome on a server has no mouse, so it says it cannot hover and the site shows its touch menus. Say there is a mouse. */
+const HAS_MOUSE = "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4";
+
 describe.skipIf(!SITE)("in Chrome", () => {
   beforeAll(async () => {
     profile = mkdtempSync(join(tmpdir(), "prerita-chrome-"));
     chrome = Bun.spawn(
-      [CHROME, "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--use-mock-keychain", "--password-store=basic", "--no-first-run", "--mute-audio", "about:blank"],
+      [CHROME, "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--use-mock-keychain", "--password-store=basic", "--no-first-run", "--mute-audio", HAS_MOUSE, "about:blank"],
       { stdout: "ignore", stderr: "ignore" }
     );
     // Chrome writes the port it picked here. It can take a while on GitHub's machines.
@@ -198,6 +201,23 @@ describe.skipIf(!SITE)("in Chrome", () => {
     await open("/rendered");
     expect(await evaluate<string>("document.querySelector('main').textContent")).toContain("Prerita");
     expect(errors).toEqual([]);
+  });
+
+  test("the round back button on a case study lines up with the bar at every width", async () => {
+    await evaluate(`localStorage.setItem("${BUILD_DONE_KEY}", "1")`);
+    for (const width of [640, 1024, 1440, 1920]) {
+      await size(width, 900, false);
+      await open("/rendered/work/fitpass-partner-app");
+      await evaluate("window.scrollTo(0, 600)");
+      await until("(() => { const b = document.querySelector('.r-float-back[data-visible=true]'); return b && b.getAnimations().length === 0; })()");
+      const [gap, offCentre, left] = await evaluate<number[]>(`(() => {
+        const [back, bar] = [".r-float-back", ".r-bar"].map((s) => document.querySelector(s).getBoundingClientRect());
+        return [bar.left - back.right, back.top + back.height / 2 - (bar.top + bar.height / 2), back.left];
+      })()`);
+      expect(gap).toBeCloseTo(12, 0);
+      expect(offCentre).toBeCloseTo(0, 0);
+      expect(left).toBeGreaterThanOrEqual(0);
+    }
   });
 
   test("an unknown address shows the 404 canvas with that address in the frame", async () => {
