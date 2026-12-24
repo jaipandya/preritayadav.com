@@ -13,7 +13,7 @@ const modified = (file: string) => stat(file).then((s) => s.mtimeMs, () => 0);
 
 export async function generateImages() {
   const files = (await readdir(PUBLIC, { recursive: true }))
-    .filter((f) => /\.(webp|png|jpe?g)$/.test(f) && !f.startsWith("_img"))
+    .filter((f) => /\.(webp|png|jpe?g)$/.test(f) && !f.startsWith("_img") && !/^(apple-touch-)?icon/.test(f))
     .sort();
   const sizes: Record<string, number> = {};
   let made = 0;

@@ -72,6 +72,14 @@ describe.skipIf(!SITE)("built site", () => {
     expect(res.headers.get("content-type")).toBe("image/png");
   });
 
+  test("has icons for browser tabs and home screens", async () => {
+    const page = await html("/");
+    const manifest = await (await get("/site.webmanifest")).json();
+    const files = [...["/favicon.ico", "/icon.svg", "/apple-touch-icon.png", "/site.webmanifest"].filter((f) => page.includes(`href="${f}"`)), ...manifest.icons.map((i: { src: string }) => i.src)];
+    expect(files).toHaveLength(7);
+    for (const file of files) expect((await get(file)).status).toBe(200);
+  });
+
   test.each(["/rendered", "/rendered/work", "/rendered/about", "/rendered/contact", ...workItems.map((w) => `/rendered/work/${w.slug}`)])(
     "%s is served but kept out of search",
     async (path) => {

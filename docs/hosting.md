@@ -18,6 +18,8 @@ The site is static files on Cloudflare (Workers static assets). There is no Work
 
 ## Images
 
+`scripts/generate-icons.ts` makes the site's icons (browser tab, iPhone and Android home screens) from one drawing. Run it by hand after changing the drawing, and commit the files. `public/site.webmanifest` names them for Android.
+
 `scripts/generate-images.ts` runs with every build and dev start. It makes smaller WebP copies in `public/_img` (not in git) and records the width of each original in `lib/imageSizes.json` (in git, `bun test` checks it). Pages and the canvas pick a copy from there.
 
 ## Run the built site locally
