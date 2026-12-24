@@ -112,11 +112,14 @@ const CARD = "document.querySelector('.cv-shape[data-shape-type*=\"card\"]')";
 /** The visible button with this text. */
 const button = (text: string) => `[...document.querySelectorAll("button")].find((b) => b.checkVisibility() && /${text}/i.test(b.textContent))`;
 
+/** Chrome on a server has no mouse, so it says it cannot hover and the site shows its touch menus. Say there is a mouse. */
+const HAS_MOUSE = "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4";
+
 describe.skipIf(!SITE)("in Chrome", () => {
   beforeAll(async () => {
     profile = mkdtempSync(join(tmpdir(), "prerita-chrome-"));
     chrome = Bun.spawn(
-      [CHROME, "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--use-mock-keychain", "--password-store=basic", "--no-first-run", "--mute-audio", "about:blank"],
+      [CHROME, "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--use-mock-keychain", "--password-store=basic", "--no-first-run", "--mute-audio", HAS_MOUSE, "about:blank"],
       { stdout: "ignore", stderr: "ignore" }
     );
     // Chrome writes the port it picked here. It can take a while on GitHub's machines.
