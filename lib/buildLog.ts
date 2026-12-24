@@ -33,7 +33,7 @@ const PAGES: Record<Exclude<Page, "caseStudy">, { name: string; steps: Step[] }>
     name: "the home page",
     steps: [
       ["name and greeting", "one big headline"],
-      ["3 project cards", "rows with a logo and one line each"],
+      ["3 project cards", "rows with a logo, and a preview when you point"],
       ["5 posts", "a list of links"],
       ["3 stories outside work", "short notes with watercolors"],
       ["8 team logos", "a quiet 4 by 2 grid"],
@@ -74,7 +74,7 @@ function caseStudySteps({ screenshots, processSteps }: CaseStudy): Step[] {
     ["role, duration, tools", "a few short facts"],
     ...(screenshots > 0 ? [[screenshots === 1 ? "1 screenshot" : `${screenshots} screenshots`, "the first one leads, up to 800px wide"] as Step] : []),
     ...(processSteps > 0 ? [[`${processSteps} process steps`, "a numbered list"] as Step] : []),
-    ["section titles", "small grey labels"],
+    ["section titles", "small grey labels, and an index beside the text"],
     ["end of the page", "links to the next case studies"],
   ];
 }

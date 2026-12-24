@@ -170,6 +170,33 @@ a.r-row:focus-visible { outline-offset: -2px; border-radius: 8px; }
 .r-row-trail { flex: none; color: var(--r-muted); font-size: 15px; }
 .r-row-plain { font-size: 16px; color: var(--r-muted); }
 
+/* ---------- FEATURED WORK PREVIEW ---------- */
+/* Beside the column, level with the section, while a row is pointed at or focused. Absolute, so nothing on the page moves.
+   Not displayed (so not downloaded) where there is no mouse or no room. It is a sibling of the row, not a child: the row
+   scales while pressed, which would move it. */
+.r-peek { display: none; }
+@media (min-width: 1120px) and (hover: hover) and (pointer: fine) {
+  .r-peeks { position: relative; }
+  .r-peek {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: calc(100% + 44px);
+    width: min(390px, (100vw - 492px) / 2 - 84px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+  .r-peek img { width: 100%; height: auto; border-radius: 16px; }
+  .r-peek .r-caption { text-align: left; }
+  a.r-row:hover + .r-peek { opacity: 1; }
+  /* The keyboard gets it too, unless the mouse is already showing another one. */
+  .r-peeks:not(:has(a.r-row:hover)) a.r-row:focus-visible + .r-peek { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r-peek { transition: none; }
+}
+
 /* ---------- OUTSIDE WORK ITEMS ---------- */
 .r-items { display: flex; flex-direction: column; gap: 32px; }
 .r-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) 112px; column-gap: 8px; align-items: start; }
@@ -353,6 +380,48 @@ a.r-row:focus-visible { outline-offset: -2px; border-radius: 8px; }
 
 .r-case-body { margin-top: 56px; display: flex; flex-direction: column; gap: 48px; }
 .r-block > .r-label { margin-bottom: 16px; }
+
+/* ---------- SECTION INDEX ---------- */
+/* In the left margin next to the text, clear of the wide screenshots, and it stays in view while the text scrolls.
+   The nav is as tall as the text, which is what lets the list inside it stick. */
+.r-index { display: none; }
+@media (min-width: 1240px) {
+  .r-case-body { position: relative; }
+  .r-block { scroll-margin-top: 104px; }
+  .r-index {
+    --w: min(190px, (100vw - var(--r-wide)) / 2 - 64px);
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - var(--r-wide) / 2 - 24px - var(--w));
+    width: var(--w);
+    pointer-events: none;
+  }
+  .r-index ul { position: sticky; top: 104px; pointer-events: auto; }
+  .r-index a {
+    position: relative;
+    display: block;
+    padding: 5px 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--r-muted);
+    transition: color 150ms ease;
+  }
+  .r-index a:hover, .r-index a[aria-current] { color: var(--r-text); }
+  .r-index a[aria-current] { font-weight: 500; }
+  /* The same dot that marks the current page in the bar. */
+  .r-index a[aria-current]::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: calc(5px + 0.7em - 2px);
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--r-text);
+  }
+}
 
 /* ---------- MEDIA TRAY ---------- */
 .r-tray {

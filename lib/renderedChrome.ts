@@ -32,6 +32,9 @@ export const skipToContentLabel = "Skip to content";
 export const copyEmailLabel = "Copy email address";
 export const emailCopiedLabel = "Email address copied";
 
+/** Accessible name of the section index beside a case study. */
+export const sectionIndexLabel = "On this page";
+
 export const renderedCaseStudyNavLabel = "More case studies";
 
 export const aboutPortrait = {

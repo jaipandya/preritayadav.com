@@ -220,6 +220,52 @@ describe.skipIf(!SITE)("in Chrome", () => {
     }
   });
 
+  test("pointing at a featured project shows its preview and moves nothing", async () => {
+    await evaluate(`localStorage.setItem("${BUILD_DONE_KEY}", "1")`);
+    for (const width of [1120, 1440]) {
+      await size(width, 900, false);
+      await open("/rendered");
+      await until("[...document.querySelectorAll('.r-col > *')].every((e) => e.getAnimations().length === 0)");
+      const layout = "JSON.stringify([document.documentElement.scrollWidth, document.documentElement.scrollHeight, ...[...document.querySelectorAll('main .r-row')].map((r) => r.getBoundingClientRect().top)])";
+      const before = await evaluate<string>(layout);
+      const [x, y] = await evaluate<number[]>("(() => { const r = document.querySelector('.r-peeks .r-row').getBoundingClientRect(); return [r.x + 60, r.y + 20]; })()");
+      await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+      await until("getComputedStyle(document.querySelector('.r-peek')).opacity === '1'");
+      expect(await evaluate<string>(layout)).toBe(before);
+      const [left, right] = await evaluate<number[]>("(() => { const p = document.querySelector('.r-peek').getBoundingClientRect(), r = document.querySelector('.r-peeks .r-row').getBoundingClientRect(); return [p.left - r.right, innerWidth - p.right]; })()");
+      expect(left).toBeGreaterThan(0);
+      expect(right).toBeGreaterThan(0);
+    }
+  });
+
+  test("the section index of a case study follows the reader and leads to each section", async () => {
+    await evaluate(`localStorage.setItem("${BUILD_DONE_KEY}", "1")`);
+    await size(1240, 900, false);
+    const current = "document.querySelector('.r-index [aria-current]')?.textContent";
+    // Ema's sections are short, so its last ones cannot reach the top of the window.
+    for (const slug of ["ema-persona-chatbot", "fitpass-partner-app"]) {
+      await open(`/rendered/work/${slug}`);
+      const links = await evaluate<string[]>("[...document.querySelectorAll('.r-index a')].map((a) => a.textContent)");
+      expect(links).toEqual(await evaluate<string[]>("[...document.querySelectorAll('.r-block h2')].map((h) => h.textContent)"));
+      for (const [i, name] of links.entries()) {
+        await evaluate(`document.querySelectorAll('.r-index a')[${i}].click()`);
+        await Bun.sleep(150);
+        expect(await evaluate<string>(current)).toBe(name);
+        const top = await evaluate<number>(`document.querySelectorAll('.r-block')[${i}].getBoundingClientRect().top`);
+        expect(top).toBeWithin(0, 900);
+      }
+      // Scrolling, without the links: from the first section to the last.
+      await evaluate("window.scrollTo(0, 0)");
+      await until(`${current} === ${JSON.stringify(links[0])}`);
+      await evaluate("window.scrollTo(0, 1e6)");
+      await until(`${current} === ${JSON.stringify(links.at(-1))}`);
+    }
+    const clear = await evaluate<number>("document.querySelector('.r-wide').getBoundingClientRect().left - document.querySelector('.r-index').getBoundingClientRect().right");
+    expect(clear).toBeGreaterThan(0);
+    await size(1024, 900, false);
+    expect(await evaluate("document.querySelector('.r-index').checkVisibility()")).toBe(false);
+  });
+
   test("an unknown address shows the 404 canvas with that address in the frame", async () => {
     await openCanvas("/nope");
     await until("document.body.innerText.includes('preritayadav.com/nope')");

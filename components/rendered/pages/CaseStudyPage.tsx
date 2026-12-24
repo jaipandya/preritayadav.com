@@ -7,6 +7,7 @@ import { renderedCaseStudyNavLabel } from "@/lib/renderedChrome";
 import { Content, ContentItem, ContentList, ContentParagraphs } from "@/components/rendered/Content";
 import { Mark } from "@/components/rendered/Mark";
 import { BackLink } from "@/components/rendered/BackLink";
+import { SectionIndex, sectionAnchor } from "@/components/rendered/SectionIndex";
 import { FloatingBack } from "@/components/rendered/FloatingBack";
 import { CaseStudyGallery, CaseStudyLeadImage } from "@/components/ui/CaseStudyGallery";
 
@@ -19,6 +20,7 @@ export function CaseStudyPage({ slug }: { slug: string }) {
   // The first screenshot leads the page, right under the header; the gallery shows the rest.
   const gallery = sections.find((s) => s.kind === "gallery");
   const lead = gallery?.images[0];
+  const indexed = sections.flatMap(({ id, heading }) => (heading ? [{ id, heading }] : []));
   const index = workItems.findIndex((w) => w.slug === slug);
   const neighbours = [workItems[index - 1], workItems[index + 1]].filter(Boolean);
 
@@ -75,10 +77,11 @@ export function CaseStudyPage({ slug }: { slug: string }) {
       )}
 
       <div className="r-case-body">
+        <SectionIndex sections={indexed} />
         {sections.map((section) => {
           if (section.kind === "text") {
             return (
-              <section key={section.id} className="r-block">
+              <section key={section.id} id={sectionAnchor(section.id)} className="r-block">
                 {section.heading && (
                   <h2 className="r-label">
                     <Content k={section.heading.key} fallback={section.heading.fallback} />
@@ -90,7 +93,7 @@ export function CaseStudyPage({ slug }: { slug: string }) {
           }
           if (section.kind === "list") {
             return (
-              <section key={section.id} className="r-block">
+              <section key={section.id} id={sectionAnchor(section.id)} className="r-block">
                 <h2 className="r-label">
                   <Content k={section.heading.key} fallback={section.heading.fallback} />
                 </h2>
@@ -100,7 +103,7 @@ export function CaseStudyPage({ slug }: { slug: string }) {
           }
           if (section.kind === "process") {
             return (
-              <section key={section.id} className="r-block">
+              <section key={section.id} id={sectionAnchor(section.id)} className="r-block">
                 <h2 className="r-label">
                   <Content k={section.heading.key} fallback={section.heading.fallback} />
                 </h2>
@@ -115,7 +118,7 @@ export function CaseStudyPage({ slug }: { slug: string }) {
             );
           }
           return (
-            <section key={section.id} className="r-block">
+            <section key={section.id} id={sectionAnchor(section.id)} className="r-block">
               <h2 className="r-label">
                 <Content k={section.heading.key} fallback={section.heading.fallback} />
               </h2>

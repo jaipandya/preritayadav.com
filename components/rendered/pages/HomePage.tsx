@@ -18,6 +18,7 @@ import { Content, ContentItem, ContentLines } from "@/components/rendered/Conten
 import { ExtArrow } from "@/components/rendered/ExtArrow";
 import { Mark } from "@/components/rendered/Mark";
 import { TeamLogos } from "@/components/rendered/TeamLogos";
+import { WorkPreview } from "@/components/rendered/WorkPreview";
 
 export function HomePage() {
   const featured = getFeaturedWork();
@@ -34,7 +35,7 @@ export function HomePage() {
         <ContentLines k="landing.hero.subtitle" fallback={hero.subtitle} primaryClass="r-intro" secondaryClass="r-small" />
       </header>
 
-      <section className="r-section" aria-labelledby="featured-heading">
+      <section className="r-section r-peeks" aria-labelledby="featured-heading">
         <h2 className="r-label" id="featured-heading">
           <Content k="landing.featuredWorkHeading" fallback={featuredWorkHeading} />
         </h2>
@@ -54,6 +55,7 @@ export function HomePage() {
                   </span>
                 </span>
               </a>
+              <WorkPreview item={item} />
             </ContentItem>
           ))}
           <a href="/rendered/work" className="r-row">
