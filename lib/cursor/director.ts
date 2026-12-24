@@ -368,6 +368,23 @@ export class Director {
     return drawn;
   }
 
+  /** Rows of dots, put down in passing. */
+  async dots(rows: Vec[][], width: number) {
+    this.stage.set({ tool: "pencil" });
+    for (const row of rows) {
+      await this.moveTo(row[0]);
+      const left = [...row];
+      const put = () => this.stage.addMark({ points: [left.shift()!], color: colors.ink, width });
+      put();
+      const last = row[row.length - 1];
+      await this.glide(last, (at) => {
+        while (left.length > 1 && at.x >= left[0].x) put();
+      });
+      while (left.length) put();
+    }
+    this.stage.set({ tool: "arrow" });
+  }
+
   private onScreen() {
     const { x, y } = this.stage.toScreen(this.stage.cursor);
     const view = this.editor.getViewportScreenBounds();

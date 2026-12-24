@@ -7,6 +7,8 @@ export const HIDDEN_KEY = "prerita-cursor-hidden";
 /** After this long without her or the visitor doing anything, coming back is a new visit. */
 export const VISIT_GAP_MS = 30 * 60_000;
 
+type Score = { you: number; her: number; draw: number };
+
 export type Memory = {
   visits: number;
   lastAt: number;
@@ -18,14 +20,17 @@ export type Memory = {
   test?: { visit: number; paused: boolean };
   /** The visitor moved something in an earlier visit. */
   movedVisit?: number;
-  /** Tic tac toe: who won how often. */
-  games: { you: number; her: number; draw: number };
+  /** Tic tac toe, and dots and boxes: who won how often. */
+  letters: Score;
+  dots: Score;
 };
 
-const EMPTY: Memory = { visits: 0, lastAt: 0, sceneVisit: 0, seen: [], games: { you: 0, her: 0, draw: 0 } };
+const EMPTY: Memory = { visits: 0, lastAt: 0, sceneVisit: 0, seen: [], letters: { you: 0, her: 0, draw: 0 }, dots: { you: 0, her: 0, draw: 0 } };
 let fallback: Memory = EMPTY;
 
 const count = (n: unknown) => (typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : 0);
+
+const score = (s?: Partial<Score> | null): Score => ({ you: count(s?.you), her: count(s?.her), draw: count(s?.draw) });
 
 /** Anything unreadable counts as never having been here. */
 export function parseMemory(raw: string | null): Memory {
@@ -37,7 +42,9 @@ export function parseMemory(raw: string | null): Memory {
       lastAt: count(m.lastAt),
       sceneVisit: count(m.sceneVisit),
       seen: Array.isArray(m.seen) ? m.seen.filter((id) => typeof id === "string") : [],
-      games: { you: count(m.games?.you), her: count(m.games?.her), draw: count(m.games?.draw) },
+      // Called `games` when there was only one.
+      letters: score(m.letters ?? (m as { games?: Partial<Score> }).games),
+      dots: score(m.dots),
       ...(m.test && typeof m.test === "object" ? { test: { visit: count(m.test.visit), paused: m.test.paused === true } } : {}),
       ...(m.movedVisit ? { movedVisit: count(m.movedVisit) } : {}),
     };

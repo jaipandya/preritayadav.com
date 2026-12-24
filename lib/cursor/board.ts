@@ -1,12 +1,13 @@
 /**
- * The sheet of paper for tic tac toe, and the visitor's pencil on it. What they draw here is not on the canvas: it is
- * not saved, undone or built. Drawn by components/cursor/GameBoard.tsx, played by ./game.ts.
+ * The sheet of paper for a game, and the visitor's pencil on it. What they draw here is not on the canvas: it is
+ * not saved, undone or built. Drawn by components/cursor/GameBoard.tsx, played by ./game.ts and ./dotsGame.ts.
  */
 import type { Vec } from "@/lib/canvas";
 import { colors } from "@/lib/colors";
 import type { Stage } from "./stage";
 import type { Mark } from "./types";
-import { emptyBoard, readDrawing, type Cells, type Drawing } from "./ticTacToe";
+import { noLines, type Drawn } from "./dotsAndBoxes";
+import { emptyBoard, type Cells } from "./ticTacToe";
 
 /** Around the squares, and under them for the names. In screen pixels, like the size of the sheet. */
 export const PAD = 12;
@@ -44,7 +45,14 @@ export function placeSheet(view: { w: number; h: number }, shapes: Rect[]) {
 }
 
 export class Board {
-  cells: Cells = emptyBoard();
+  /** Tic tac toe. */
+  readonly cells: Cells = emptyBoard();
+  /** Dots and boxes. */
+  readonly lines: Drawn = noLines();
+  /** Shown under the game. */
+  score = "";
+  /** Whether what is drawn so far says enough, so there is no need to wait for more. */
+  settled = () => false;
   /** It is the visitor's turn: the pencil draws. */
   open = false;
   /** They tried to draw when it was not. */
@@ -66,7 +74,7 @@ export class Board {
   private current: Mark | null = null;
   private lastInk = 0;
 
-  constructor(private readonly stage: Stage) {
+  constructor(private readonly stage: Stage, readonly game: "letters" | "dots") {
     const { editor } = stage;
     const { width: w, height: h } = editor.getViewportScreenBounds();
     const camera = editor.getCamera();
@@ -116,8 +124,8 @@ export class Board {
     this.current = null;
   }
 
-  pick(cell: number) {
-    if (this.open) this.picked = cell;
+  pick(place: number) {
+    if (this.open) this.picked = place;
     else this.hasty = true;
   }
 
@@ -126,18 +134,12 @@ export class Board {
     return this.stage.marks.filter((m) => this.strokes.includes(m.id));
   }
 
-  read(): Drawing | null {
-    return readDrawing(this.ink.map((m) => m.points), this.origin, this.size);
-  }
-
-  /** The pencil is up for long enough. An X has a second line, so one line alone gets more time. */
+  /** The pencil is up for long enough. */
   get finished(): boolean {
     if (this.picked !== null) return true;
     if (this.current || !this.strokes.length) return false;
     const rest = performance.now() - this.lastInk;
-    if (rest < 450) return false;
-    const drawing = this.read();
-    return rest > 1_500 || (typeof drawing === "object" && !!(drawing?.letter || drawing?.dot));
+    return rest > 1_500 || (rest > 450 && this.settled());
   }
 
   start() {

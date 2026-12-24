@@ -25,7 +25,7 @@ export class Stage {
   /** The shape whose text she is changing. */
   focus: Focus | null = null;
   guest: Guest | null = null;
-  /** The sheet for tic tac toe. */
+  /** The sheet for a game. */
   board: Board | null = null;
   asleep = false;
   following = false;

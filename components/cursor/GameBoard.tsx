@@ -1,14 +1,20 @@
-import { useEffect, useRef, type PointerEvent } from "react";
+import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import { colors } from "@/lib/colors";
 import { lines, presence } from "@/lib/cursorContent";
 import type { Board } from "@/lib/cursor/board";
+import { lineAt } from "@/lib/cursor/dotsAndBoxes";
 import type { Show } from "@/lib/cursor/show";
 import type { Stage } from "@/lib/cursor/stage";
 import { hand } from "@/lib/foley";
 import { CursorArrow, CursorTag } from "./CursorArrow";
 import { useFrame } from "./useFrame";
 
-const text = lines.game;
+const { game: text, dots } = lines;
+
+/** A place on the sheet for the keyboard and screen readers. A pointer draws, so only they press. */
+function Place({ board, index, label, taken, style }: { board: Board; index: number; label: string; taken: boolean; style?: CSSProperties }) {
+  return <button type="button" style={style} aria-label={label} aria-disabled={!board.open || taken} onClick={(e) => e.detail === 0 && board.pick(index)} />;
+}
 
 /** Moves the page so that the sheet is in view, and zooms out if it is too large for that. True if it is. */
 function bringBack(stage: Stage, board: Board): boolean {
@@ -26,8 +32,8 @@ function bringBack(stage: Stage, board: Board): boolean {
 }
 
 /**
- * The sheet for tic tac toe (lib/cursor/board.ts). Over the squares the visitor has a pencil. Everywhere else the page
- * works as always. The squares are buttons too, for the keyboard and screen readers.
+ * The sheet for a game (lib/cursor/board.ts). Over the squares the visitor has a pencil. Everywhere else the page
+ * works as always. The squares or lines are buttons too, for the keyboard and screen readers.
  */
 export function GameBoard({ show, board }: { show: Show; board: Board }) {
   const { stage } = show.director;
@@ -92,23 +98,24 @@ export function GameBoard({ show, board }: { show: Show; board: Board }) {
   const { squares, w, h } = board.sheet;
   return (
     <>
-      <div ref={ref} className="pc-board" data-low={board.sheet.low} role="group" aria-label={text.label} style={{ width: w, height: h, background: colors.sticky }}
+      <div ref={ref} className="pc-board" data-low={board.sheet.low} role="group" aria-label={board.game === "dots" ? dots.label : text.label} style={{ width: w, height: h, background: colors.sticky }}
         // The page still scrolls and zooms under it.
         onWheel={(e) => editor.getContainer().dispatchEvent(new WheelEvent("wheel", e.nativeEvent))}
       >
-        <div className="pc-squares" style={{ width: squares, height: squares }} onPointerDown={onDown} onPointerMove={(e) => place(e)} onPointerLeave={(e) => place(e, false)}>
-          {board.cells.map((letter, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={text.square(Math.floor(i / 3) + 1, (i % 3) + 1, letter)}
-              aria-disabled={!board.open || letter !== null}
-              // A pointer draws. Only the keyboard and screen readers press.
-              onClick={(e) => e.detail === 0 && board.pick(i)}
-            />
-          ))}
+        <div className="pc-squares" data-game={board.game} style={{ width: squares, height: squares }} onPointerDown={onDown} onPointerMove={(e) => place(e)} onPointerLeave={(e) => place(e, false)}>
+          {board.game === "letters" &&
+            board.cells.map((letter, i) => <Place key={i} board={board} index={i} label={text.square(Math.floor(i / 3) + 1, (i % 3) + 1, letter)} taken={letter !== null} />)}
+          {board.game === "dots" &&
+            board.lines.map((who, i) => {
+              const { across, from } = lineAt(i);
+              const third = squares / 3;
+              // Lying over its line.
+              const style = { left: from.x * third + (across ? 8 : -8), top: from.y * third + (across ? -8 : 8), width: across ? third - 16 : 16, height: across ? 16 : third - 16 };
+              return <Place key={i} board={board} index={i} label={dots.line(across, from.y + 1, from.x + 1, who)} taken={who !== null} style={style} />;
+            })}
         </div>
         <p className="pc-foot">
+          <span>{board.score}</span>
           <button type="button" data-sound="crush" onClick={() => show.stopGame()}>{text.stop}</button>
         </p>
         <span role="status" className="sr-only">{board.news}</span>

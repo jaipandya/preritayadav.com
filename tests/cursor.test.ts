@@ -10,6 +10,7 @@ import { nextByChance, nextInOrder, parseMemory } from "../lib/cursor/memory";
 import { compare } from "../lib/cursor/observer";
 import { difference } from "../lib/cursor/recorder";
 import { scenes } from "../lib/cursor/scenes";
+import { BOXES, LINE_COUNT, chooseLine, closedBy, lineAt, linesOf, noLines, readLine } from "../lib/cursor/dotsAndBoxes";
 import { offerGame } from "../lib/cursor/game";
 import { ANSWERS, DID, answers, answersChart, answersTo, whatChanged } from "../lib/cursor/answers";
 import { moments } from "../lib/cursor/moments";
@@ -115,11 +116,13 @@ test("what she says is always on the canvas in full, on every screen", () => {
   for (const [w, h] of [[256, 430], [326, 700], [780, 226], [756, 1030], [838, 740]]) {
     for (const tag of [{ w: 80, h: 24 }, { w: 200, h: 130 }, { w: 230, h: 160 }]) {
       for (let x = 0; x <= w; x += 13) for (let y = 0; y <= h; y += 13) {
-        const { left, top } = placeTag({ x, y }, tag, { w, h }, true);
-        expect(x + left).toBeGreaterThanOrEqual(6);
-        expect(x + left + tag.w).toBeLessThanOrEqual(w);
-        expect(y + top).toBeGreaterThanOrEqual(6);
-        expect(y + top + tag.h).toBeLessThanOrEqual(h - 52);
+        for (const sheet of [false, true]) {
+          const { left, top } = placeTag({ x, y }, tag, { w, h }, true, sheet);
+          expect(x + left).toBeGreaterThanOrEqual(6);
+          expect(x + left + tag.w).toBeLessThanOrEqual(w);
+          expect(y + top).toBeGreaterThanOrEqual(6);
+          expect(y + top + tag.h).toBeLessThanOrEqual(h - 52);
+        }
       }
     }
   }
@@ -202,9 +205,74 @@ describe("tic tac toe", () => {
   });
 });
 
+describe("dots and boxes", () => {
+  const origin = { x: 50, y: 80 };
+  const size = 240;
+  const dot = ({ x, y }: { x: number; y: number }) => ({ x: origin.x + x * 80, y: origin.y + y * 80 });
+
+  test("every box has four lines, and every line belongs to one box or two", () => {
+    const uses = Array.from({ length: BOXES }, (_, b) => linesOf(b)).flat();
+    for (let line = 0; line < LINE_COUNT; line++) expect([1, 2]).toContain(uses.filter((l) => l === line).length);
+    expect(uses.length).toBe(36);
+  });
+
+  test("reads which line was drawn, in either direction, crooked, short, a little long, or tapped", () => {
+    for (let seed = 0; seed < 1_200; seed++) {
+      const random = randomFrom(seed);
+      const line = seed % LINE_COUNT;
+      const { from, to } = lineAt(line);
+      const [a, b] = random() < 0.5 ? [dot(from), dot(to)] : [dot(to), dot(from)];
+      const off = () => (random() - 0.5) * 26;
+      const read = (points: { x: number; y: number }[]) => readLine([points], origin, size);
+      expect(read(planStroke([{ x: a.x + off(), y: a.y + off() }, { x: b.x + off(), y: b.y + off() }], random))).toEqual({ line, dot: false });
+      const part = (t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      expect(read(planStroke([part(0.25), part(0.7)], random))).toEqual({ line, dot: false });
+      expect(read(planStroke([part(-0.2), part(1.2)], random))).toEqual({ line, dot: false });
+      expect(read([part(0.4 + random() * 0.2)])).toEqual({ line, dot: true });
+    }
+  });
+
+  test("asks again when a drawing is not one line", () => {
+    const read = (...points: number[][]) => readLine([points.map(([x, y]) => dot({ x, y }))], origin, size);
+    expect(readLine([], origin, size)).toBeNull();
+    expect(read([0, 0], [1, 1])).toBe("unclear");
+    expect(read([0, 0], [1, 0], [2, 0])).toBe("too long");
+    // On a dot, or in the middle of a box.
+    expect(read([1, 1])).toBe("unclear");
+    expect(read([0.5, 0.5])).toBe("unclear");
+  });
+
+  test("every game ends with all nine boxes taken, she only draws free lines, and can be beaten", () => {
+    const wins = { you: 0, her: 0 };
+    for (let seed = 0; seed < 400; seed++) {
+      const random = randomFrom(seed);
+      const drawn = noLines();
+      const score = { you: 0, her: 0 };
+      let who: "you" | "her" = seed % 2 ? "you" : "her";
+      for (let left = LINE_COUNT; left > 0; left--) {
+        const could = drawn.some((_, l) => closedBy(drawn, l).length > 0);
+        const line = chooseLine(drawn, random, who === "you" ? 0 : 0.15);
+        expect(drawn[line]).toBeNull();
+        const closed = closedBy(drawn, line).length;
+        if (could) expect(closed).toBeGreaterThan(0);
+        drawn[line] = who;
+        score[who] += closed;
+        if (!closed) who = who === "you" ? "her" : "you";
+      }
+      expect(score.you + score.her).toBe(BOXES);
+      wins[score.you > score.her ? "you" : "her"]++;
+    }
+    expect(Math.min(wins.you, wins.her)).toBeGreaterThan(100);
+  });
+});
+
 describe("memory", () => {
   test("anything unreadable is a first visit", () => {
     for (const raw of [null, "", "{", "null", "3", "[]", '{"visits":"x","seen":4,"test":1}']) expect(parseMemory(raw)).toMatchObject({ visits: 0, seen: [] });
+  });
+
+  test("keeps the score from when there was one game", () => {
+    expect(parseMemory('{"games":{"you":2,"her":1,"draw":0}}')).toMatchObject({ letters: { you: 2, her: 1, draw: 0 }, dots: { you: 0, her: 0, draw: 0 } });
   });
 
   test("ten visits show ten different scenes, and after that the one seen longest ago", () => {

@@ -38,7 +38,7 @@
   left: 15px;
   top: 17px;
   width: max-content;
-  max-width: min(230px, 62vw);
+  max-width: min(230px, 72vw);
   padding: 3px 9px;
   border-radius: 3px 10px 10px;
   color: #fff;
@@ -69,7 +69,7 @@
 .pc-cursor[data-outside="up"] .pc-tag b::before { content: "\2191  "; }
 .pc-cursor[data-outside="down"] .pc-tag b::before { content: "\2193  "; }
 
-/* Tic tac toe (GameBoard.tsx). */
+/* Tic tac toe, dots and boxes (GameBoard.tsx). */
 .pc-board {
   position: absolute;
   left: 0;
@@ -80,14 +80,18 @@
   pointer-events: auto;
   touch-action: none;
 }
-.pc-squares { display: grid; grid-template-columns: repeat(3, 1fr); cursor: none; -webkit-user-select: none; user-select: none; }
-.pc-squares button { cursor: none; }
+.pc-squares { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); cursor: none; -webkit-user-select: none; user-select: none; }
+.pc-squares button { position: relative; cursor: none; }
+.pc-squares[data-game="dots"] button { position: absolute; }
+/* A line can begin a little outside. */
+.pc-squares::before { content: ""; position: absolute; inset: -12px -12px -8px; }
 .pc-board button:focus-visible { outline: 2px solid var(--color-foreground); outline-offset: -3px; border-radius: 6px; }
-.pc-foot { display: flex; justify-content: flex-end; }
+.pc-foot { display: flex; justify-content: space-between; align-items: flex-end; font-size: 13px; }
 .pc-foot button { position: relative; margin-top: 8px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.pc-foot button::after { content: ""; position: absolute; inset: -8px -12px -12px; }
+.pc-foot button::after { content: ""; position: absolute; inset: 0 -12px -12px -4px; }
 .pc-board[data-low="true"] { display: flex; gap: 12px; }
-.pc-board[data-low="true"] .pc-foot { align-items: flex-end; }
+.pc-board[data-low="true"] .pc-foot { flex: 1; flex-direction: column; justify-content: flex-end; text-align: right; }
+.pc-board[data-low="true"] .pc-foot button { text-align: right; }
 .pc-pen { position: absolute; left: 0; top: 0; z-index: 1; opacity: 0; }
 .pc-pen[data-shown="true"] { opacity: 1; }
 .pc-pen .pc-tag { font-size: 12px; padding: 2px 8px; }
@@ -144,4 +148,10 @@
   /* Large enough for a finger. */
   .pc-face::after { content: ""; position: absolute; inset: -7px; }
   .pc-choices :is(button, a), .pc-menu button { min-height: 44px; }
+}
+/* A phone on its side: low, but wide. */
+@media (max-height: 480px) {
+  .pc-tag:has(.pc-choices) { max-width: min(400px, 60vw); }
+  .pc-menu { width: min(400px, 60vw); padding-block: 7px 2px; }
+  .pc-menu div { margin-top: 0; }
 }

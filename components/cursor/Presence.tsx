@@ -32,7 +32,10 @@ export function Presence({ show }: { show: Show }) {
             {stage.board ? (
               <button type="button" onClick={act(() => show.stopGame())}>{lines.game.stop}</button>
             ) : (
-              <button type="button" onClick={act(() => show.startGame())}>{lines.game.menu}</button>
+              <>
+                <button type="button" onClick={act(() => show.startGame("letters"))}>{lines.game.menu}</button>
+                <button type="button" onClick={act(() => show.startGame("dots"))}>{lines.dots.menu}</button>
+              </>
             )}
             {stage.visible && <button type="button" onClick={act(() => show.follow(!stage.following))}>{stage.following ? presence.unfollow : presence.follow}</button>}
             {sentAway ? (

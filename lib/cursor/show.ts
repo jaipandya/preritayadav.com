@@ -8,7 +8,7 @@
 import type { AnyShape, CanvasPointerEvent, Editor, ShapeId } from "@/lib/canvas";
 import { answerActs, answers, answersTo, whatChanged } from "./answers";
 import { Director, Missing, Stopped } from "./director";
-import { offerGame, startGame } from "./game";
+import { offerGame, startGame, type Game } from "./game";
 import { setLinkTaker } from "./links";
 import { Machine, type State } from "./machine";
 import { arriveAt, isHidden, nextByChance, nextInOrder, readMemory, remember, see, setHidden } from "./memory";
@@ -135,8 +135,8 @@ export class Show {
   }
 
   /** The visitor wants to play, whatever she is doing, and also when they sent her away. */
-  startGame() {
-    this.asked = startGame;
+  startGame(game: Game) {
+    this.asked = startGame[game];
     if (this.machine.state === "off") this.invite();
     // Between two things she sees it by herself.
     else if (this.current || this.machine.state === "reacting") this.cutShort("takeover");

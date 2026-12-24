@@ -170,7 +170,7 @@ function Hers({ show }: { show: Show }) {
     const tag = element.querySelector<HTMLElement>(".pc-tag");
     if (!tag) return;
     const { offsetWidth: w, offsetHeight: h } = tag;
-    const { left, top } = outside ? { left: 0, top: 0 } : placeTag({ x: px, y: py }, { w, h }, { w: width, h: height }, stage.bubble !== "");
+    const { left, top } = outside ? { left: 0, top: 0 } : placeTag({ x: px, y: py }, { w, h }, { w: width, h: height }, stage.bubble !== "", stage.board !== null);
     tag.style.left = `${left}px`;
     tag.style.top = `${top}px`;
   });

@@ -415,6 +415,22 @@ describe.skipIf(!SITE)("in Chrome", () => {
       expect(errors).toEqual([]);
     });
 
+    test("plays dots and boxes: a line between two dots is read, and she draws one back", async () => {
+      await openCanvas("/about");
+      await press("document.querySelector('.pc-face')");
+      await press(button("Play dots and boxes"));
+      await until("document.querySelector('.pc-squares button[aria-disabled=false]')", 25_000);
+      const taken = "[...document.querySelectorAll('.pc-squares button')].map((b) => b.ariaLabel.split(': ')[1]).filter((s) => s !== 'free').join()";
+      const { x, y } = await center("document.querySelectorAll('.pc-squares button')[4]");
+      await drag([x - 34, y - 2], [x, y + 2], [x + 34, y - 1]);
+      await until("/: yours$/.test(document.querySelectorAll('.pc-squares button')[4].ariaLabel)", 8_000);
+      await until(`${taken}.includes("Prerita")`, 12_000);
+      await press("document.querySelector('.pc-face')");
+      await press(button("Send her away"));
+      await until("!document.querySelector('.pc-board') && !document.querySelector('.pc-cursor')");
+      expect(errors).toEqual([]);
+    });
+
     test("answers when the visitor erases what she is working on", async () => {
       await openCanvas("/");
       await until("document.querySelector('.pc-focus')", 25_000);

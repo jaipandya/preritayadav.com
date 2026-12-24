@@ -89,16 +89,19 @@ flowchart LR
 
 "Working on" is every shape the act has used so far (`Director.touched`). `Show.onChange` and `Show.answerTaken` decide which row it is. The remarks about the rest of the page are in `reactions.ts`.
 
-## Tic tac toe
+## Games: tic tac toe, dots and boxes
 
-The visitor starts it in the menu behind her face, on any page, also when they sent her away. She also suggests it herself now and then, as one of the small moments.
+The visitor starts one in the menu behind her face, on any page, also when they sent her away. She also suggests one herself now and then, as one of the small moments.
 
-She puts a sheet of paper on the page, where it covers the least, and the visitor has a pencil over the squares. What they draw is read (`readDrawing` in `ticTacToe.ts`): which square, and an X, an O or something else. The first drawing decides who is what. The squares also work with the keyboard. The sheet is not on the canvas, so nothing of it is saved or built. She misses a threat about one time in four, less after she lost, so she can be beaten.
+What the games share (the sheet, the pencil, turns, the score, playing again) is in `board.ts`, `turns.ts` and `game.ts`. A new game needs its rules, a function that reads a drawing, and a round like `dotsRound`.
+
+She puts a sheet of paper on the page, where it covers the least, and the visitor has a pencil over the squares. What they draw is read. In tic tac toe (`readDrawing` in `ticTacToe.ts`): which square, and an X, an O or something else. The first drawing decides who is what. In dots and boxes (`readLine` in `dotsAndBoxes.ts`): which line between two dots. Whoever closes a box gets their letter in it (P for her, Y for you) and goes again. Everything also works with the keyboard. The sheet is not on the canvas, so nothing of it is saved or built. She does not look about one time in three, less after she lost, so she can be beaten.
 
 | Case | What happens |
 |---|---|
-| Drawn over several squares, outside, or in a taken square | She says so, rubs it out, and the visitor tries again |
-| Only a line, a scribble, or a tap | Counts in that square |
+| Drawn over several squares, outside, in a taken place, or a line that is not between two dots | She says so, rubs it out, and the visitor tries again |
+| Tic tac toe: only a line or a scribble | Counts in that square |
+| A tap | Counts as the square or line it is on |
 | Her letter instead of theirs | Counts, with a remark |
 | Drawing while she draws | Not possible, she mentions it |
 | No move for 30 seconds, twice | She puts the game away |
