@@ -552,6 +552,24 @@ describe.skipIf(!SITE)("in Chrome", () => {
       await until("location.pathname.startsWith('/work/')");
     });
 
+    test("the page sits in the middle of the window frame on every phone width, and after Reset", async () => {
+      const margins = `(() => {
+        const [card, frame] = [${CARD}, document.querySelector("footer").parentElement].map((e) => e.getBoundingClientRect());
+        return [card.left - frame.left, frame.right - card.right];
+      })()`;
+      for (const width of [320, 360, 390, 430]) {
+        await size(width, 844, true);
+        await openCanvas("/work");
+        const [left, right] = await evaluate<number[]>(margins);
+        expect(Math.abs(left - right)).toBeLessThan(2);
+        expect(left).toBeGreaterThan(0);
+      }
+      const before = await evaluate<number[]>(margins);
+      await tap(await center(`[...document.querySelectorAll("button")].find((b) => b.checkVisibility() && /reset/i.test(b.ariaLabel || b.title || b.textContent))`));
+      await until(CARD);
+      expect(await evaluate<number[]>(margins)).toEqual(before);
+    });
+
     test("Prerita's cursor comes, stays on the canvas, and a tap on it is a high five", async () => {
       await evaluate(`localStorage.removeItem("${HIDDEN_KEY}")`);
       await openCanvas("/");

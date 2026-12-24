@@ -9,7 +9,7 @@ import { QuickdrawCanvas } from "./QuickdrawCanvas";
 import { canvasImageUrl } from "@/components/shapes/CanvasImageShapeUtil";
 import { getHref, isNavigable } from "@/lib/canvasMeta";
 import { BOUND_KEYS_META, ITEM_KEYS_META, boundKeysOf, itemKeysOf } from "@/lib/contentOverrides";
-import { CANVAS_W } from "@/lib/layoutHelpers";
+import { CANVAS_W, centerCamera } from "@/lib/layoutHelpers";
 import { attachCanvasSounds } from "@/lib/canvasSounds";
 import { desk } from "@/lib/foley";
 import { CursorLayer } from "@/components/cursor/CursorLayer";
@@ -44,12 +44,10 @@ function recordBoundKeys(editor: Editor) {
   editor.setPageMeta({ [BOUND_KEYS_META]: boundKeysOf(shapes), [ITEM_KEYS_META]: itemKeysOf(shapes) });
 }
 
-/** On mobile, zoom out so the canvas content fits better on the small screen. */
+/** On mobile, zoom out so the canvas content fits better on the small screen, and a little more on the narrowest phones. */
 function applyMobileCamera(editor: Editor) {
   if (window.innerWidth >= 768) return;
-  const vb = editor.getViewportScreenBounds();
-  const z = 0.5;
-  editor.setCamera({ x: vb.width / 2 - (CANVAS_W / 2) * z, y: 0, z });
+  centerCamera(editor, { z: Math.min(0.5, editor.getViewportScreenBounds().width / CANVAS_W) });
 }
 
 export function WipCanvas({
@@ -106,13 +104,7 @@ export function WipCanvas({
       const handleKeyDown = (e: KeyboardEvent) => {
         if ((e.metaKey || e.ctrlKey) && e.key === "0") {
           e.preventDefault();
-          const camera = editor.getCamera();
-          const vb = editor.getViewportScreenBounds();
-          editor.setCamera({
-            x: -(CANVAS_W / 2) + vb.width / 2,
-            y: camera.y,
-            z: 1,
-          });
+          centerCamera(editor, { y: editor.getCamera().y });
         }
       };
       document.addEventListener("keydown", handleKeyDown);

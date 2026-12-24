@@ -4,9 +4,10 @@ import { bind, withContent } from "./contentOverrides";
 export const CANVAS_W = 560;
 export const LEFT_PAD = 20;
 
-export function centerCamera(editor: Editor) {
+/** Put the middle of the page in the middle of the window. The camera counts in page units, so half the window is divided by the zoom. */
+export function centerCamera(editor: Editor, { y = 0, z = 1 }: { y?: number; z?: number } = {}) {
   const vb = editor.getViewportScreenBounds();
-  editor.setCamera({ x: -(CANVAS_W / 2) + vb.width / 2, y: 0, z: 1 });
+  editor.setCamera({ x: vb.width / 2 / z - CANVAS_W / 2, y, z });
 }
 
 export function createBackButton(
