@@ -64,7 +64,9 @@ function header(editor: Editor, data: WorkItem): number {
   annotation(editor, data.slug, "company", y, eyebrow.text, 13, CW, 20, LEFT_PAD, [bind(workKey(data.slug, eyebrow.field), eyebrow.text)]);
   y += 24;
 
-  const titleHeight = data.title.length > 30 ? 84 : 45;
+  // Titles are drawn 42px a line, and can wrap after a hyphen.
+  const titleLines = Math.round(textHeight(data.title.replace(/-/g, "- "), 30, 490) / (30 * LINE_HEIGHT));
+  const titleHeight = Math.max(45, titleLines * 42);
   annotation(editor, data.slug, "title", y, data.title, 30, 500, titleHeight, LEFT_PAD, [bind(workKey(data.slug, "title"), data.title)]);
   y += titleHeight + 5;
 

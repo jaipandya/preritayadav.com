@@ -45,7 +45,7 @@ export interface WorkItem {
 const fitpass: WorkItem = {
   slug: "fitpass-partner-app",
   number: "01",
-  title: "From a list of features to a gym’s day",
+  title: "From a list of features to a clearer operating system for gyms & studios",
   tagline: "Fitpass Partner App redesign",
   summaryTagline: "From a list of features to a gym’s day",
   company: "Fitpass",
@@ -56,7 +56,7 @@ const fitpass: WorkItem = {
   illustrationType: "fitpass",
   overviewTitle: "In short",
   overview:
-    "Gym owners and managers use the Fitpass Partner App to run their day: bookings, sessions, schedules and who’s working out right now. Features had been added one at a time, and the app ended up organised the way it was built rather than the way a gym runs. I restructured it around the partner’s day. The work included a Today view, a live view of who’s in the gym, clearer modules, separate experiences for owners and managers, and new design system components to support all of it.",
+    "Gym owners and managers use the Fitpass Partner App to run their day: bookings, sessions, schedules and who’s working out right now. Features had been added one at a time, and the app ended up organised the way it was built rather than the way a gym runs. The restructuring was done around the partner’s day. The work included a Today view, a live view of who’s in the gym, clearer modules, separate experiences for owners and managers, and new design system components to support all of it.",
   challenge: "",
   process: [],
   approach: "",
@@ -115,7 +115,7 @@ const fitpass: WorkItem = {
       height: 823,
     },
   ],
-  layoutVersion: 9,
+  layoutVersion: 10,
   featured: true,
   archived: false,
   layoutFormat: "story",
@@ -143,7 +143,7 @@ const abhiloans: WorkItem = {
     {
       title: "The problem",
       body:
-        "A loan against your investments means proving who you are, linking your portfolio, choosing a loan type and pledging securities as collateral. Each step makes sense on its own, but together the old flow felt like one form after another with no end in sight.\n\nGoing through it, the problems were easy to spot. There were no visible stages, so people never knew how much was left. Some details were asked for twice, which in a financial app makes you wonder whether the first attempt went through. The hardest steps also came without warning. One tap on Continue and you were on a KYC or pledge screen that looked nothing like the rest of the app, and that’s where most people dropped off.",
+        "A loan against your investments means proving who you are, linking your portfolio, choosing a loan type and pledging securities as collateral. Each step makes sense on its own, but together the old flow felt like one form after another with no end in sight.\n\nGoing through it, the problems were easy to spot. There were no visible stages, so people never knew how much was left. Some details were asked for twice, which in a financial app makes you wonder whether the first attempt went through. The hardest steps also came without warning. One tap on Continue and you were on a KYC or pledge screen that looked nothing like the rest of the app.",
     },
     {
       title: "What couldn’t change",
@@ -161,7 +161,7 @@ const abhiloans: WorkItem = {
     "Every step that makes the loan secure is still there. What changed is how the flow feels: people know where they are, what comes next and what they’re applying for. They also know what an outside screen will ask of them before they reach it.",
   learningsTitle: "Looking back",
   learnings:
-    "Some of the complexity in financial products can’t be designed away. The opportunity is to organise it so users don’t have to carry it themselves.\n\nOne thing worth doing differently next time: setting up stage-by-stage drop-off tracking before launch. Drop-off was the original problem, so a clean before-and-after would have been the most useful thing to have.",
+    "Some of the complexity in financial products can’t be designed away. The opportunity is to organise it so users don’t have to carry it themselves.\n\nWhat I’d explore next is the journey stage by stage, from the first screen to the pledge, to see where people move through smoothly and where they still pause. That would show which step to improve next.",
   showAtAGlance: true,
   atAGlanceImages: [
     {
@@ -193,7 +193,7 @@ const abhiloans: WorkItem = {
       height: 825,
     },
   ],
-  layoutVersion: 12,
+  layoutVersion: 13,
   featured: true,
   archived: false,
   layoutFormat: "story",
@@ -204,7 +204,7 @@ const ema: WorkItem = {
   number: "03",
   title: "Building personas & chatbot builder",
   tagline: "Designing a system for configuring, managing and using reusable AI-powered workflows across an organisation",
-  summaryTagline: "How a company sets up its AI, and how its people talk to it",
+  summaryTagline: "Designing a system for configuring, managing and using reusable AI-powered workflows across an organisation",
   company: "Ema",
   role: "Product Designer",
   duration: "6 months",
@@ -212,7 +212,7 @@ const ema: WorkItem = {
   illustrationType: "ema",
   overviewTitle: "In short",
   overview:
-    "Ema is an enterprise AI platform that provides “AI Employees” to automate business workflows. Personas is the part of the product that covers two things: how admins set up reusable AI workflows, and how employees then use those workflows through a conversation. There are two kinds of user in one system: the people who configure it and the people who talk to it.",
+    "Ema is an enterprise AI platform that provides “AI Employees” to automate business workflows. Personas is the part of the product that covers two things: how admins set up reusable AI workflows, and how employees then use those workflows through a conversation.",
   challenge: "",
   process: [],
   approach: "",
@@ -235,7 +235,7 @@ const ema: WorkItem = {
     },
   ],
   outcome: "",
-  layoutVersion: 8,
+  layoutVersion: 9,
   featured: true,
   archived: false,
   layoutFormat: "story",
@@ -246,7 +246,7 @@ const ema: WorkItem = {
 const epic: WorkItem = {
   slug: "epic-reading-onboarding",
   number: "01",
-  title: "Helping kids find a book when they don’t know what they want",
+  title: "Explore page redesign to make it easier for kids to discover something they want to read",
   tagline: "Epic Explore page redesign",
   summaryTagline: "Helping kids find a book when they don’t know what they want",
   company: "Epic",
@@ -285,10 +285,7 @@ const epic: WorkItem = {
   ],
   outcomeTitle: "Where it landed",
   outcome:
-    "Explore went from one main way in to several, based on characters, series, topics, popularity and the time of year. It also gave tablet and web a common layout foundation that adapts to each screen.",
-  learningsTitle: "Looking back",
-  learnings:
-    "For a product full of content, discovery depends less on how much you have and more on how many ways people have into it.\n\nNext time, I’d want to know which entry points kids actually use. My guess is that characters and series do most of the work, and that would decide what sits at the top of the page.",
+    "The redesign gave Explore several ways in instead of one: characters, series, topics, popularity and the time of year. It also gave tablet and web a common layout foundation that adapts to each screen.\n\nWe handed the designs over to the team, but unfortunately the project was never picked up for development. So we didn’t get to test how easily kids could find their way through the books. It was still a good exercise in designing for readers who can’t always tell you what they’re looking for.",
   showAtAGlance: true,
   atAGlanceImages: [
     {
@@ -341,7 +338,7 @@ const epic: WorkItem = {
       height: 901,
     },
   ],
-  layoutVersion: 12,
+  layoutVersion: 13,
   featured: false,
   archived: false,
   layoutFormat: "story",
@@ -418,7 +415,7 @@ const superTeacher: WorkItem = {
     {
       title: "Mapping the Workflows",
       body:
-        "We broke the experience into smaller tasks and mapped how they connected.\n\nThe flow covered creating a batch, setting up fees, tracking payments, marking students paid, and sending reminders.\n\nWe also considered less frequent edge cases such as refunds, fee waivers, and restricting students when fees remain unpaid. The flow went through multiple iterations as we explored the different ways these actions could fit together.",
+        "We broke the experience into smaller tasks and mapped how they connected. The flow covered creating a batch, setting up fees, tracking payments, marking students paid, and sending reminders.\n\nWe also considered less frequent edge cases such as refunds, fee waivers, and restricting students when fees remain unpaid. The flow went through multiple iterations as we explored the different ways these actions could fit together.",
     },
     {
       title: "What we designed",
@@ -472,7 +469,7 @@ const superTeacher: WorkItem = {
       height: 825,
     },
   ],
-  layoutVersion: 12,
+  layoutVersion: 13,
   featured: false,
   archived: true,
   layoutFormat: "story",
@@ -538,7 +535,7 @@ const zkagi: WorkItem = {
       height: 950,
     },
   ],
-  layoutVersion: 10,
+  layoutVersion: 11,
   featured: false,
   archived: true,
   layoutFormat: "story",
@@ -566,7 +563,7 @@ const mentorDashboard: WorkItem = {
     {
       title: "The problem",
       body:
-        "A mentor might look after dozens of students, each on a different path. Raw numbers tell a mentor what happened. They don’t tell them what to do next.",
+        "A mentor might look after dozens of students, each on a different path. Their progress came in PDFs that were updated once a week, so nothing was in real time. When a mentor spoke to a parent, the numbers in front of them could already be days old.\n\nRaw numbers tell a mentor what happened. They don’t tell them what to do next.",
     },
     {
       title: "What I worked on",
@@ -606,7 +603,7 @@ const mentorDashboard: WorkItem = {
       height: 825,
     },
   ],
-  layoutVersion: 9,
+  layoutVersion: 10,
   featured: false,
   archived: true,
   layoutFormat: "story",
