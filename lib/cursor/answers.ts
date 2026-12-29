@@ -10,21 +10,20 @@ import type { Director } from "./director";
 import { circle } from "./motion";
 import type { Act } from "./types";
 
-export const DID = ["erased", "erased again", "moved", "resized", "rewrote", "only held", "erased three things", "erased everything", "undid it", "drew", "wrote", "pressed Reset"] as const;
+export const DID = ["erased", "erased again", "moved", "resized", "rewrote", "only held", "erased everything", "undid it", "drew", "wrote", "pressed Reset"] as const;
 export type Did = (typeof DID)[number];
 
-type Answer = "bringBack" | "rampage" | "agree" | "giveIn" | "remark" | "letGo" | "blank" | "freshStart";
+type Answer = "bringBack" | "agree" | "giveIn" | "remark" | "letGo" | "blank" | "freshStart";
 
 /** "-" cannot happen there: it is one of the other rows. */
 export const ANSWERS: Record<Did, { hers: Answer[] | "-"; other: Answer[] | "-" }> = {
-  erased: { hers: ["bringBack", "rampage", "agree"], other: ["remark"] },
+  erased: { hers: ["bringBack", "agree"], other: ["remark"] },
   // What she brought back. She does not do that twice.
   "erased again": { hers: ["giveIn"], other: ["giveIn"] },
   moved: { hers: ["remark"], other: ["remark"] },
   resized: { hers: ["remark"], other: ["remark"] },
   rewrote: { hers: ["remark"], other: ["remark"] },
   "only held": { hers: ["letGo"], other: "-" },
-  "erased three things": { hers: "-", other: ["rampage"] },
   "erased everything": { hers: ["blank"], other: ["blank"] },
   "undid it": { hers: ["remark"], other: ["remark"] },
   drew: { hers: "-", other: ["remark"] },
@@ -34,7 +33,6 @@ export const ANSWERS: Record<Did, { hers: Answer[] | "-"; other: Answer[] | "-" 
 
 const NAMES: Record<Answer, string> = {
   bringBack: "Brings it back",
-  rampage: "Goes on a rampage: erases more, for show",
   agree: "Agrees, it stays gone",
   giveIn: "Gives in, it stays gone",
   remark: "Says what she thinks of it",
@@ -46,8 +44,6 @@ const NAMES: Record<Answer, string> = {
 /** What can come after an answer, and what is on the canvas then. */
 const THEN: Array<[Answer | "kept", string, Answer | "back" | "kept"]> = [
   ["bringBack", "erased again", "giveIn"],
-  ["rampage", "Bring it back, or no answer", "back"],
-  ["rampage", "Keep it like this", "kept"],
   ["blank", "Bring it back", "back"],
   ["blank", "Leave it empty, or no answer", "kept"],
   ["kept", "Undo or Reset", "back"],
@@ -108,55 +104,6 @@ function putBack(d: Director) {
   d.onCommit();
 }
 
-const AT_MOST = 6;
-
-/** The things around her that the visitor can see, each time the nearest one. */
-function victims(d: Director): string[] {
-  const left = d.editor.getCurrentPageShapes().flatMap((shape) => {
-    const name = shape.meta?.variationId;
-    return typeof name === "string" && d.editor.isCustomShape(shape) && d.sees(name) ? [{ name, at: middleOf(d, shape) }] : [];
-  });
-  const order: string[] = [];
-  let from = d.spot;
-  while (left.length && order.length < AT_MOST) {
-    left.sort((a, b) => Math.hypot(a.at.x - from.x, a.at.y - from.y) - Math.hypot(b.at.x - from.x, b.at.y - from.y));
-    const next = left.shift()!;
-    from = next.at;
-    order.push(next.name);
-  }
-  return order;
-}
-
-async function rampage(d: Director) {
-  await goThere(d);
-  await talk(d, oneOf(d, say.rampage.start));
-  const names = victims(d);
-  d.stage.set({ tool: "eraser" });
-  for (const [i, name] of names.entries()) {
-    await d.to(name, { fx: 0.35, fy: 0.5 });
-    await d.scrub(name);
-    if (i % 2 === 0 && i < names.length - 1) await d.say(say.rampage.during[(i / 2) % say.rampage.during.length], 250);
-    else d.hush();
-  }
-  d.stage.set({ tool: "arrow" });
-  await d.think(900);
-  await talk(d, say.rampage.done);
-}
-
-async function afterRampage(d: Director) {
-  const answer = await d.ask(say.rampage.ask, [{ id: "back", label: say.rampage.back }, { id: "keep", label: say.rampage.keep }], 25_000);
-  if (answer !== "keep") {
-    await d.undo();
-    return talk(d, say.rampage.onBack);
-  }
-  // The visitor wants this, so now it is real: saved, one step to undo, and part of the next build.
-  const { editor } = d;
-  const ids = editor.getCurrentPageShapes().filter((s) => editor.getPreview(s.id)?.hidden).map((s) => s.id);
-  editor.run(() => editor.deleteShapes(ids));
-  d.onCommit();
-  return talk(d, say.rampage.onKeep);
-}
-
 const act = (id: string, title: string, brief: string, perform: Act["perform"], after?: Act["after"]): Act => ({
   id: `reaction-${id}`,
   kind: "reaction",
@@ -191,7 +138,6 @@ export const answerActs = {
       await talk(d, oneOf(d, say.bringBack.done));
     }
   ),
-  rampage: act("erased-rampage", "The visitor erased her work: she erases more", "Someone erased what you were working on. You love it. Erase more.", rampage, afterRampage),
   agree: act("erased-agree", "The visitor erased her work: she agrees", "Someone erased what you were working on. They are right.", async (d) => {
     await goThere(d);
     await talk(d, oneOf(d, say.agree));
@@ -207,7 +153,7 @@ export const answerActs = {
       await talk(d, say.blank.look);
     },
     async (d) => {
-      const answer = await d.ask(say.blank.ask, [{ id: "back", label: say.rampage.back }, { id: "keep", label: say.blank.keep }], 30_000);
+      const answer = await d.ask(say.blank.ask, [{ id: "back", label: say.blank.back }, { id: "keep", label: say.blank.keep }], 30_000);
       if (answer === "back") {
         putBack(d);
         await d.pause(400, 800);

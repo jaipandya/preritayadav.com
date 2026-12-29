@@ -32,27 +32,6 @@ const under = (d: Director, name: string, width: number): Vec[] => {
 
 const small: Small[] = [
   {
-    id: "moment-typo", title: "A typo in a heading", brief: "Misspell this heading, notice it a little late, fix it.",
-    pages: ["home"], anchor: "blog-heading",
-    async perform(d) {
-      await d.openText("blog-heading", "text", true);
-      await d.type("blog-heading", say.blogTypo.wrong);
-      d.closeText();
-      await d.to("blog-heading", { fx: 0.8, fy: 1.4 });
-      await d.think(2000);
-      await d.say(say.blogTypo.say);
-      d.hush();
-      await d.openText("blog-heading");
-      await d.type("blog-heading", say.blogTypo.right);
-      d.closeText();
-    },
-  },
-  {
-    id: "moment-honest", title: "A more honest heading", brief: "Rename this heading to something more honest, then put it back.",
-    pages: ["home"], anchor: "selected-work-heading",
-    perform: (d) => tryText(d, "selected-work-heading", say.honest.text),
-  },
-  {
     id: "moment-star", title: "Draws attention to the button", brief: "Draw something around the button to make people press it.",
     pages: ["home"], anchor: "hero-cta",
     async perform(d) {
@@ -229,18 +208,6 @@ const small: Small[] = [
       await d.say(say.arrow);
       d.hush();
       await d.think(2500);
-    },
-  },
-  {
-    id: "moment-who-wrote", title: "Winces at her own words", brief: "Read this line like you see it for the first time.",
-    pages: ["case"], anchor: "case:tagline",
-    async perform(d) {
-      for (const fx of [0.05, 0.35, 0.7]) await d.to("case:tagline", { fx, fy: 0.6 });
-      await d.think(1400);
-      await d.say(say.whoWrote);
-      await d.think(900);
-      await d.say(say.iWrote);
-      d.hush();
     },
   },
   {

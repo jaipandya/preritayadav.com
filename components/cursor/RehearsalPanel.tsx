@@ -9,7 +9,7 @@ import { hasTake } from "@/lib/cursor/takes";
 import type { Vec } from "@/lib/canvas";
 
 const GROUPS: Array<[Act["kind"], string]> = [
-  ["scene", "The nine visits"],
+  ["scene", "The eight visits"],
   ["moment", "Small moments"],
   ["reaction", "Answers to the visitor"],
   ["rare", "Rare"],

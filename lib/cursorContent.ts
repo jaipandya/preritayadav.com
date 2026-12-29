@@ -4,10 +4,10 @@
  */
 import { aboutTitle } from "./aboutContent";
 import { contactEmail, contactTitle } from "./contactContent";
-import { blogHeading, featuredWorkHeading, hero } from "./landingContent";
+import { hero } from "./landingContent";
 import { workTitle } from "./workListingContent";
 
-const [role, headline] = hero.subtitle.split("\n");
+const [role] = hero.subtitle.split("\n");
 const withHeadline = (text: string) => `${role}\n${text}`;
 
 export const presence = {
@@ -42,9 +42,6 @@ export const headlines = {
   first: withHeadline("I make complicated things feel obvious"),
   half: withHeadline("Crafting intuitive, human-cent"),
   short: withHeadline("I design things. Carefully."),
-  voteA: { id: "a", label: "The obvious one", text: withHeadline("I make complicated things feel obvious") },
-  voteB: { id: "b", label: "The banking one", text: withHeadline("Ten years of managing risk. Now I design things people trust") },
-  untouched: headline,
 };
 
 export const lines = {
@@ -54,21 +51,12 @@ export const lines = {
       protest: ["hey, I was using that", "wait. that one was load-bearing", "that's not feedback, that's demolition"],
       done: ["there. hear me out on this one", "one more round, then we decide", "it tested well. mostly with me"],
     },
-    rampage: {
-      start: ["ooh. yes. let's remove more", "finally, someone who edits. my turn", "less is more? hold my chai"],
-      during: ["this too", "nobody reads this", "never needed it"],
-      done: "there. minimalism",
-      ask: "too far?",
-      back: "Bring it back",
-      keep: "Keep it like this",
-      onBack: "ok. some of it was useful",
-      onKeep: "brave. Undo or Reset brings it back if you miss it",
-    },
     agree: ["fair. it was doing too much", "kill your darlings, they said", "good cut. the page can breathe now"],
     giveIn: "twice. ok, that's a finding. it stays gone",
     blank: {
       look: "blank canvas. every designer's favourite fear",
       ask: "want it all back?",
+      back: "Bring it back",
       keep: "Leave it empty",
       onBack: "phew. version one was fine",
       onKeep: "respect. Reset is right there when you miss it",
@@ -81,12 +69,6 @@ export const lines = {
   },
   cards: { start: "what if these were the other way round", hate: "no", more: "no no no", done: "ok. it was right the first time" },
   chai: { note: "chai, back in 5", back: "ok. chai secured", done: "where was I" },
-  vote: {
-    stuck: "stuck between two headlines. help?",
-    chosen: "done. it's really in there now",
-    build: "press Build and you'll see it on the finished page",
-    none: "ok I'll sleep on it",
-  },
   travel: {
     start: "26 countries and I still draw mountains like this",
     more: "we sold everything we owned and went",
@@ -167,8 +149,6 @@ export const lines = {
     her: ["boxes are kind of my job", "mine. I've been drawing frames for years", "that's what a good grid does"],
   },
   moments: {
-    blogTypo: { wrong: "Writting & ideas", right: blogHeading, say: "...wow" },
-    honest: { text: "Work I still like", back: featuredWorkHeading },
     star: "me, being subtle",
     straight: "was that always crooked",
     smaller: "smaller?",
@@ -183,8 +163,6 @@ export const lines = {
     hello: { text: aboutTitle.replace("Hi,", "Hello,"), say: "too formal" },
     sayHi: { text: "Say hi", back: contactTitle, say: "maybe" },
     arrow: "this one works, I check it a lot",
-    whoWrote: "who wrote this",
-    iWrote: "oh. me",
     gap: "24. nice",
     scratch: "nope",
     guide: "lined up. finally",

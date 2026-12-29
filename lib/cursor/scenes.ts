@@ -107,42 +107,6 @@ export const scenes: Act[] = [
     },
   },
   {
-    id: "scene-05-vote",
-    kind: "scene",
-    title: "Torn between two headlines, the visitor chooses",
-    brief: "Type two different headlines, going back and forth between them. Stop there: the vote comes by itself.",
-    pages: ["home"],
-    anchor: HEADLINE,
-    async perform(d) {
-      await d.openText(HEADLINE, "text", true);
-      await d.type(HEADLINE, headlines.voteA.text);
-      await d.think(1500);
-      await d.type(HEADLINE, headlines.voteB.text);
-      d.closeText();
-      await d.to(HEADLINE, { fx: 0.95, fy: 1.35 });
-      await d.think(1500);
-    },
-    async after(d) {
-      const { voteA, voteB } = headlines;
-      const answer = await d.ask(lines.vote.stuck, [voteA, voteB].map(({ id, label }) => ({ id, label })), 30_000);
-      const chosen = [voteA, voteB].find(({ id }) => id === answer);
-      if (!chosen) {
-        await d.say(lines.vote.none);
-        return d.hush();
-      }
-      await d.openText(HEADLINE);
-      await d.type(HEADLINE, chosen.text);
-      d.closeText();
-      // The visitor chose this, so it is a real change: saved, undoable, and part of the next build.
-      const id = d.idOf(HEADLINE);
-      d.editor.updateShape({ id, props: { text: chosen.text } });
-      d.onCommit();
-      await d.say(lines.vote.chosen);
-      await d.say(lines.vote.build);
-      d.hush();
-    },
-  },
-  {
     id: "scene-06-travel",
     kind: "scene",
     title: "Draws a place from her travels",

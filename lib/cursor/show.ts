@@ -33,9 +33,6 @@ const REACTION_REST_MS = 22_000;
 const IDLE_MS = 45_000;
 const AWAY_LONG_ENOUGH_MS = 15_000;
 const HIGH_FIVE_MS = 700;
-/** Erasing this many things in this time looks like a plan. */
-const SPREE = 3;
-const SPREE_MS = 60_000;
 
 export class Show {
   readonly director: Director;
@@ -58,7 +55,6 @@ export class Show {
   private taken: AnyShape | null = null;
   /** What she brought back once, by `variationId`. She does not do that twice. */
   private readonly broughtBack = new Set<unknown>();
-  private erasedAt: number[] = [];
   private lastReaction = -Infinity;
   private lastAction = performance.now();
   private idleSaid = false;
@@ -232,7 +228,6 @@ export class Show {
   private onChange(seen: Exclude<Seen, null>, gone: AnyShape[]) {
     const { director, machine } = this;
     if (seen === "reset" || seen === "cleared") {
-      this.erasedAt = [];
       this.taken = null;
       if (seen === "reset") {
         this.broughtBack.clear();
@@ -254,13 +249,6 @@ export class Show {
         director.lost = [shape];
         this.taken = null;
         return this.next(answerActs.giveIn);
-      }
-      const now = performance.now();
-      this.erasedAt = [...this.erasedAt.filter((at) => now - at < SPREE_MS), now];
-      if (this.erasedAt.length >= SPREE) {
-        this.erasedAt = [];
-        director.lost = shape ? [shape] : [];
-        return this.next(answerActs.rampage);
       }
     }
     this.notice(seen.trigger, seen.at);

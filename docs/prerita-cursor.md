@@ -6,7 +6,7 @@ It is a performance, not a live person. The menu behind her face in the corner h
 
 ## Rules
 
-- **Her work is never saved.** What she changes is a preview on top of the shape (`Editor.setPreview`). The store, undo, the saved canvas and Build do not see it. The exceptions are what the visitor chooses, or had before: the headline in scene 5, "Keep it like this" after a rampage, and shapes she brings back. Those are normal changes, one undo step each.
+- **Her work is never saved.** What she changes is a preview on top of the shape (`Editor.setPreview`). The store, undo, the saved canvas and Build do not see it. The exception is shapes of the visitor she brings back: a normal change, one undo step each.
 - **Shapes belong to the visitor.** When they take hold of a shape she is working on, she lets go.
 - **She is an extra.** If anything in her code fails, she disappears and the canvas goes on.
 - **No timers in what she does.** Every step waits for animation frames (`Director.frame`), so all of it can be paused and cut short at any moment.
@@ -50,14 +50,13 @@ stateDiagram-v2
 
 ## When the visitor changes the page
 
-What a visitor can do to a shape, and how she answers, as a product designer would. Made from the table in `lib/cursor/answers.ts` (`answersChart()`, checked by `bun test`). Where there are several answers, chance picks one, and none comes back until the others were seen. Nothing here is final: Undo and Reset always work, and a rampage is only for show until the visitor presses "Keep it like this".
+What a visitor can do to a shape, and how she answers, as a product designer would. Made from the table in `lib/cursor/answers.ts` (`answersChart()`, checked by `bun test`). Where there are several answers, chance picks one, and none comes back until the others were seen. Nothing here is final: Undo and Reset always work. She never erases anything of the page herself.
 
 ```mermaid
 flowchart LR
   hers(["On what she is working on"])
   other(["On the rest of the page"])
   bringBack["Brings it back"]
-  rampage["Goes on a rampage: erases more, for show"]
   agree["Agrees, it stays gone"]
   giveIn["Gives in, it stays gone"]
   remark["Says what she thinks of it"]
@@ -67,7 +66,6 @@ flowchart LR
   back(["The page is whole again"])
   kept(["It is really gone, and saved"])
   hers -->|"erased"| bringBack
-  hers -->|"erased"| rampage
   hers -->|"erased"| agree
   hers -->|"erased again"| giveIn
   hers -->|"moved, resized, rewrote, undid it"| remark
@@ -76,12 +74,9 @@ flowchart LR
   hers -->|"pressed Reset"| freshStart
   other -->|"erased, moved, resized, rewrote, undid it, drew, wrote"| remark
   other -->|"erased again"| giveIn
-  other -->|"erased three things"| rampage
   other -->|"erased everything"| blank
   other -->|"pressed Reset"| freshStart
   bringBack -->|"erased again"| giveIn
-  rampage -->|"Bring it back, or no answer"| back
-  rampage -->|"Keep it like this"| kept
   blank -->|"Bring it back"| back
   blank -->|"Leave it empty, or no answer"| kept
   kept -->|"Undo or Reset"| back
@@ -132,7 +127,7 @@ She puts a sheet of paper on the page, where it covers the least, and the visito
 | Two tabs | They share one memory, and the hidden one stands still | `lib/cursor/memory.ts` |
 | Storage blocked or unreadable | Counts as a first visit | `parseMemory` |
 | A recording is missing or does not load | The written version plays | `lib/cursor/takes.ts` |
-| Tenth visit and later | The scene seen longest ago | `nextInOrder` |
+| Ninth visit and later | The scene seen longest ago | `nextInOrder` |
 
 ## Visits
 
@@ -140,7 +135,7 @@ A visit ends after 30 minutes without the visitor. Each visit shows one new scen
 
 ## Rehearsing and recording
 
-Run `bun dev` and open `/?rehearse`. The panel plays any act, opens the site as visit 1 to 10, and records. It is not in the built site.
+Run `bun dev` and open `/?rehearse`. The panel plays any act, opens the site as visit 1 to 9, and records. It is not in the built site.
 
 To record: press Record next to an act, wait for the countdown, and work with the normal tools. Press `/` to say something, like the cursor chat in Figma. Stop, watch it, save it. The recording lands in `lib/cursor/takes/<act>.json` and plays instead of the written version from then on. The canvas goes back to how it was. Questions after an act always run by themselves.
 

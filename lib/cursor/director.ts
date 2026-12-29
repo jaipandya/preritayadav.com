@@ -405,20 +405,6 @@ export class Director {
     this.stage.set({ tool: "arrow" });
   }
 
-  /** Rub out a whole shape, as far as anyone can see. */
-  async scrub(name: string) {
-    const { x, y } = this.stage.cursor;
-    otherHand.down("eraser", this.onScreen());
-    this.stage.set({ pressed: true });
-    try {
-      for (const [dx, dy] of [[34, -8], [4, 10], [44, 4]]) await this.glide({ x: x + dx, y: y + dy }, () => otherHand.move(this.onScreen()));
-    } finally {
-      otherHand.up();
-      this.stage.set({ pressed: false });
-    }
-    this.change(name, { hidden: true });
-  }
-
   // ─── Talking ───────────────────────────────────────────────
 
   /** Typed into the bubble as she thinks of it, then left there long enough to read. */
