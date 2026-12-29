@@ -445,7 +445,7 @@ describe.skipIf(!SITE)("in Chrome", () => {
 
     test("comes in, works on the headline without changing the saved canvas, and names the visitor", async () => {
       await openCanvas("/");
-      const saved = "JSON.stringify(JSON.parse(localStorage['prerita-wip-landing-v9'] ?? 'null')?.document)";
+      const saved = "JSON.stringify(JSON.parse(localStorage['prerita-wip-landing-v10'] ?? 'null')?.document)";
       const before = await until<string>(`(${saved}) !== undefined && ${saved}`);
       await until(HERS, 15_000);
       await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 600, y: 700 });
