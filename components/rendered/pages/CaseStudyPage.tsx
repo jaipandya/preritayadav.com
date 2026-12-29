@@ -68,11 +68,7 @@ export function CaseStudyPage({ slug }: { slug: string }) {
 
       {gallery && lead && (
         <ContentItem id={itemIds.caseStudyImage(slug, 0)}>
-          <CaseStudyLeadImage
-            image={lead}
-            className="r-lead r-wide"
-            caption={<Content k={gallery.captions[0].key} fallback={gallery.captions[0].fallback} />}
-          />
+          <CaseStudyLeadImage image={lead} className="r-lead r-wide" />
         </ContentItem>
       )}
 
@@ -127,7 +123,6 @@ export function CaseStudyPage({ slug }: { slug: string }) {
                   images={section.images}
                   from={1}
                   itemId={(i) => itemIds.caseStudyImage(slug, i)}
-                  caption={(i) => <Content k={section.captions[i].key} fallback={section.captions[i].fallback} />}
                 />
               </div>
             </section>

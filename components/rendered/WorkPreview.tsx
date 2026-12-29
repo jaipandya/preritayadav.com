@@ -1,6 +1,5 @@
 import { Img } from "@/components/ui/Img";
 import type { WorkItem } from "@/lib/workData";
-import { Content } from "./Content";
 import { PREVIEW_HEIGHT, PREVIEW_WIDTH, workPreviews } from "./workPreviews";
 
 /**
@@ -16,9 +15,7 @@ export function WorkPreview({ item }: { item: WorkItem }) {
     <div className="r-peek" aria-hidden="true">
       <Img src={preview.src} alt="" width={PREVIEW_WIDTH} height={PREVIEW_HEIGHT} sizes="390px" />
       {caption && (
-        <p className="r-caption">
-          <Content k={`work.${item.slug}.atAGlanceImages.${preview.caption}.caption`} fallback={caption} />
-        </p>
+        <p className="r-caption">{caption}</p>
       )}
     </div>
   );

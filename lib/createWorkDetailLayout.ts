@@ -121,8 +121,6 @@ const PARAGRAPH_GAP = 10; // between paragraphs inside a section
 const BULLET_GAP = 6; // between bullet items
 const SECTION_GAP = 32; // after a section ends
 const IMAGE_GAP = 24; // between gallery images, across and down
-const CAPTION_GAP = 8; // image to its caption
-const CAPTION_SIZE = 12;
 
 /** Content key for a field of a work item, e.g. `work.fitpass-partner-app.overview`. */
 function workKey(slug: string, path: string | number): string {
@@ -277,15 +275,9 @@ function imageGallery(editor: Editor, data: WorkItem, y: number): number {
     const totalRatio = images.reduce((sum, { image }) => sum + image.width / image.height, 0);
     const h = availableWidth / totalRatio;
     let x = LEFT_PAD;
-    let captionH = 0;
 
     for (const { image, index } of images) {
       const w = h * image.width / image.height;
-      const textH = textHeight(image.caption, CAPTION_SIZE, w);
-      annotation(editor, data.slug, `glance-${index}-caption`, y + h + CAPTION_GAP, image.caption, CAPTION_SIZE, w, textH, x, [
-        bind(workKey(data.slug, `atAGlanceImages.${index}.caption`), image.caption),
-      ]);
-      captionH = Math.max(captionH, CAPTION_GAP + textH);
       editor.createShape({
         type: "canvas-image",
         x,
@@ -298,7 +290,7 @@ function imageGallery(editor: Editor, data: WorkItem, y: number): number {
       });
       x += w + IMAGE_GAP;
     }
-    y += h + captionH + IMAGE_GAP;
+    y += h + IMAGE_GAP;
   }
   return y - IMAGE_GAP + SECTION_GAP;
 }

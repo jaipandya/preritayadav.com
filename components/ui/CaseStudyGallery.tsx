@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Img } from "@/components/ui/Img";
 import { ContentItem } from "@/components/rendered/Content";
 
@@ -29,11 +28,9 @@ interface Props {
    * `createWorkDetailLayout` gave that image's shape. See docs/content-overrides.md.
    */
   itemId?: (index: number) => string;
-  /** Caption under an image. Defaults to the plain `caption`; the rendered site passes `Content` so canvas edits apply. */
-  caption?: (index: number) => ReactNode;
 }
 
-export function CaseStudyGallery({ images, from = 0, itemId, caption = (i) => images[i].caption }: Props) {
+export function CaseStudyGallery({ images, from = 0, itemId }: Props) {
   if (images.length <= from) return null;
 
   const rows = new Map<number, Indexed[]>();
@@ -60,7 +57,6 @@ export function CaseStudyGallery({ images, from = 0, itemId, caption = (i) => im
             const figure = (
               <figure key={image.src} style={{ flex: `${image.width / image.height} 1 0`, minWidth: 0 }}>
                 <ImageLink image={image} sizes={sizes} />
-                <figcaption className="r-caption">{caption(image.index)}</figcaption>
               </figure>
             );
             return itemId ? (
@@ -78,11 +74,10 @@ export function CaseStudyGallery({ images, from = 0, itemId, caption = (i) => im
 }
 
 /** The first image on its own, wide and above the fold, right under the case study header. */
-export function CaseStudyLeadImage({ image, caption, className }: { image: CaseStudyImage; caption: ReactNode; className?: string }) {
+export function CaseStudyLeadImage({ image, className }: { image: CaseStudyImage; className?: string }) {
   return (
     <figure className={className}>
       <ImageLink image={image} sizes={`(max-width: ${WIDE + PAGE_PAD * 2}px) calc(100vw - ${PAGE_PAD * 2}px), ${WIDE}px`} priority />
-      <figcaption className="r-caption">{caption}</figcaption>
     </figure>
   );
 }
