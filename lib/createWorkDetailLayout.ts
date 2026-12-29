@@ -70,6 +70,9 @@ function header(editor: Editor, data: WorkItem): number {
   annotation(editor, data.slug, "title", y, data.title, 30, 500, titleHeight, LEFT_PAD, [bind(workKey(data.slug, "title"), data.title)]);
   y += titleHeight + 5;
 
+  // Without a separate pitch, the card below shows the tagline, so a story does not repeat it here.
+  if (data.layoutFormat === "story" && !data.summaryTagline) return y + 15;
+
   const taglineHeight = data.summaryTagline || data.previewText ? textHeight(data.tagline, 15) : 30;
   annotation(editor, data.slug, "tagline", y, data.tagline, 15, CW, taglineHeight, LEFT_PAD, [bind(workKey(data.slug, "tagline"), data.tagline)]);
   y += taglineHeight + 20;

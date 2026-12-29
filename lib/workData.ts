@@ -203,8 +203,7 @@ const ema: WorkItem = {
   slug: "ema-persona-chatbot",
   number: "03",
   title: "Building personas & chatbot builder",
-  tagline: "Designing a system for configuring, managing and using reusable AI-powered workflows across an organisation",
-  summaryTagline: "Designing a system for configuring, managing and using reusable AI-powered workflows across an organisation",
+  tagline: "Making it simpler for companies to set up AI workflows and chatbots of their own",
   company: "Ema",
   role: "Product Designer",
   duration: "6 months",
@@ -212,30 +211,13 @@ const ema: WorkItem = {
   illustrationType: "ema",
   overviewTitle: "In short",
   overview:
-    "Ema is an enterprise AI platform that provides “AI Employees” to automate business workflows. Personas is the part of the product that covers two things: how admins set up reusable AI workflows, and how employees then use those workflows through a conversation.",
+    "Ema is an enterprise AI platform that provides “AI Employees” to automate business workflows. I worked on personas and the chatbot builder. Both let companies shape AI around their own needs, and most of the people doing that aren’t engineers. So the question behind both was what someone really needs to decide, and what the product can take care of for them.\n\nPersonas are AI workflows set up for a particular job. I worked on how an admin creates one, the decisions they make along the way, and how they manage them once there are many. The chatbot builder lets companies make a chatbot in their own brand. They add their logo and design, and give it guidance so it has the right context to answer from.\n\nThis project is under confidentiality, but I’m happy to walk you through it on a call.",
   challenge: "",
   process: [],
   approach: "",
   keyContributions: [],
-  additionalSections: [
-    {
-      title: "The design problem",
-      body:
-        "For admins, setting up an AI workflow involves a lot of complexity: what it connects to, what it’s allowed to do and how it should behave. Most admins aren’t engineers. End users shouldn’t need to know any of that. They want to ask for something and get it done. The question running through both sides was how much of the system each person should see.",
-    },
-    {
-      title: "Areas of work",
-      body:
-        "My work covered how Personas are created, from the setup flow to the decisions an admin makes along the way, and how they’re managed once an organisation has many of them. It also covered how end users meet them, in the conversational interface where those workflows become something you talk to.",
-    },
-    {
-      title: "A note on what’s shown",
-      body:
-        "This project is under confidentiality, so the details and screens here are limited. I’m happy to walk through it on a call.",
-    },
-  ],
   outcome: "",
-  layoutVersion: 9,
+  layoutVersion: 10,
   featured: true,
   archived: false,
   layoutFormat: "story",
