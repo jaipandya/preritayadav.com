@@ -33,7 +33,7 @@ function Placeholder({ id, size }: { id: string; size: number }) {
 }
 
 function ProjectCardComponent({ shape }: { shape: ProjectCardShape }) {
-  const { w, h, number, title, description, mediaType } = shape.props;
+  const { w, h, title, description, mediaType } = shape.props;
   const id = shape.id;
   const borderPath = wobblyRect(id, w, h, 2);
   // On the right of the text, and in step with the card when somebody resizes it.
@@ -84,8 +84,7 @@ function ProjectCardComponent({ shape }: { shape: ProjectCardShape }) {
       {/* Long text is cut here and not on the card, which would cut its wobbly border too. */}
       <div style={{ height: "100%", padding: "0 20px", position: "relative", zIndex: 1, overflow: "hidden", display: "flex", gap: 20 }}>
         <div style={{ flex: 1, minWidth: 0, padding: "16px 0" }}>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 4 }}>
-          <span style={{ fontSize: 14, opacity: 0.5 }}>{number}</span>
+        <div style={{ display: "flex", marginBottom: 4 }}>
           {isEditing ? (
             <input
               ref={titleRef}
@@ -149,6 +148,7 @@ export class ProjectCardShapeUtil extends ShapeUtil<ProjectCardShape> {
   static override props: RecordProps<ProjectCardShape> = {
     w: T.number,
     h: T.number,
+    /** Not shown. Kept so that canvases saved with it still load. */
     number: T.string,
     title: T.string,
     description: T.string,
