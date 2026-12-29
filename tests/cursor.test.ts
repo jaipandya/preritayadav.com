@@ -275,7 +275,7 @@ describe("memory", () => {
     expect(parseMemory('{"games":{"you":2,"her":1,"draw":0}}')).toMatchObject({ letters: { you: 2, her: 1, draw: 0 }, dots: { you: 0, her: 0, draw: 0 } });
   });
 
-  test("ten visits show ten different scenes, and after that the one seen longest ago", () => {
+  test("nine visits show nine different scenes, and after that the one seen longest ago", () => {
     let seen: string[] = [];
     const ids = scenes.map((s) => s.id);
     const shown = Array.from({ length: 12 }, () => {
@@ -283,9 +283,9 @@ describe("memory", () => {
       seen = [...seen.filter((s) => s !== id), id];
       return id;
     });
-    expect(ids.length).toBe(10);
-    expect(shown.slice(0, 10)).toEqual(ids);
-    expect(shown.slice(10)).toEqual(ids.slice(0, 2));
+    expect(ids.length).toBe(9);
+    expect(shown.slice(0, 9)).toEqual(ids);
+    expect(shown.slice(9)).toEqual(ids.slice(0, 3));
   });
 
   test("no small moment comes back before all were seen", () => {

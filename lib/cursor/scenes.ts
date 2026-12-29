@@ -4,7 +4,7 @@ import { colors } from "@/lib/colors";
 import { contactEmail } from "@/lib/contactContent";
 import type { Director } from "./director";
 import { circle, longestPause } from "./motion";
-import { readMemory, remember } from "./memory";
+import { readMemory } from "./memory";
 import type { Act } from "./types";
 
 const HEADLINE = "hero-sub";
@@ -30,7 +30,7 @@ async function userTest(d: Director) {
   await d.say(d.touch ? test.taskTouch : test.task, 0);
   const { samples, href, ms } = await d.watch(40_000, { links: true });
   await d.say(href === null ? test.timeout : isContact(href) ? test.right(ms) : test.wrong);
-  // Nothing was pressed, so there is nothing to show or to fix.
+  // Nothing was pressed, so there is nothing to show.
   if (href === null) return d.hush();
 
   // Show the visitor their own path, then where they were not sure.
@@ -44,21 +44,10 @@ async function userTest(d: Director) {
   const pause = d.touch ? null : longestPause(samples.filter((s) => s.at > 1_500));
   // Taps do not show where someone hesitated, only how long it took.
   const slow = d.touch && ms > 9_000;
-  remember((m) => ({ test: { visit: m.visits, paused: !!pause || slow } }));
   if (pause) {
     await d.draw([circle(pause.point.x, pause.point.y, 30, 24)], { color: colors.prerita });
     await d.say(test.paused(pause.ms));
   } else await d.say(slow ? test.slow(ms) : test.smooth);
-  d.hush();
-
-  if (d.has(CTA) && d.sees(CTA)) {
-    await d.openText(CTA, "label", true);
-    d.change(CTA, { props: { w: 176 } });
-    await d.type(CTA, test.fix, "label");
-    d.closeText();
-    await d.say(test.fixed);
-    await d.think(1200);
-  }
   d.hush();
 }
 
@@ -84,37 +73,6 @@ export const scenes: Act[] = [
       await d.think(300);
     },
     after: userTest,
-  },
-  {
-    id: "scene-02-back",
-    kind: "scene",
-    title: "Remembers the visitor and shows the fix",
-    brief: "Change the label of the first button to something clearer and make it a little wider. Look at it. Stop there: the question comes by itself.",
-    pages: ["home"],
-    anchor: CTA,
-    async perform(d) {
-      const { test, visits } = readMemory();
-      // Only what really happened: a finished test in an earlier visit.
-      const earlier = test && test.visit < visits ? test : null;
-      await d.say(earlier?.paused ? lines.back.fixed : earlier ? lines.back.tested : lines.back.plain);
-      d.hush();
-      await d.openText(CTA, "label", true);
-      d.change(CTA, { props: { w: 176 } });
-      await d.type(CTA, lines.back.label, "label");
-      d.closeText();
-      await d.to(CTA, { fx: 1.15, fy: 1.5 });
-      await d.think(900);
-    },
-    async after(d) {
-      const answer = await d.ask(lines.back.ask, [{ id: "yes", label: lines.back.yes }, { id: "no", label: lines.back.no }]);
-      if (answer === "yes") await d.say(lines.back.onYes);
-      if (answer === "no") {
-        await d.say(lines.back.onNo);
-        d.hush();
-        await d.undo();
-      }
-      d.hush();
-    },
   },
   {
     id: "scene-03-cards",

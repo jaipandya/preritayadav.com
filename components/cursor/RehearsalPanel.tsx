@@ -9,7 +9,7 @@ import { hasTake } from "@/lib/cursor/takes";
 import type { Vec } from "@/lib/canvas";
 
 const GROUPS: Array<[Act["kind"], string]> = [
-  ["scene", "The ten visits"],
+  ["scene", "The nine visits"],
   ["moment", "Small moments"],
   ["reaction", "Answers to the visitor"],
   ["rare", "Rare"],
@@ -19,7 +19,7 @@ const HOME_OF = { home: "/", work: "/work", about: "/about", contact: "/contact"
 /** Next time the page loads, it is this visit. */
 function becomeVisit(visit: number) {
   const seen = scenes.slice(0, visit - 1).map((s) => s.id);
-  const memory = { visits: visit - 1, lastAt: 0, sceneVisit: visit - 1, seen, test: visit > 1 ? { visit: 1, paused: true } : undefined };
+  const memory = { visits: visit - 1, lastAt: 0, sceneVisit: visit - 1, seen };
   localStorage.setItem(MEMORY_KEY, JSON.stringify(memory));
   location.search = "";
 }

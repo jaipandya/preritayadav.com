@@ -133,7 +133,7 @@ She puts a sheet of paper on the page, where it covers the least, and the visito
 | Two tabs | They share one memory, and the hidden one stands still | `lib/cursor/memory.ts` |
 | Storage blocked or unreadable | Counts as a first visit | `parseMemory` |
 | A recording is missing or does not load | The written version plays | `lib/cursor/takes.ts` |
-| Eleventh visit and later | The scene seen longest ago | `nextInOrder` |
+| Tenth visit and later | The scene seen longest ago | `nextInOrder` |
 
 ## Visits
 
@@ -141,7 +141,7 @@ A visit ends after 30 minutes without the visitor. Each visit shows one new scen
 
 ## Rehearsing and recording
 
-Run `bun dev` and open `/?rehearse`. The panel plays any act, opens the site as visit 1 to 11, and records. It is not in the built site.
+Run `bun dev` and open `/?rehearse`. The panel plays any act, opens the site as visit 1 to 10, and records. It is not in the built site.
 
 To record: press Record next to an act, wait for the countdown, and work with the normal tools. Press `/` to say something, like the cursor chat in Figma. Stop, watch it, save it. The recording lands in `lib/cursor/takes/<act>.json` and plays instead of the written version from then on. The canvas goes back to how it was. Questions and user tests after an act always run by themselves.
 
