@@ -32,7 +32,7 @@ export async function visitorDraws<T>(d: Director, board: Board, read: () => T |
     board.start();
     d.stage.set();
     try {
-      await d.watch(TURN_MS, { done: () => board.finished });
+      await d.watch(TURN_MS, () => board.finished);
     } finally {
       board.stop();
       hand.up();

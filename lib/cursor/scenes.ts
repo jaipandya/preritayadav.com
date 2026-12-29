@@ -3,7 +3,7 @@ import { headlines, lines } from "@/lib/cursorContent";
 import { colors } from "@/lib/colors";
 import { contactEmail } from "@/lib/contactContent";
 import type { Director } from "./director";
-import { circle, longestPause } from "./motion";
+import { circle } from "./motion";
 import { readMemory } from "./memory";
 import type { Act } from "./types";
 
@@ -16,47 +16,12 @@ const freeSpot = (d: Director) => {
   return { x: x + 190, y: y - 30 };
 };
 
-/** Whether a link gets someone in touch with her. */
-export const isContact = (href: string) => href === "/contact" || href.startsWith("mailto:");
-
-async function userTest(d: Director) {
-  const { test } = lines;
-  await d.say(test.hello);
-  const answer = await d.ask(test.ask, [{ id: "yes", label: test.yes }, { id: "no", label: test.no }]);
-  if (answer !== "yes") {
-    if (answer === "no") await d.say(test.declined);
-    return d.hush();
-  }
-  await d.say(d.touch ? test.taskTouch : test.task, 0);
-  const { samples, href, ms } = await d.watch(40_000, { links: true });
-  await d.say(href === null ? test.timeout : isContact(href) ? test.right(ms) : test.wrong);
-  // Nothing was pressed, so there is nothing to show.
-  if (href === null) return d.hush();
-
-  // Show the visitor their own path, then where they were not sure.
-  const step = Math.max(1, Math.floor(samples.length / 60));
-  const path = samples.filter((_, i) => i % step === 0);
-  if (path.length > (d.touch ? 1 : 3)) {
-    await d.say(test.path, 0);
-    await d.draw([path], { color: colors.you, dashed: true, pace: 1.6 });
-  }
-  // The first moments go into reading the question.
-  const pause = d.touch ? null : longestPause(samples.filter((s) => s.at > 1_500));
-  // Taps do not show where someone hesitated, only how long it took.
-  const slow = d.touch && ms > 9_000;
-  if (pause) {
-    await d.draw([circle(pause.point.x, pause.point.y, 30, 24)], { color: colors.prerita });
-    await d.say(test.paused(pause.ms));
-  } else await d.say(slow ? test.slow(ms) : test.smooth);
-  d.hush();
-}
-
 export const scenes: Act[] = [
   {
     id: "scene-01-headline",
     kind: "scene",
-    title: "Stuck on the headline, then borrows the visitor as a test user",
-    brief: "Rewrite the line under your name a few times, the way you really would. End with the text as it was. Stop there: the user test after it runs by itself.",
+    title: "Stuck on the headline",
+    brief: "Rewrite the line under your name a few times, the way you really would. End with the text as it was.",
     pages: ["home"],
     anchor: HEADLINE,
     async perform(d) {
@@ -72,7 +37,6 @@ export const scenes: Act[] = [
       await d.undo();
       await d.think(300);
     },
-    after: userTest,
   },
   {
     id: "scene-03-cards",
@@ -309,14 +273,14 @@ export const scenes: Act[] = [
       let lastCount = 0;
       let still = 0;
       let last = performance.now();
-      await d.watch(60_000, { done: () => {
+      await d.watch(60_000, () => {
         const now = performance.now();
         const count = drawings().length - before.size;
         still = count === lastCount && !d.busy() ? still + Math.min(50, now - last) : 0;
         last = now;
         lastCount = count;
         return count > 0 && still > 3500;
-      } }).finally(putBack);
+      }).finally(putBack);
       const own = drawings().filter((s) => !before.has(s.id));
       if (!own.length) {
         await d.say(turn.nothing);

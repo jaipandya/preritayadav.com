@@ -129,17 +129,3 @@ export function circle(cx: number, cy: number, rx: number, ry = rx): Vec[] {
     return { x: cx + Math.cos(angle) * rx * grow, y: cy + Math.sin(angle) * ry * grow };
   });
 }
-
-export type Sample = Vec & { at: number };
-
-/** Where the pointer stayed longest: the first sign that someone is not sure. Null if it never stopped. */
-export function longestPause(samples: Sample[], radius = 26, least = 450): { point: Vec; ms: number } | null {
-  let best: { point: Vec; ms: number } | null = null;
-  for (let i = 0; i < samples.length; i++) {
-    let j = i;
-    while (j + 1 < samples.length && Math.hypot(samples[j + 1].x - samples[i].x, samples[j + 1].y - samples[i].y) <= radius) j++;
-    const ms = samples[j].at - samples[i].at;
-    if (ms >= least && ms > (best?.ms ?? 0)) best = { point: { x: samples[i].x, y: samples[i].y }, ms };
-  }
-  return best;
-}

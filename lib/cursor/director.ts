@@ -8,7 +8,7 @@ import type { AnyShape, Editor, ShapeId, ShapePreview, Vec } from "@/lib/canvas"
 import { keyboard, otherHand } from "@/lib/foley";
 import { colors } from "@/lib/colors";
 import { Machine, type Event } from "./machine";
-import { BACKSPACE, planMove, planStroke, planTyping, type Random, type Sample } from "./motion";
+import { BACKSPACE, planMove, planStroke, planTyping, type Random } from "./motion";
 import { isSmall, Stage, type Choice } from "./stage";
 import type { Mark, Take } from "./types";
 
@@ -21,7 +21,6 @@ export class Stopped extends Error {
 /** What the act needs is not on the canvas, or the visitor deleted it. */
 export class Missing extends Error {}
 
-export type Watched = { samples: Sample[]; href: string | null; ms: number };
 
 export class Director {
   readonly stage: Stage;
@@ -44,9 +43,6 @@ export class Director {
 
   private stop: StopReason | null = null;
   private answer: ((id: string) => void) | null = null;
-  private watching: Watched | null = null;
-  private watchingFrom = 0;
-  private linksAnswer = false;
   /** Called after a change that is really made to the canvas, but not by the visitor's hand. */
   onCommit = () => {};
   private clock = 0;
@@ -68,7 +64,6 @@ export class Director {
   interrupt(reason: StopReason) {
     if (this.stop !== "gone") this.stop = reason;
     this.answer = null;
-    this.watching = null;
   }
 
   /** The show dealt with the interruption. */
@@ -463,37 +458,12 @@ export class Director {
 
   // ─── Watching the visitor ──────────────────────────────────
 
-  /**
-   * Follow what the visitor does until `done` says it is enough, or time is up. With `links`, a pressed link ends it
-   * too and does not open.
-   */
-  async watch(ms: number, { done, links = false }: { done?: () => boolean; links?: boolean } = {}): Promise<Watched> {
+  /** Let the visitor do something until `done` says it is enough, or time is up. */
+  async watch(ms: number, done: () => boolean) {
     this.must("watch");
     const from = this.clock;
-    const seen: Watched = { samples: [], href: null, ms: 0 };
-    this.watching = seen;
-    this.linksAnswer = links;
-    this.watchingFrom = from;
-    while (seen.href === null && this.clock - from < ms && !done?.()) {
-      await this.frame();
-      if (this.visitor && !this.touch) seen.samples.push({ ...this.visitor, at: this.clock - from });
-    }
-    seen.ms = this.clock - from;
-    this.watching = null;
+    while (this.clock - from < ms && !done()) await this.frame();
     this.must("watched");
-    return seen;
-  }
-
-  /** A finger touched the canvas. While she is watching, taps are all there is to see. */
-  tap(point: Vec) {
-    this.watching?.samples.push({ ...point, at: this.clock - this.watchingFrom });
-  }
-
-  /** A link was pressed. In a user test that is the answer, and the page stays. */
-  takeLink(href: string): boolean {
-    if (!this.watching || !this.linksAnswer || this.watching.href !== null) return false;
-    this.watching.href = href;
-    return true;
   }
 
   // ─── Recordings ────────────────────────────────────────────

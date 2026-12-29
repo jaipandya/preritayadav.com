@@ -13,7 +13,6 @@ import { CANVAS_W, centerCamera } from "@/lib/layoutHelpers";
 import { attachCanvasSounds } from "@/lib/canvasSounds";
 import { desk } from "@/lib/foley";
 import { CursorLayer } from "@/components/cursor/CursorLayer";
-import { takeLink } from "@/lib/cursor/links";
 import { attachInterfaceSounds, linkSound } from "@/lib/interfaceSounds";
 
 const DRAG_THRESHOLD = 5;
@@ -170,7 +169,6 @@ export function WipCanvas({
           for (const shape of shapesAtPoint) {
             const href = getHref(shape);
             if (href) {
-              if (takeLink(href)) return;
               desk.play(linkSound(href));
               if (href.startsWith("mailto:") || href.startsWith("http")) {
                 window.open(href, href.startsWith("mailto:") ? "_self" : "_blank");
