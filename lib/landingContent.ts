@@ -87,7 +87,7 @@ export const outsideWork = {
       title: "Mentoring at 10kdesigners",
       subtitle: "Giving back to the place that shaped me",
       description:
-        "I was part of Cohort 4 at 10kdesigners, where I deep-dived into the world of product design. Since graduating from 10K, I\u2019ve been mentoring new designers: sharing what I\u2019ve learned, jamming on projects, and helping them find their footing.",
+        "I was part of Cohort 4 at 10kdesigners, where I deep-dived into the world of product design. After graduating, I went back to mentor new designers: sharing what I'd learned, jamming on projects, and helping them find their footing.",
       illustration: "mentoring" as OutsideWorkIllustration,
     },
   ],
