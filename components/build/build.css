@@ -27,8 +27,66 @@
 
 .build-card {
   height: 100%;
-  max-height: 420px;
+  max-width: 1160px;
+  max-height: 640px;
   color-scheme: dark;
+}
+.build-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+}
+.build-body > * { min-height: 0; min-width: 0; }
+/* The page the agent is working on (BuildPreview.tsx). */
+.build-preview {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--b-line);
+}
+.build-preview-path {
+  flex: none;
+  padding: 7px 14px;
+  font-size: 11px;
+  color: var(--b-dim);
+  border-bottom: 1px solid var(--b-line);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.build-preview-pane { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fff; }
+.build-preview iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  color-scheme: normal;
+  transition: opacity 0.25s;
+}
+/* Nothing was built, so the page goes dark. */
+.build-preview[data-stopped] .build-preview-pane { background: transparent; }
+.build-preview[data-stopped] iframe { visibility: hidden; }
+.build-meter { color: var(--b-dim); white-space: nowrap; }
+.build-unwritten { visibility: hidden; }
+.build-code {
+  grid-column: 3 / -1;
+  margin: 4px 0 6px;
+  padding-left: 10px;
+  border-left: 2px solid var(--b-green);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--b-blue);
+  white-space: pre-wrap;
+}
+/* No room side by side: the page on top, the log under it. */
+@media (max-width: 860px) {
+  .build-card { max-height: 820px; }
+  .build-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 0.8fr) minmax(0, 1fr); }
+  .build-preview { order: -1; border-left: 0; border-bottom: 1px solid var(--b-line); }
 }
 .build-dot {
   position: relative;
@@ -120,6 +178,7 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
   .build-dot::after { inset: -14px; }
+  .build-name { display: none; }
   .build-terminal-scroll { padding: 12px !important; }
   .build-actions {
     flex-direction: column;
@@ -169,6 +228,8 @@
 .build-verb { min-width: 5ch; color: var(--b-dim); white-space: nowrap; }
 .build-target { color: var(--b-text-strong); }
 .build-note { color: var(--b-dim); text-align: right; }
+/* A change is too long to stand next to the file name. */
+.build-tool[data-kind="edit"] .build-note { grid-column: 3 / -1; text-align: left; }
 @media (max-width: 640px) {
   .build-tool { grid-template-columns: 11px max-content minmax(0, 1fr); column-gap: 7px; padding-left: 0; font-size: 12px; }
   /* No room for the note next to the file name. */

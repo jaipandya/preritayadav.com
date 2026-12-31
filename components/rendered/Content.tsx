@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useContent, useContentList, useContentOverrides } from "@/lib/useContentOverrides";
 import { HIDDEN_KEY, contentKey } from "@/lib/contentOverrides";
 import { CopyButton } from "./CopyButton";
@@ -25,6 +26,18 @@ export function ContentItem({ id, children }: { id: string; children: React.Reac
 export function Content({ k, fallback, inline }: { k: string; fallback: string; inline?: boolean }) {
   const text = useContent(k, fallback);
   return <>{inline ? text.replace(/\s*\n\s*/g, " ") : text}</>;
+}
+
+/**
+ * A large line: the main heading of a page, or the one above it. `data-length` lets a style pick a size that fits: a case study title can be one word or
+ * ninety characters, and a visitor can make any heading longer on the canvas.
+ */
+export function Headline({ k, fallback, className, as: Tag = "h1", kind }: { k: string; fallback: string; className: string; as?: "h1" | "p"; kind?: string }) {
+  const text = useContent(k, fallback);
+  const length = text.length <= 16 ? "short" : text.length <= 34 ? "medium" : text.length <= 64 ? "long" : "longest";
+  // Styles with very large type also need the longest word, so it is not cut at the edge.
+  const word = Math.max(1, ...text.split(/[\s-]+/).map((w) => w.replace(/[^\p{L}\p{N}@]/gu, "").length));
+  return <Tag className={className} data-length={length} data-kind={kind} style={{ "--word": word } as CSSProperties}>{text}</Tag>;
 }
 
 /** Multi-paragraph field. Overrides use a blank line between paragraphs. */
@@ -87,7 +100,7 @@ export function ContentEmailRow({ k, fallback, children }: { k: string; fallback
   const email = useContent(k, fallback);
   if (!email) return null;
   return (
-    <div className="r-row-wrap">
+    <div className="r-row-wrap r-email">
       <a href={`mailto:${email}`} className="r-row">
         <span className="r-row-lead">
           {children}

@@ -1,7 +1,7 @@
 ---
 import "../styles/globals.css";
 import { ClientRouter } from "astro:transitions";
-import { GATE_CSS, GATE_SCRIPT } from "@/lib/gateHead";
+import { DEV_STYLE_SCRIPT, GATE_CSS, GATE_SCRIPT } from "@/lib/gateHead";
 import { GOOGLEBOT, SITE_NAME, SITE_URL, isIndexed, personJsonLd, shareImagePath, type PageMeta } from "@/lib/seo";
 
 type Props = {
@@ -25,6 +25,7 @@ const verification = import.meta.env.GOOGLE_SITE_VERIFICATION;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style is:inline set:html={GATE_CSS} />
+    {import.meta.env.DEV && <script is:inline set:html={DEV_STYLE_SCRIPT} />}
     <script is:inline set:html={GATE_SCRIPT} />
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />

@@ -1,0 +1,133 @@
+/*
+ * The skeleton under every named style: where things are, in the order of the sketch (text on the left, picture on the
+ * right). No colours and no type, except the colours of each project. A style file comes after this one and only has to
+ * say what is different. See docs/built-styles.md.
+ */
+
+html[data-style] {
+  /* Widest the content gets, and the smallest space beside it. A style can set both. */
+  --w: 1160px;
+  --m: clamp(20px, 4.4vw, 64px);
+  /* Space beside the content inside something that is as wide as the window. */
+  --gut: max(var(--m), calc((100% - var(--w)) / 2));
+  --ease: cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  .rendered-root {
+    min-height: 100vh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  .rendered-root *, .rendered-root *::before, .rendered-root *::after { min-width: 0; }
+  :is(h1, h2, h3) { font: inherit; overflow-wrap: break-word; }
+  :is(h1, h2, h3, .r-row-title, .r-lede) { text-wrap: balance; }
+  :is(p, .r-row-desc, li) { text-wrap: pretty; }
+  .rendered-root :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  /* Inside a card or a frame that cuts off what sticks out. */
+  .r-card > .r-row:focus-visible { outline: none; }
+  .r-card > .r-row:focus-visible::after { outline: 3px solid currentColor; outline-offset: -8px; border-radius: inherit; }
+  :is(.r-writing, .r-contacts) .r-row:focus-visible { outline-offset: -4px; }
+  .r-figure a { position: relative; }
+  .r-figure a:focus-visible { outline: none; }
+  .r-figure a:focus-visible::after { content: ""; position: absolute; inset: 8px; z-index: 1; outline: 3px solid var(--p-fg); outline-offset: 0; }
+
+  /* Bands as wide as the window, with the content in the middle. */
+  .r-col > * { padding-inline: var(--gut); }
+
+  /* ---------- MENU ---------- */
+  .r-bar-wrap { padding-inline: var(--gut); }
+  .r-bar, .r-bar-group, .r-bar-socials { display: flex; align-items: center; }
+  .r-bar { justify-content: space-between; }
+  .r-bar-link, .r-bar-icon { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+  .r-bar-icon { justify-content: center; min-width: 40px; }
+  .r-bar-pencil svg { transform-origin: 20% 85%; transition: transform 200ms var(--ease); }
+  .r-bar-pencil:hover svg { transform: rotate(-14deg); }
+  .r-bar-dot, .r-bar-cta svg, .r-float-back, .r-index { display: none; }
+
+  /* ---------- CARDS ---------- */
+  /* The link is stretched over the whole card, so the picture opens the project too. */
+  .r-card { position: relative; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  .r-card > .r-row::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .r-row, .r-row-main, .r-row-title, .r-row-title-sub, .r-row-desc { display: block; }
+  /* Everything in it was deleted on the sketch. */
+  :is(.r-row-title-sub, .r-rows, .r-items):empty { display: none; }
+  .r-shot img { width: 100%; height: auto; }
+  .r-shot .r-caption, .r-mark, .r-ext { display: none; }
+  .r-all, .r-btn { display: inline-flex; align-items: center; min-height: 44px; }
+  .r-archive .r-card { display: block; }
+  .r-archive .r-shot { display: none; }
+
+  /* ---------- HOME ---------- */
+  .r-hero-art img { width: 100%; height: auto; }
+  .r-art-drawing { display: none; }
+  .r-item { display: grid; align-items: center; }
+  .r-item-num { display: none; }
+  .r-item-thumb { width: 100%; height: auto; }
+  .r-logos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .r-logos li { display: flex; align-items: center; justify-content: center; }
+  .r-logos img { width: calc(var(--logo-w) * var(--logo, 1.3)); height: auto; }
+
+  /* ---------- CASE STUDY ---------- */
+  .r-back { display: inline-flex; align-items: center; min-height: 44px; }
+  .r-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .r-figure a { display: block; cursor: zoom-in; }
+  /* Most slides have clear round corners, a few have white ones. Cut the same on all of them, with their own colour behind. */
+  .r-figure a { background: var(--p-bg); }
+  .r-figure img { width: 100%; height: auto; clip-path: inset(0 round 2.5% / 4.5%); }
+  .r-figure-caption { display: none; }
+  .r-prose { display: grid; gap: 1em; }
+  .r-list, .r-steps { display: grid; gap: 0.6em; }
+  .r-rows-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .r-rows-pair > :only-child { grid-column: 1 / -1; }
+
+  /* ---------- CONTACT ---------- */
+  .r-row-wrap { position: relative; }
+  .r-contacts .r-mark { display: inline-grid; place-items: center; flex: none; }
+  .r-contacts .r-row { display: flex; align-items: center; justify-content: space-between; }
+  .r-contacts .r-row-lead { display: flex; align-items: center; }
+  .r-copy {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .r-copy-icons { position: relative; width: 16px; height: 16px; }
+  .r-copy-icons svg { position: absolute; inset: 0; transition: opacity 150ms ease; }
+  .r-copy-check, .r-copy[data-copied="true"] .r-copy-clip { opacity: 0; }
+  .r-copy[data-copied="true"] .r-copy-check { opacity: 1; }
+
+  @media (max-width: 720px) {
+    .r-bar-socials { display: none; }
+    .r-bar-icon { min-width: 32px; }
+    .r-card, .r-rows-pair { grid-template-columns: minmax(0, 1fr); }
+    .r-logos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* The caption is drawn into the picture, too small to read at this size. */
+    .r-figure-caption { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rendered-root *, .rendered-root *::before, .rendered-root *::after { transition: none !important; animation: none !important; }
+  }
+
+  /* ---------- PROJECTS ---------- */
+  /* The background of each project's own screenshots, so a picture and the page behind it are one surface. Projects without
+     screenshots have a paper of their own. `fg` and `dim` are text on it, `key` is a strong colour from the product. */
+  [data-project] { --p-bg: #f1f0ee; --p-fg: #17181a; --p-dim: #55585e; --p-key: #17181a; }
+  [data-project="fitpass-partner-app"] { --p-bg: #fef8f5; --p-dim: #6b5a53; --p-key: #d92f3a; }
+  [data-project="abhiloans-onboarding"] { --p-bg: linear-gradient(90deg, #dee3fc, #e8e8fa 50%, #f5eff3); --p-fg: #141a38; --p-dim: #4d5478; --p-key: #2b3f9e; }
+  [data-project="ema-persona-chatbot"] { --p-bg: #e6f1e6; --p-fg: #10261a; --p-dim: #41594a; --p-key: #17803f; }
+  [data-project="epic-reading-onboarding"] { --p-bg: #0b96e7; --p-fg: #021a2b; --p-dim: #03263e; --p-key: #0b6fb0; }
+  [data-project="preritayadav-portfolio"] { --p-bg: #fbeadb; --p-fg: #2b170a; --p-dim: #6d4b35; --p-key: #c2410c; }
+  [data-project="super-teacher-fees"] { --p-bg: #e6eeff; --p-fg: #101c3a; --p-dim: #48577d; --p-key: #2f5fd0; }
+  [data-project="zkagi-landing"] { --p-bg: linear-gradient(90deg, #0b1932, #111438 50%, #121539); --p-fg: #eef0ff; --p-dim: #a9afd6; --p-key: #6a4dff; }
+  [data-project="toppr-mentor-dashboard"] { --p-bg: #f3f1fd; --p-fg: #1d1638; --p-dim: #5a5278; --p-key: #6f55e0; }
+  [data-project="bird-tab"] { --p-bg: #dff0ee; --p-fg: #0d2624; --p-dim: #3f5c59; --p-key: #b4430f; }
+}

@@ -1,0 +1,70 @@
+/*
+ * What every style of the rendered site shares: the reset, text a visitor has erased, the skip link and the build gate.
+ * No look of its own. Everything is scoped under .rendered-root so the WIP canvas pages are untouched.
+ */
+
+/* The root layout paints the body for the canvas pages; the rendered site paints <html>, so it also covers overscroll. */
+html:has(.rendered-root) {
+  background: var(--r-page, #ffffff);
+  scrollbar-gutter: stable;
+}
+body:has(.rendered-root) { background: none; }
+
+.rendered-root *,
+.rendered-root *::before,
+.rendered-root *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.rendered-root a { color: inherit; text-decoration: none; }
+.rendered-root img { display: block; max-width: 100%; }
+.rendered-root ul, .rendered-root ol { list-style: none; }
+#main:focus { outline: none; }
+
+/* A field erased on the WIP canvas renders as empty text: hide the element instead of leaving a gap. The class is doubled
+   to win from the styles, which come later. */
+.rendered-root.rendered-root :is(h1, h2, h3, h4, p, a, li, figcaption):empty {
+  display: none;
+}
+/* ...and the wrappers that would be left holding nothing but empty text. */
+.rendered-root.rendered-root .r-btn-wrap:has(> a:empty),
+.rendered-root.rendered-root .r-row:has(> .r-row-plain:empty),
+.rendered-root.rendered-root .r-meta-item:has(dt:empty):has(dd > span:empty),
+.rendered-root.rendered-root .r-tray:not(:has(img)),
+.rendered-root.rendered-root .r-block:not(:has(h2:not(:empty), p:not(:empty), li:not(:empty), img)) {
+  display: none;
+}
+
+/* ---------- SKIP LINK ---------- */
+.rendered-root a.r-skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  transform: translateY(-200%);
+  transition: transform 150ms ease;
+}
+.rendered-root a.r-skip:focus { transform: none; outline: 2px solid #1a1a1a; outline-offset: 2px; }
+
+/* ---------- BUILD GATE ----------
+ * Shown instead of the page until the fake build has run in this browser (components/rendered/BuildGate.tsx).
+ * The head script adds `build-pending` before paint. The page is display: none, not removed, so crawlers and
+ * the server HTML still get all of it. */
+.r-gate { display: none; }
+.build-pending .r-gate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 48px 24px;
+}
+/* The gate sits inside its island element, so this looks for the child that holds it. */
+.build-pending .rendered-root > :not(:has(.r-gate)) { display: none; }

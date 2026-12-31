@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Img } from "@/components/ui/Img";
 import { teamsWorkedWith } from "@/lib/landingContent";
 
@@ -41,7 +42,7 @@ export function TeamLogos() {
         if (!logo) return null;
         const size = opticalSize(logo);
         return (
-          <li key={key}>
+          <li key={key} style={{ "--logo-w": `${size.width}px` } as CSSProperties}>
             <Img src={logo.src} alt={teamsWorkedWith.companyNames[i]} width={size.width} height={size.height} sizes={`${size.width}px`} />
           </li>
         );

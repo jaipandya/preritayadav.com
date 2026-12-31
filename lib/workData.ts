@@ -29,8 +29,11 @@ export interface WorkItem {
   /** Story format: show the outcome after the screenshots instead of before them. */
   outcomeAfterGallery?: boolean;
   showAtAGlance?: boolean;
-  /** `caption` is shown under the image. The first image also leads the rendered page, under the header. */
-  atAGlanceImages?: { src: string; caption: string; alt: string; width: number; height: number; row?: number }[];
+  /**
+   * `caption` is shown under the image. The first image leads the rendered page, under the header. `after` puts another one
+   * right after the section it shows (an id from `caseStudySections`, e.g. "extra-2"); the rest are in the gallery.
+   */
+  atAGlanceImages?: { src: string; caption: string; alt: string; width: number; height: number; row?: number; after?: string }[];
   learningsTitle?: string;
   learnings?: string;
   learningPoints?: string[];
@@ -95,6 +98,7 @@ const fitpass: WorkItem = {
     },
     {
       src: "/work/fitpass-partner-app/find-sessions-quickly.webp",
+      after: "extra-2",
       caption: "Find the right session quickly",
       alt: "Find the right session quickly: today's schedule filtered by workout type to show only Yoga sessions",
       width: 1600,
@@ -173,6 +177,7 @@ const abhiloans: WorkItem = {
     },
     {
       src: "/work/abhiloans-onboarding/quick-input.webp",
+      after: "extra-2",
       caption: "Quick input, instant insight",
       alt: "Quick input, instant insight: choosing mutual funds or shares and bonds, then entering a mobile and PAN number to check the loan amount",
       width: 1600,
@@ -279,6 +284,7 @@ const epic: WorkItem = {
     },
     {
       src: "/work/epic-explore/browse-by-characters.webp",
+      after: "extra-1",
       caption: "Browse by characters",
       alt: "Browse by Characters carousel with familiar characters and top charts on Epic",
       width: 1600,
@@ -293,6 +299,7 @@ const epic: WorkItem = {
     },
     {
       src: "/work/epic-explore/next-in-series.webp",
+      after: "extra-2",
       caption: "Next in series recommendation",
       alt: "Next in series recommendation: the hero section suggesting the next Scaredy Monster book",
       width: 1600,
@@ -431,6 +438,7 @@ const superTeacher: WorkItem = {
     },
     {
       src: "/work/super-teacher-fees/fee-management-overview.webp",
+      after: "extra-2",
       caption: "Fee management overview",
       alt: "Fee management overview: earnings this month, batchwise earnings, all payments and fee structures across batches",
       width: 1600,

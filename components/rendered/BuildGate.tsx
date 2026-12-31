@@ -3,6 +3,7 @@ import { usePathname } from "@/lib/navigation";
 import { useLayoutEffect } from "react";
 import { BuildOverlayHost } from "@/components/build/BuildOverlayHost";
 import { runBuild } from "@/lib/runBuild";
+import { savedStyle, showStyle } from "@/lib/builtStyles";
 import { isBuilt, subscribeBuildFlag } from "@/lib/buildFlag";
 import { dismissBuild, getSnapshot, openBuild, subscribe, useBuildSession } from "@/lib/buildSession";
 import { buildGate } from "@/lib/renderedChrome";
@@ -41,6 +42,7 @@ function Gate() {
     const sync = () => {
       const up = gateIsUp();
       root.classList.toggle(PENDING_CLASS, up);
+      showStyle(up ? null : savedStyle());
       // Hand focus to the page the gate was standing in for.
       if (!up && wasUp) document.getElementById("main")?.focus({ preventScroll: true });
       wasUp = up;
@@ -55,6 +57,7 @@ function Gate() {
       offSession();
       document.removeEventListener("astro:after-swap", sync);
       root.classList.remove(PENDING_CLASS);
+      showStyle(null);
     };
   }, []);
 

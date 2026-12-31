@@ -43,7 +43,7 @@ Always check for existing shared hooks, helpers, and components before writing n
 - **Layout helpers** — `lib/layoutHelpers.ts` exports `CANVAS_W`, `LEFT_PAD`, `centerCamera`, and `createBackButton`. Use these in all layout creators instead of duplicating constants or boilerplate.
 - **Page layouts**: `src/layouts/Sketch.astro` gives every canvas page its accessible nav, sr-only semantic HTML article and canvas. `src/layouts/Rendered.astro` does the same for rendered pages. Both use `Base.astro` (head, SEO tags). Use them for any new page instead of assembling the pieces manually.
 - **React on a page**: a page's React part is an island (`components/canvas/pages/*Canvas.tsx`, `components/rendered/pages/*Page.tsx`). Wrap its root in `components/ui/Island.tsx`, and use `usePathname` and `navigate` from `lib/navigation.ts`.
-- **Colours**: the sketch site takes its colours from `lib/colors.ts`, the rendered site from the `--r-*` variables. Do not type a colour value in a component.
+- **Colours**: the sketch site takes its colours from `lib/colors.ts`, the rendered site from the variables in its stylesheets. Do not type a colour value in a component.
 - **Drawings**: the pencil drawings are listed in `lib/drawings.ts` and shown with `components/shapes/Drawing.tsx`. A new project needs one in the same hand (soft pencil with a little burnt orange, on white). Add it with `bun scripts/prepare-drawing.ts <file> <name>`.
 - **Images**: use `components/ui/Img.tsx` for `<img>`. It picks a size made by `scripts/generate-images.ts`.
 
@@ -77,9 +77,13 @@ Text edited on the WIP canvas is carried to the rendered site (same browser only
 - Run `bun test` after changing layout creators, bindings or `lib/contentOverrides.ts`.
 - New rendered-site copy must come from `lib/` and be shown through the `components/rendered/Content.tsx` components (`Content`, `ContentParagraphs`, `ContentList`, ...), inside the `ContentGate` (see the doc). Case study headings come from `lib/caseStudySections.ts`, which must match the canvas labels per layout format (`bun test` checks it). The rendered design is described in `docs/rendered-design.md`.
 
+### The built site has six styles
+
+Every fake build picks one of six looks for `/rendered` (`lib/builtStyles.ts`). The HTML and words are the same in all, only the CSS differs: `src/styles/rendered.css` is `quiet`, the others are in `src/styles/built/`. See one with `?style=soft|editorial|blocks|night|blush` in `bun dev`. After changing the HTML, a class or the content of a rendered page, look at it in every style, on a phone too. A new project needs its colours in `skeleton.css`, `blocks.css` and `night.css`. How it works and how to add a style is in `docs/built-styles.md`.
+
 ### Fake build log stays in sync with /rendered
 
-The "build agent" log shown when switching to the rendered site (`buildLines` in `lib/buildLog.ts`) narrates how `/rendered` was built: content counts, layout and design tokens (column width, fonts, colours), components, pages, and what each part of the sketch turns into on the page the visitor is on. It must not drift from what `/rendered` actually is.
+The "build agent" log shown when switching to the rendered site (`buildLines` in `lib/buildLog.ts`) narrates how `/rendered` was built: content counts, layout and design tokens (column width, fonts, colours), components, pages, and what each part of the sketch turns into on the page the visitor is on. What it says about each style is in `lib/buildLogStyles.ts`. The preview beside the log is the real page, filled in by the log lines (`step` and `shows`, see `docs/built-styles.md`), so a class or part of a page that you rename must be renamed there too. It must not drift from what `/rendered` actually is.
 
 Update it when a change to `/rendered` (or the content it reads) makes a line wrong or adds or changes something major. Examples: a work item, page, route or component is added or removed (counts, the files it writes), the typeface or colour tokens change, the layout or navigation pattern changes. Skip it for small tweaks (spacing, copy edits, bug fixes) that no log line refers to. When you edit it, follow the copywriting rules (no em dashes) and check the numbers against the code, not memory. `tests/buildLog.test.ts` checks the counts, colours, files and pages.
 

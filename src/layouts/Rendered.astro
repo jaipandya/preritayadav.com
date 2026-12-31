@@ -1,7 +1,15 @@
 ---
 /** A page of the rendered site. The bar and the gate stay mounted from page to page; the content is the slot. */
+// The shared base, the quiet style, then the others in any order: each only applies under its own name on <html>.
+import "../styles/built/base.css";
 import "../styles/rendered.css";
-import { Font } from "astro:assets";
+import "../styles/built/skeleton.css";
+import "../styles/built/soft.css";
+import "../styles/built/editorial.css";
+import "../styles/built/blocks.css";
+import "../styles/built/night.css";
+import "../styles/built/blush.css";
+import { Font, fontData } from "astro:assets";
 import Base from "./Base.astro";
 import { BuildGate } from "@/components/rendered/BuildGate";
 import { FloatingBar } from "@/components/rendered/FloatingBar";
@@ -11,12 +19,33 @@ import { unlistedMetadata } from "@/lib/seo";
 type Props = { path: string; title?: string; description?: string };
 
 const { path, title, description } = Astro.props;
+
+// Every font is declared, and the browser only downloads the ones the page uses. The main one of the style that is on
+// starts at once, before the stylesheet asks for it. The gate has no style, so it starts Geist.
+const main = (name: keyof typeof fontData) => fontData[name]?.find((f) => f.style !== "italic")?.src.find((s) => s.format === "woff2")?.url;
+const mainFonts = {
+  quiet: main("--font-r-sans"),
+  soft: main("--font-onest"),
+  editorial: main("--font-newsreader"),
+  blocks: main("--font-archivo"),
+  night: main("--font-instrument"),
+  blush: main("--font-young"),
+};
+const preloadScript = `(function(){var u=${JSON.stringify(mainFonts)}[document.documentElement.dataset.style||"quiet"];if(!u)return;
+var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="";l.href=u;document.head.appendChild(l)})()`;
 ---
 
 <Base meta={unlistedMetadata({ title, description })}>
   <Fragment slot="head">
-    <Font cssVariable="--font-r-sans" preload />
+    <Font cssVariable="--font-r-sans" />
     <Font cssVariable="--font-r-mono" />
+    <Font cssVariable="--font-onest" />
+    <Font cssVariable="--font-newsreader" />
+    <Font cssVariable="--font-archivo" />
+    <Font cssVariable="--font-instrument" />
+    <Font cssVariable="--font-young" />
+    <Font cssVariable="--font-figtree" />
+    <script is:inline set:html={preloadScript} />
   </Fragment>
   <div class="rendered-root">
     <a href="#main" class="r-skip">{skipToContentLabel}</a>
@@ -25,5 +54,16 @@ const { path, title, description } = Astro.props;
     {/* Before the content in the DOM, so keyboard and screen reader order matches the visual order on desktop. */}
     <FloatingBar client:load path={path} transition:persist="floating-bar" />
     <slot />
+    {/* The two inks of the blush style (src/styles/built/blush.css): #5c0a24 for black, #ffd3dc for white. */}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <filter id="r-two-inks" color-interpolation-filters="sRGB">
+        <feColorMatrix values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues=".36 1" />
+          <feFuncG type="table" tableValues=".04 .827" />
+          <feFuncB type="table" tableValues=".14 .863" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
   </div>
 </Base>

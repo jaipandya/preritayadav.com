@@ -1,7 +1,18 @@
 /*
- * Rendered site. Minimal, one narrow column. See docs/rendered-design.md.
- * Everything is scoped under .rendered-root so the WIP canvas pages are untouched.
+ * The rendered site in its quiet style: minimal, one narrow column. See docs/rendered-design.md.
+ * This is the style without a name on <html>. The others start from base.css instead, so nothing here reaches them
+ * (docs/built-styles.md). The build gate always looks like this. `:where` keeps the wrapper out of the specificity.
  */
+
+@keyframes r-enter {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes r-bleed {
+  from { opacity: 0; filter: blur(6px); transform: scale(0.96); }
+}
+
+:where(html:not([data-style])) {
 
 .rendered-root {
   --r-bg: #ffffff;
@@ -37,25 +48,6 @@
   text-rendering: optimizeLegibility;
 }
 
-/* The root layout paints the body for the canvas pages; the rendered site is white. */
-html:has(.rendered-root),
-body:has(.rendered-root) {
-  background: #ffffff;
-}
-html:has(.rendered-root) {
-  scrollbar-gutter: stable;
-}
-
-.rendered-root *,
-.rendered-root *::before,
-.rendered-root *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-.rendered-root a { color: inherit; text-decoration: none; }
-.rendered-root img { display: block; max-width: 100%; }
-.rendered-root ul, .rendered-root ol { list-style: none; }
 .rendered-root ::selection { background: rgba(0, 0, 0, 0.12); }
 
 .rendered-root :focus-visible {
@@ -74,7 +66,6 @@ html:has(.rendered-root) {
 @media (min-width: 640px) {
   .r-col { padding: 112px 24px 96px; }
 }
-#main:focus { outline: none; }
 
 /* ---------- TYPE ---------- */
 .r-display {
@@ -127,7 +118,9 @@ html:has(.rendered-root) {
 }
 
 /* ---------- SECTIONS ---------- */
-.r-hero { display: flex; flex-direction: column; }
+.r-hero, .r-hero-text { display: flex; flex-direction: column; }
+/* Pictures this style has no room for. */
+.r-hero-art, .r-shot:not(.r-peek), .r-figure-caption { display: none; }
 .r-hero .r-label { margin-bottom: 8px; }
 .r-hero .r-display { margin-bottom: 12px; }
 .r-hero .r-small { margin-top: 4px; }
@@ -136,9 +129,13 @@ html:has(.rendered-root) {
 .r-section > .r-label { margin-bottom: 20px; }
 .r-section > .r-sub { margin: -8px 0 12px; }
 .r-hero + .r-section { margin-top: 80px; }
+.r-page-head .r-sub { margin-top: 12px; }
+.r-page-head + .r-section-first { margin-top: 40px; }
+.r-section.r-teams > .r-label { margin-bottom: 16px; }
 
 /* ---------- ROWS ---------- */
 .r-rows { display: flex; flex-direction: column; }
+.r-card { display: contents; }
 
 .r-row {
   display: flex;
@@ -187,7 +184,7 @@ a.r-row:focus-visible { outline-offset: -2px; border-radius: 8px; }
     pointer-events: none;
     transition: opacity 180ms ease;
   }
-  .r-peek img { width: 100%; height: auto; border-radius: 16px; }
+  .r-peek img { width: 100%; height: auto; border-radius: 16px; background: #f6f6f5; }
   .r-peek .r-caption { text-align: left; }
   a.r-row:hover + .r-peek { opacity: 1; }
   /* The keyboard gets it too, unless the mouse is already showing another one. */
@@ -320,6 +317,7 @@ a.r-row:focus-visible { outline-offset: -2px; border-radius: 8px; }
   color: var(--r-body);
   text-wrap: pretty;
 }
+.r-about-text, .r-about-outro { margin-top: 40px; }
 .r-prose[data-tone="dark"] p { color: var(--r-body-dark); line-height: 1.75; }
 
 .r-list { display: flex; flex-direction: column; gap: 8px; }
@@ -437,6 +435,8 @@ a.r-row:focus-visible { outline-offset: -2px; border-radius: 8px; }
   box-shadow: 0 0 0 1px var(--r-ring);
   background: var(--r-bg);
 }
+.r-figure a { display: block; }
+.r-figure img { width: 100%; height: auto; }
 .r-tray a { border-radius: 12px; }
 
 /* Screenshots break out of the 492px text column, centred on it, up to --r-wide. On a phone they keep the column width. */
@@ -445,10 +445,10 @@ a.r-row:focus-visible { outline-offset: -2px; border-radius: 8px; }
   margin-left: calc((100% - min(var(--r-wide), 100vw - 48px)) / 2);
 }
 
-/* The first screenshot, under the case study header: a plain block, no tray. */
+/* The first screenshot, under the case study header, and the ones between the text: a plain block, no tray. */
 .r-lead { margin-top: 48px; }
-.r-lead a { border-radius: 16px; }
-.r-lead img {
+.r-lead a, .r-placed a { border-radius: 16px; }
+.r-lead img, .r-placed img {
   border-radius: 16px;
   box-shadow: 0 0 0 1px var(--r-ring);
   background: var(--r-bg);
@@ -558,24 +558,6 @@ a.r-row:hover .r-ext { color: var(--r-muted); }
 }
 .r-bar-cta { padding: 0 8px; white-space: nowrap; gap: 6px; }
 
-/* ---------- SKIP LINK ---------- */
-.r-skip {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 100;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: var(--r-text);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 500;
-  transform: translateY(-200%);
-  transition: transform 150ms ease;
-}
-.r-skip:focus { transform: none; outline: 2px solid var(--r-text); outline-offset: 2px; }
-.rendered-root a.r-skip { color: #fff; }
-
 /* ---------- MOTION ----------
  * Each rule says what the motion tells the visitor. Only transform and opacity move (the nav dot is the one
  * exception: it slides with a transform too). Hover effects are gated on (hover: hover) so touch screens never
@@ -602,9 +584,6 @@ a.r-row:active { background: #f3f3f3; }
   .r-col > :nth-child(5) { animation-delay: 120ms; }
   .r-col > :nth-child(n + 6) { animation-delay: 150ms; }
 }
-@keyframes r-enter {
-  from { opacity: 0; transform: translateY(8px); }
-}
 
 @media (hover: hover) and (pointer: fine) {
   /* Internal links grow an arrow on hover, so the pair "arrow in a row" means "opens another page here"
@@ -630,8 +609,8 @@ a.r-row:active { background: #f3f3f3; }
   .r-bar-pencil:hover svg { transform: rotate(-14deg); }
 
   /* Screenshots open full size in a new tab: lift a little so they read as clickable. */
-  .r-tray a, .r-lead a { cursor: zoom-in; }
-  .r-tray a:hover img, .r-lead a:hover img { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 6px 18px rgba(0, 0, 0, 0.07); }
+  .r-figure a { cursor: zoom-in; }
+  .r-figure a:hover img { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 6px 18px rgba(0, 0, 0, 0.07); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   a.r-row[href^="/rendered"]::after { transform: translateX(-6px); transition: opacity 150ms ease, transform 200ms var(--r-ease); }
@@ -641,7 +620,7 @@ a.r-row:active { background: #f3f3f3; }
 .r-back { transition: color 150ms ease, transform 200ms var(--r-ease); }
 .r-bar-pencil svg { transform-origin: 20% 85%; transition: transform 200ms var(--r-ease); }
 .r-float-back svg { transition: transform 200ms var(--r-ease); }
-.r-tray a img, .r-lead a img { transition: transform 200ms var(--r-ease), box-shadow 200ms ease; }
+.r-figure a img { transition: transform 200ms var(--r-ease), box-shadow 200ms ease; }
 
 /* The back button slides in from the edge it points to, in step with its fade. */
 @media (prefers-reduced-motion: no-preference) {
@@ -678,9 +657,6 @@ a.r-row:active { background: #f3f3f3; }
       animation-range: entry 0% entry 100%;
     }
   }
-}
-@keyframes r-bleed {
-  from { opacity: 0; filter: blur(6px); transform: scale(0.96); }
 }
 
 /* ---------- COPY EMAIL ---------- */
@@ -726,36 +702,6 @@ a.r-row:active { background: #f3f3f3; }
 .r-portrait { margin: 24px -12px 0; }
 .r-portrait img { width: 100%; height: auto; }
 
-/* A field erased on the WIP canvas renders as empty text: hide the element instead of leaving a gap. */
-.rendered-root :is(h1, h2, h3, h4, p, a, li, figcaption):empty {
-  display: none;
-}
-/* ...and the wrappers that would be left holding nothing but empty text. */
-.rendered-root .r-btn-wrap:has(> a:empty),
-.rendered-root .r-row:has(> .r-row-plain:empty),
-.rendered-root .r-meta-item:has(dt:empty):has(dd > span:empty),
-.rendered-root .r-tray div:empty,
-.rendered-root .r-tray:not(:has(img)),
-.rendered-root .r-block:not(:has(h2:not(:empty), p:not(:empty), li:not(:empty), img)) {
-  display: none;
-}
-
-/* ---------- BUILD GATE ----------
- * Shown instead of the page until the fake build has run in this browser (components/rendered/BuildGate.tsx).
- * The head script adds `build-pending` before paint. The page is display: none, not removed, so crawlers and
- * the server HTML still get all of it. */
-.r-gate { display: none; }
-.build-pending .r-gate {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 48px 24px;
-}
-/* The gate sits inside its island element, so this looks for the child that holds it. */
-.build-pending .rendered-root > :not(:has(.r-gate)) { display: none; }
-
 .r-gate-card { width: 100%; max-width: var(--r-col); }
 .r-gate-title {
   margin-top: 12px;
@@ -793,8 +739,10 @@ a.r-row:active { background: #f3f3f3; }
 .r-gate-progress { margin-top: 24px; height: 2px; background: var(--r-tile); border-radius: 1px; overflow: hidden; }
 .r-gate-progress > div { height: 100%; background: var(--r-text); transition: width 300ms ease-out; }
 @media (prefers-reduced-motion: no-preference) {
-  .build-pending .r-gate-card { animation: r-enter 360ms var(--r-ease) backwards; }
+  .r-gate-card { animation: r-enter 360ms var(--r-ease) backwards; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rendered-root button.r-gate-btn, .r-gate-progress > div { transition: none; }
+}
+
 }

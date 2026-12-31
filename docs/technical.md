@@ -14,7 +14,7 @@ The **sketch** is an interactive hand-drawn canvas built on [Quickdraw](https://
 | Language | TypeScript |
 | Styling | [Tailwind CSS v4](https://tailwindcss.com) + global CSS |
 | Canvas | [Quickdraw](https://tryquickdraw.com) (`@quickdrawjs/core`, MIT) with the site's own canvas layer in `lib/canvas/` (see `docs/canvas.md`) |
-| Fonts | Sketch: Loranthus (custom, self-hosted in `public/fonts/`, split in two files by `unicode-range` in `src/styles/globals.css`). Rendered: Geist and Geist Mono, self-hosted through Astro's fonts API |
+| Fonts | Sketch: Loranthus (custom, self-hosted in `public/fonts/`, split in two files by `unicode-range` in `src/styles/globals.css`). Rendered: one or two per style (Geist, Onest, Newsreader, Archivo, Instrument Sans, Young Serif, Figtree), self-hosted through Astro's fonts API |
 | Package manager | [Bun](https://bun.sh) |
 | Hosting | Cloudflare static assets, no server code (see `docs/hosting.md`) |
 | Repo | GitHub — `jaipandya/preritayadav.com` |
@@ -50,7 +50,7 @@ Each `*Canvas.tsx` calls `WipCanvas` with a `pageKey` (used for localStorage per
 
 ### The rendered site
 
-`src/pages/rendered/**`, `src/layouts/Rendered.astro`, `components/rendered/**` and `src/styles/rendered.css` make up the rendered site: one 540px column, a navigation bar (top on desktop, bottom on phones), and pages rendered to HTML at build time. All text comes from the same content modules in `lib/` as the canvas and is shown through the `Content*` components so overrides apply. The design, its rules and the reference study are in `docs/rendered-design.md`.
+`src/pages/rendered/**`, `src/layouts/Rendered.astro`, `components/rendered/**` and `src/styles/rendered.css` make up the rendered site, with pages rendered to HTML at build time. It has six styles, and every fake build picks another one (`docs/built-styles.md`). The first, `quiet`, is one 540px column with a navigation bar (top on desktop, bottom on phones). All text comes from the same content modules in `lib/` as the canvas and is shown through the `Content*` components so overrides apply. The design, its rules and the reference study are in `docs/rendered-design.md`.
 
 ---
 

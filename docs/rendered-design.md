@@ -1,6 +1,7 @@
 # Rendered site: design spec and redesign plan
 
 Scope: everything under `/rendered` (`src/pages/rendered/**`, `src/layouts/Rendered.astro`, `components/rendered/**`, `src/styles/rendered.css`).
+This is the `quiet` style, one of six the build can end in. The other five, and how one is chosen, are in `docs/built-styles.md`.
 The WIP (canvas) site is out of scope except where a content field changes (see "Content wiring").
 
 Status: **implemented**, pending review. See "6. Decisions" for the answers to the open questions.
@@ -406,7 +407,7 @@ Floating bar labels (`Home`, `Work`, `About`, `Let's talk`), aria labels and the
 
 | Area | Where |
 | --- | --- |
-| Styles and tokens | `src/styles/rendered.css`, everything scoped under `.rendered-root`. Layout primitives (column, section label, row, tile, tray, prose, list, steps) are CSS classes, not components. |
+| Styles and tokens | `src/styles/rendered.css` (this style) after `src/styles/built/base.css` (reset, erased text, gate), everything scoped under `.rendered-root`. Layout primitives (column, section label, row, tile, tray, prose, list, steps) are CSS classes, not components. |
 | Fonts | Geist and Geist Mono via Astro's fonts API: declared in `astro.config.ts`, loaded in `src/layouts/Rendered.astro` |
 | Layout | `src/layouts/Rendered.astro`: skip link, `BuildGate`, `FloatingBar`, then the page. The bar and the gate persist from page to page (`transition:persist`). `components/rendered/RenderedMain.tsx` puts `ContentGate` around `<main id="main">` (4.3). |
 | Content components | `components/rendered/Content.tsx` (`Content`, `ContentParagraphs`, `ContentList`, `ContentLines`, `ContentEmailRow`, `CardTitle`) |

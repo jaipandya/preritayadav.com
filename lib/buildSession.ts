@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { markBuilt } from "@/lib/buildFlag";
+import type { StyleId } from "@/lib/builtStyles";
 
 /**
  * The fake build, kept outside React so it keeps running while the modal is hidden and while the visitor
@@ -19,6 +20,15 @@ export type BuildLine = {
   failed?: boolean;
   /** Milliseconds until the next line. */
   takes: number;
+  /** Lines of the file, typed out while it is written. */
+  code?: string[];
+  /** Lines of that file, counted up while it is written. */
+  length?: number;
+  /** What it costs an agent to do this, counted up in the header. */
+  tokens?: number;
+  /** What this line changes in the preview (lib/buildPreview.ts): a step of the whole page, or a part of it (a selector). */
+  step?: "words" | "layout" | "typeface" | "colours" | "menu" | "mistake" | "fixed" | "rest";
+  shows?: string;
 };
 
 export type BuildSnapshot = {
@@ -27,9 +37,19 @@ export type BuildSnapshot = {
   open: boolean;
   lines: BuildLine[];
   progress: number;
+  /** What the preview shows: the sketch page the build was started from, and the style it ends in. */
+  path: string;
+  style: StyleId;
+  /** Every part of that page the build will turn to. */
+  parts: string[];
+  /** The style has the weak colour the agent will find and fix. */
+  flawed: boolean;
+  /** When the build started, and when its last line did (`performance.now()`). */
+  startedAt: number;
+  lineAt: number;
 };
 
-const IDLE: BuildSnapshot = { phase: "idle", open: false, lines: [], progress: 0 };
+const IDLE: BuildSnapshot = { phase: "idle", open: false, lines: [], progress: 0, path: "/", style: "quiet", parts: [], flawed: false, startedAt: 0, lineAt: 0 };
 
 let snapshot: BuildSnapshot = IDLE;
 let timers: ReturnType<typeof setTimeout>[] = [];
@@ -76,17 +96,19 @@ export function takeTrigger(): HTMLElement | null {
   return el && el.isConnected ? el : null;
 }
 
-export function startBuild(source: BuildLine[], from: HTMLElement | null) {
+/** `path` is the sketch page it was started from, `style` is what the site gets once the build is finished. */
+export function startBuild(source: BuildLine[], from: HTMLElement | null, path: string, style: StyleId) {
   clearTimers();
   trigger = from;
-  update({ phase: "running", open: true, lines: [], progress: 0 });
+  const now = performance.now();
+  update({ phase: "running", open: true, lines: [], progress: 0, path, style, parts: source.flatMap((line) => line.shows ?? []), flawed: source.some((line) => line.step === "mistake"), startedAt: now, lineAt: now });
   const total = source.reduce((sum, line) => sum + line.takes, 0);
   let finished = 0;
   schedule(source, (i, line) => {
-    update({ lines: [...snapshot.lines, line], progress: (finished / total) * 100 });
+    update({ lines: [...snapshot.lines, line], progress: (finished / total) * 100, lineAt: performance.now() });
     finished += line.takes;
     if (i === source.length - 1) {
-      markBuilt();
+      markBuilt(style);
       update({ phase: "done" });
     }
   });
@@ -98,7 +120,7 @@ export function stopBuild(stopLines: BuildLine[]) {
   clearTimers();
   update({ phase: "stopping" });
   schedule(stopLines, (i, line) => {
-    update({ lines: [...snapshot.lines, line] });
+    update({ lines: [...snapshot.lines, line], lineAt: performance.now() });
     if (i === stopLines.length - 1) update({ phase: "stopped" });
   });
 }

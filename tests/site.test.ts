@@ -8,6 +8,8 @@
 import { describe, expect, test } from "bun:test";
 import { aboutTitle } from "../lib/aboutContent";
 import { contactTitle } from "../lib/contactContent";
+import { buildLines } from "../lib/buildLog";
+import { caseStudyFacts } from "../lib/caseStudyFacts";
 import { workItems } from "../lib/workData";
 
 const SITE = process.env.SITE_URL?.replace(/\/$/, "");
@@ -163,4 +165,18 @@ describe.skipIf(!SITE)("built site", () => {
     const statuses = await Promise.all([...found].map(async (p) => `${(await get(p)).status} ${p}`));
     expect(statuses.filter((s) => !s.startsWith("200"))).toEqual([]);
   }, 30_000);
+});
+
+test.skipIf(!SITE)("every part the build log turns to is on its finished page", async () => {
+  const pages = ["/", "/work", "/about", "/contact", ...workItems.map((w) => `/work/${w.slug}`)];
+  for (const path of pages) {
+    const slug = path.match(/^\/work\/(.+)$/)?.[1];
+    const page = await html(path === "/" ? "/rendered" : `/rendered${path}`);
+    const classes = new Set([...page.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
+    for (const { shows } of buildLines(path, 0, slug ? caseStudyFacts(slug) : undefined)) {
+      // One of a list is enough: the last case study has no pair of next projects.
+      const found = !shows || shows.split(",").some((part) => [...part.replace(/:not\([^)]*\)/g, "").matchAll(/\.([\w-]+)/g)].every((m) => classes.has(m[1])));
+      if (!found) throw new Error(`${path}: ${shows} is not on the page`);
+    }
+  }
 });

@@ -16,10 +16,17 @@ export default defineConfig({
     react(),
     { name: "image-variants", hooks: { "astro:config:setup": async () => void (await generateImages()) } },
   ],
-  // The rendered site. Downloaded at build time and served from this site.
+  // The rendered site: the first two for its quiet style, then one or two for each of the others (src/styles/built).
+  // Downloaded at build time and served from this site.
   fonts: [
     { provider: fontProviders.google(), name: "Geist", cssVariable: "--font-r-sans", weights: ["100 900"], styles: ["normal"], subsets: ["latin"] },
     { provider: fontProviders.google(), name: "Geist Mono", cssVariable: "--font-r-mono", weights: [400], styles: ["normal"], subsets: ["latin"] },
+    { provider: fontProviders.google(), name: "Onest", cssVariable: "--font-onest", weights: ["400 700"], styles: ["normal"], subsets: ["latin"] },
+    { provider: fontProviders.google(), name: "Newsreader", cssVariable: "--font-newsreader", weights: ["300 500"], styles: ["normal", "italic"], subsets: ["latin"], options: { experimental: { variableAxis: { opsz: [["6", "72"]] } } } },
+    { provider: fontProviders.google(), name: "Archivo", cssVariable: "--font-archivo", weights: ["400 900"], styles: ["normal"], subsets: ["latin"], options: { experimental: { variableAxis: { wdth: [["100", "125"]] } } } },
+    { provider: fontProviders.google(), name: "Instrument Sans", cssVariable: "--font-instrument", weights: ["400 600"], styles: ["normal"], subsets: ["latin"] },
+    { provider: fontProviders.google(), name: "Young Serif", cssVariable: "--font-young", weights: [400], styles: ["normal"], subsets: ["latin"] },
+    { provider: fontProviders.google(), name: "Figtree", cssVariable: "--font-figtree", weights: ["400 700"], styles: ["normal"], subsets: ["latin"] },
   ],
   vite: { plugins: [takesPlugin()], define: { __BUILD_YEAR__: String(new Date().getFullYear()) } },
 });

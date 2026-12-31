@@ -6,7 +6,7 @@ import {
   contactBackLabel,
   socials,
 } from "@/lib/contactContent";
-import { Content, ContentEmailRow, ContentItem } from "@/components/rendered/Content";
+import { Content, ContentEmailRow, ContentItem, Headline } from "@/components/rendered/Content";
 import { SocialIcon } from "@/components/rendered/SocialIcon";
 import { itemIds } from "@/lib/contentOverrides";
 import { newTabLabel } from "@/lib/renderedChrome";
@@ -21,21 +21,19 @@ function displayUrl(url: string) {
 
 export function ContactPage() {
   return (
-    <RenderedMain path="/rendered/contact">
+    <RenderedMain path="/rendered/contact" page="contact">
       <BackLink href="/rendered">
         <Content k="contact.backLabel" fallback={contactBackLabel} />
       </BackLink>
 
-      <header className="r-hero">
-        <h1 className="r-title">
-          <Content k="contact.title" fallback={contactTitle} />
-        </h1>
-        <p className="r-sub" style={{ marginTop: 12 }}>
+      <header className="r-hero r-page-head">
+        <Headline k="contact.title" fallback={contactTitle} className="r-title" />
+        <p className="r-sub">
           <Content k="contact.subtitle" fallback={contactSubtitle} inline />
         </p>
       </header>
 
-      <div className="r-section" style={{ marginTop: 40 }}>
+      <div className="r-section r-section-first r-contacts">
         <div className="r-rows">
           <ContentEmailRow k="contact.email" fallback={contactEmail}>
             <span className="r-mark" aria-hidden="true">

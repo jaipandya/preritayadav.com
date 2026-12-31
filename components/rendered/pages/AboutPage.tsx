@@ -7,16 +7,14 @@ import {
   aboutFooterText,
   aboutCta,
 } from "@/lib/aboutContent";
-import { Content } from "@/components/rendered/Content";
+import { Content, Headline } from "@/components/rendered/Content";
 import { aboutPortrait } from "@/lib/renderedChrome";
 
 export function AboutPage() {
   return (
-    <RenderedMain path="/rendered/about">
-      <header>
-        <h1 className="r-title">
-          <Content k="about.title" fallback={aboutTitle} />
-        </h1>
+    <RenderedMain path="/rendered/about" page="about">
+      <header className="r-page-head">
+        <Headline k="about.title" fallback={aboutTitle} className="r-title" />
       </header>
 
       <figure className="r-portrait">
@@ -25,13 +23,13 @@ export function AboutPage() {
           alt={aboutPortrait.alt}
           width={aboutPortrait.width}
           height={aboutPortrait.height}
-          sizes="(max-width: 540px) calc(100vw - 48px), 516px"
+          sizes="(max-width: 720px) 100vw, 720px"
           priority
           blurDataURL={aboutPortrait.blurDataURL}
         />
       </figure>
 
-      <div className="r-prose" data-tone="dark" style={{ marginTop: 40 }}>
+      <div className="r-prose r-about-text" data-tone="dark">
         {aboutParagraphs.map((p, i) => (
           <p key={i} style={{ whiteSpace: "pre-line" }}>
             <Content k={`about.paragraphs.${i}`} fallback={p} />
@@ -39,7 +37,7 @@ export function AboutPage() {
         ))}
       </div>
 
-      <p className="r-lede" style={{ marginTop: 40 }}>
+      <p className="r-lede r-about-outro">
         <Content k="about.outro" fallback={aboutOutro} />
       </p>
 

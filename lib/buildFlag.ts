@@ -1,9 +1,12 @@
 /**
  * Whether this browser has run the fake build. No React in here: the head script in `lib/gateHead.ts` reads the same
  * key before anything hydrates. It is in localStorage, so a new tab, a shared tab or a later visit all count as built.
+ * The style the build gave the site is kept next to it (lib/builtStyles.ts).
  * There is deliberately no way to skip the build: the rendered site "does not exist" until it has run.
  * Falls back to memory when storage throws (private modes), so a build still opens the page on that page view.
  */
+
+import { BUILD_STYLE_KEY, saveStyle, type StyleId } from "./builtStyles";
 
 export const BUILD_DONE_KEY = "prerita-build-done";
 
@@ -23,7 +26,9 @@ export function isBuilt(): boolean {
   }
 }
 
-export function markBuilt() {
+/** `style` is what the finished site looks like. It is written first, so whoever hears about the build finds it. */
+export function markBuilt(style: StyleId = "quiet") {
+  saveStyle(style, isBuilt());
   builtInMemory = true;
   try {
     localStorage.setItem(BUILD_DONE_KEY, "1");
@@ -44,9 +49,9 @@ export function clearBuilt() {
 export function subscribeBuildFlag(listener: () => void) {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === null || e.key === BUILD_DONE_KEY) {
+    if (e.key === null || e.key === BUILD_DONE_KEY || e.key === BUILD_STYLE_KEY) {
       // Another tab cleared the flag: forget our own memory of it too.
-      if (e.key === null || e.newValue === null) builtInMemory = false;
+      if (e.key === null || (e.key === BUILD_DONE_KEY && e.newValue === null)) builtInMemory = false;
       listener();
     }
   };

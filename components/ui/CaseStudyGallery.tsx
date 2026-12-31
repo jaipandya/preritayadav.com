@@ -1,5 +1,4 @@
 import { Img } from "@/components/ui/Img";
-import { ContentItem } from "@/components/rendered/Content";
 
 export interface CaseStudyImage {
   src: string;
@@ -14,28 +13,17 @@ type Indexed = CaseStudyImage & { index: number };
 
 /** Space between images, across and down. */
 const GAP = 20;
-/** Widest the media gets (`--r-wide` in rendered.css), the page gutters either side, and the tray padding. */
+/** Widest the media gets, the page gutters either side, and the padding around it. */
 const WIDE = 800;
 const PAGE_PAD = 24;
 const TRAY_PAD = 20;
 
-interface Props {
-  images: CaseStudyImage[];
-  /** Index of the first image to show; the ones before it are shown elsewhere (the lead image). Indexes stay the same. */
-  from?: number;
-  /**
-   * `itemId` (rendered site only) makes each image removable from the WIP canvas: it maps an image index to the item id
-   * `createWorkDetailLayout` gave that image's shape. See docs/content-overrides.md.
-   */
-  itemId?: (index: number) => string;
-}
-
-export function CaseStudyGallery({ images, from = 0, itemId }: Props) {
-  if (images.length <= from) return null;
+/** The screenshots of a case study, for the hidden article of its sketch page. The rendered site has CaseStudyFigure. */
+export function CaseStudyGallery({ images }: { images: CaseStudyImage[] }) {
+  if (images.length === 0) return null;
 
   const rows = new Map<number, Indexed[]>();
   images.forEach((image, index) => {
-    if (index < from) return;
     const row = image.row ?? index;
     const rowImages = rows.get(row) ?? [];
     rowImages.push({ ...image, index });
@@ -54,17 +42,10 @@ export function CaseStudyGallery({ images, from = 0, itemId }: Props) {
             const fraction = (image.width / image.height) / totalRatio;
             const gapWidth = GAP * (rowImages.length - 1);
             const sizes = `(max-width: ${WIDE + PAGE_PAD * 2}px) calc(${fraction * 100}vw - ${(edge + gapWidth) * fraction}px), ${Math.ceil((inner - gapWidth) * fraction)}px`;
-            const figure = (
+            return (
               <figure key={image.src} style={{ flex: `${image.width / image.height} 1 0`, minWidth: 0 }}>
                 <ImageLink image={image} sizes={sizes} />
               </figure>
-            );
-            return itemId ? (
-              <ContentItem key={image.src} id={itemId(image.index)}>
-                {figure}
-              </ContentItem>
-            ) : (
-              figure
             );
           })}
         </div>
@@ -73,16 +54,7 @@ export function CaseStudyGallery({ images, from = 0, itemId }: Props) {
   );
 }
 
-/** The first image on its own, wide and above the fold, right under the case study header. */
-export function CaseStudyLeadImage({ image, className }: { image: CaseStudyImage; className?: string }) {
-  return (
-    <figure className={className}>
-      <ImageLink image={image} sizes={`(max-width: ${WIDE + PAGE_PAD * 2}px) calc(100vw - ${PAGE_PAD * 2}px), ${WIDE}px`} priority />
-    </figure>
-  );
-}
-
-function ImageLink({ image, sizes, priority }: { image: CaseStudyImage; sizes: string; priority?: boolean }) {
+function ImageLink({ image, sizes }: { image: CaseStudyImage; sizes: string }) {
   return (
     <a
       href={image.src}
@@ -97,7 +69,6 @@ function ImageLink({ image, sizes, priority }: { image: CaseStudyImage; sizes: s
         width={image.width}
         height={image.height}
         sizes={sizes}
-        priority={priority}
         style={{ display: "block", width: "100%", height: "auto" }}
       />
     </a>

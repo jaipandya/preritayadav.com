@@ -304,13 +304,16 @@ describe.skipIf(!SITE)("in Chrome", () => {
     await until(`Object.values(localStorage).some((v) => v.includes("Say hello"))`);
 
     await press(button("^Build$"));
+    // The preview beside the log is the real page, with the visitor's words. The agent has read them too.
+    await until("document.querySelector('.build-preview iframe')?.contentDocument?.querySelector('main h1')?.textContent === 'Say hello'");
+    await until(`document.querySelector('.build-terminal-scroll').textContent.includes('"Say hello"')`);
     await press(button("Run in background"));
     await evaluate("window.samePage = true");
     await press(`[...document.querySelectorAll("nav a")].find((a) => a.checkVisibility() && a.textContent === "About" && a.getBoundingClientRect().width > 5)`);
     await until("location.pathname === '/about' && document.querySelector('.cv-shape')");
     expect(await evaluate("window.samePage")).toBe(true);
     await until(button("Build(ing| ready)"));
-    await until(button("Build ready"), 25_000);
+    await until(button("Build ready"), 30_000);
     await press(button("Build ready"));
     await press(button("Visit rendered page"));
     await until("location.pathname === '/rendered/about' && document.querySelector('main')?.checkVisibility()");

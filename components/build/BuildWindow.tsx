@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { STOP_LINES } from "@/lib/buildLog";
 import { dismissBuild, hideBuild, stopBuild, type BuildLine, type BuildPhase, type BuildSnapshot, type BuildTool } from "@/lib/buildSession";
+import { BuildPreview } from "./BuildPreview";
 import "./build.css";
 
 const STATUS_TEXT: Record<BuildPhase, string> = {
@@ -12,6 +13,82 @@ const STATUS_TEXT: Record<BuildPhase, string> = {
 };
 
 const VERBS: Record<BuildTool, string> = { read: "Read", set: "Set", turn: "Turn", write: "Write", edit: "Edit", run: "Run" };
+
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Text the way a model writes it: a few letters at a time, not at an even pace. All of it at once when it is not `busy`. */
+function Stream({ text, takes, busy }: { text: string; takes: number; busy: boolean }) {
+  const [shown, setShown] = useState(() => (busy && !calm() ? 0 : text.length));
+  const all = !busy || shown >= text.length;
+
+  useEffect(() => {
+    if (!busy || calm()) return;
+    const pieces = text.match(/\s*\S{1,6}/g) ?? [];
+    const waits = pieces.map((piece) => 0.4 + Math.random() + (/[.,:;]$/.test(piece) ? 1.6 : 0));
+    // Finished a little early, so there is time to read the end.
+    const unit = (takes * 0.72) / waits.reduce((sum, wait) => sum + wait, 0);
+    let length = 0;
+    let at = 0;
+    const timers = pieces.map((piece, i) => {
+      length += piece.length;
+      at += waits[i] * unit;
+      const end = length;
+      return setTimeout(() => setShown(end), at);
+    });
+    return () => timers.forEach(clearTimeout);
+  }, [text, takes, busy]);
+
+  if (all) return <>{text}</>;
+  // The rest is there but not visible, so the lines do not break anew while it is written.
+  return (
+    <>
+      {text.slice(0, shown)}
+      <span className="build-unwritten">{text.slice(shown)}</span>
+    </>
+  );
+}
+
+/** The file being written. Once it is done a few lines stay, with the number of lines beside its name. */
+function Code({ code, takes, busy }: { code: string[]; takes: number; busy: boolean }) {
+  return (
+    <pre className="build-code">
+      <Stream text={(busy ? code : code.slice(0, 5)).join("\n")} takes={takes} busy={busy} />
+    </pre>
+  );
+}
+
+/** The number of lines of a file, growing while it is written. */
+function Count({ length, takes, busy }: { length: number; takes: number; busy: boolean }) {
+  const [part, setPart] = useState(0);
+  useEffect(() => {
+    if (!busy || calm()) return;
+    const start = performance.now();
+    const timer = setInterval(() => setPart(Math.min(1, (performance.now() - start) / takes)), 90);
+    return () => clearInterval(timer);
+  }, [takes, busy]);
+  return <span className="build-note">+{busy && !calm() ? Math.max(1, Math.round(length * part)) : length}</span>;
+}
+
+/** Time and tokens since the build started, counting up. */
+function Meter({ snap }: { snap: BuildSnapshot }) {
+  const live = snap.phase === "running";
+  const [now, setNow] = useState(() => performance.now());
+  useEffect(() => {
+    if (!live) return;
+    const timer = setInterval(() => setNow(performance.now()), 120);
+    return () => clearInterval(timer);
+  }, [live]);
+
+  const last = snap.lines.at(-1);
+  const at = live ? Math.max(now, snap.lineAt) : snap.lineAt;
+  const part = last && live ? Math.min(1, (at - snap.lineAt) / Math.max(1, last.takes)) : 1;
+  const tokens = snap.lines.reduce((sum, line) => sum + (line.tokens ?? 0) * (line === last ? part : 1), 0);
+  return (
+    <span className="build-meter">
+      {Math.floor((at - snap.startedAt) / 1000)}s, {tokens < 1000 ? Math.round(tokens) : `${(tokens / 1000).toFixed(1)}k`} tokens
+    </span>
+  );
+}
 
 function Line({ line, busy }: { line: BuildLine; busy: boolean }) {
   if (line.kind in VERBS) {
@@ -25,10 +102,16 @@ function Line({ line, busy }: { line: BuildLine; busy: boolean }) {
         <span className="build-verb">{VERBS[line.kind as BuildTool]}</span>
         <span className="build-target">{line.text}</span>
         {!busy && line.note && <span className="build-note">{line.kind === "turn" ? `→ ${line.note}` : line.note}</span>}
+        {line.length && <Count length={line.length} takes={line.takes} busy={busy} />}
+        {line.code && <Code code={line.code} takes={line.takes} busy={busy} />}
       </div>
     );
   }
-  return <div className={`build-line build-${line.kind}`}>{line.text}</div>;
+  return (
+    <div className={`build-line build-${line.kind}`}>
+      {line.kind === "say" ? <Stream text={line.text} takes={line.takes} busy={busy} /> : line.text}
+    </div>
+  );
 }
 
 /**
@@ -118,7 +201,6 @@ export function BuildWindow({
         aria-label="Build output"
         style={{
           width: "100%",
-          maxWidth: 640,
           background: "var(--b-bg)",
           border: "1px solid var(--b-edge)",
           borderRadius: 10,
@@ -155,12 +237,13 @@ export function BuildWindow({
               <div style={{ width: 12, height: 12, borderRadius: "50%", background: "#ffbd2e" }} />
               <div style={{ width: 12, height: 12, borderRadius: "50%", background: "#27c93f" }} />
             </div>
-            <span style={{ color: "var(--b-dim)", fontSize: 11, marginLeft: 4 }}>
+            <span className="build-name" style={{ color: "var(--b-dim)", fontSize: 11, marginLeft: 4 }}>
               build: preritayadav.com
             </span>
           </div>
-          <span style={{ color: halted ? "var(--b-red-dark)" : "var(--b-gold)", fontSize: 11, fontWeight: 600 }}>
-            {Math.round(progress)}%
+          <span style={{ display: "flex", gap: 14, fontSize: 11, fontVariantNumeric: "tabular-nums" }}>
+            <Meter snap={snap} />
+            <span style={{ color: halted ? "var(--b-red-dark)" : "var(--b-gold)", fontWeight: 600 }}>{Math.round(progress)}%</span>
           </span>
         </div>
 
@@ -176,7 +259,8 @@ export function BuildWindow({
           />
         </div>
 
-        {/* Terminal output — fixed height, scrolls to bottom */}
+        {/* The log, which keeps to its last line, and the page it is about */}
+        <div className="build-body">
         <div
           ref={scrollRef}
           className="build-terminal-scroll"
@@ -190,6 +274,8 @@ export function BuildWindow({
           {lines.map((line, i) => (
             <Line key={i} line={line} busy={live && i === lines.length - 1} />
           ))}
+        </div>
+        <BuildPreview snap={snap} />
         </div>
 
         {/* Footer: always there. Stop while building, a disabled spinner while stopping, Close once it has ended. */}
