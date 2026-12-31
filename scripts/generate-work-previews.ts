@@ -105,7 +105,7 @@ await Promise.all([
     layers({ file: `${WORK}/fitpass-partner-app/clearer-view-of-the-day.webp`, crop: { left: 589, top: 66, width: 459, height: 754 }, x: 101, y: 78, width: 273, radius: 27 }),
     layers({ file: `${WORK}/fitpass-partner-app/find-sessions-quickly.webp`, crop: { left: 973, top: 0, width: 537, height: 783 }, x: 406, y: 150, width: 273, radius: 27 }),
   ]).then((screens) => save("fitpass", screens.flat())),
-  desktop("abhiloans-onboarding/loan-type-choice.webp", { left: 423, top: 101, width: 1177, height: 719 }).then((l) => save("abhiloans", l)),
+  desktop("abhiloans-onboarding/loan-type-choice.webp", { left: 636, top: 133, width: 964, height: 559 }).then((l) => save("abhiloans", l)),
   desktop("epic-explore/browse-by-characters.webp", { left: 465, top: 89, width: 1135, height: 720 }).then((l) => save("epic", l)),
   desktop("super-teacher-fees/batch-overview.webp", { left: 514, top: 74, width: 1086, height: 740 }).then((l) => save("superteacher", l)),
   desktop("zkagi-landing/hero-section.webp", { left: 541, top: 128, width: 1059, height: 700 }).then((l) => save("zkagi", l)),
