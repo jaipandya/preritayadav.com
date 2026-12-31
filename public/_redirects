@@ -10,26 +10,16 @@
 # Every build of the finished site has its own address, and these lead it to the same static files (lib/builtSite/routes.ts).
 /api/v1/runs/:run/context/* /api/v1/store/context/:splat.json 200
 /api/v1/runs/:run/artifacts/pages/* /api/v1/store/pages/:splat.json 200
-/api/v1/runs/run_3:id/artifacts/* /api/v1/store/editorial/contrast/:splat 200
+/api/v1/runs/:run/artifacts/styles/* /api/v1/store/styles/:splat.css 200
 /api/v1/runs/run_3:id/* /api/v1/store/editorial/contrast/:splat.json 200
-/api/v1/runs/run_5:id/artifacts/* /api/v1/store/blush/contrast/:splat 200
 /api/v1/runs/run_5:id/* /api/v1/store/blush/contrast/:splat.json 200
-/api/v1/runs/run_7:id/artifacts/* /api/v1/store/quiet/contrast/:splat 200
 /api/v1/runs/run_7:id/* /api/v1/store/quiet/contrast/:splat.json 200
-/api/v1/runs/run_9:id/artifacts/* /api/v1/store/blocks/slip/:splat 200
 /api/v1/runs/run_9:id/* /api/v1/store/blocks/slip/:splat.json 200
-/api/v1/runs/run_k:id/artifacts/* /api/v1/store/soft/contrast/:splat 200
 /api/v1/runs/run_k:id/* /api/v1/store/soft/contrast/:splat.json 200
-/api/v1/runs/run_B:id/artifacts/* /api/v1/store/soft/slip/:splat 200
 /api/v1/runs/run_B:id/* /api/v1/store/soft/slip/:splat.json 200
-/api/v1/runs/run_v:id/artifacts/* /api/v1/store/editorial/slip/:splat 200
 /api/v1/runs/run_v:id/* /api/v1/store/editorial/slip/:splat.json 200
-/api/v1/runs/run_R:id/artifacts/* /api/v1/store/blocks/contrast/:splat 200
 /api/v1/runs/run_R:id/* /api/v1/store/blocks/contrast/:splat.json 200
-/api/v1/runs/run_e:id/artifacts/* /api/v1/store/night/contrast/:splat 200
 /api/v1/runs/run_e:id/* /api/v1/store/night/contrast/:splat.json 200
-/api/v1/runs/run_T:id/artifacts/* /api/v1/store/night/slip/:splat 200
 /api/v1/runs/run_T:id/* /api/v1/store/night/slip/:splat.json 200
-/api/v1/runs/run_q:id/artifacts/* /api/v1/store/blush/slip/:splat 200
 /api/v1/runs/run_q:id/* /api/v1/store/blush/slip/:splat.json 200
 /api/v1/runs/:run /api 200

@@ -52,7 +52,7 @@ export async function get(run: Run, path: string): Promise<{ usage?: { input_tok
   });
   run.requests.push({ path, at: Math.round(at - run.startedAt), took: Math.round(performance.now() - at), bytes: text.length });
 
-  if (path.endsWith(".css")) {
+  if (path.startsWith("artifacts/styles/")) {
     run.css = text;
     return {};
   }

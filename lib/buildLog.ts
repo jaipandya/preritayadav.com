@@ -221,7 +221,7 @@ export function buildLines(plan: PlanResponse, context: ContextResponse, edits: 
       { kind: "set", text: "small labels", note: set.labels, takes: 200 },
       { kind: "set", text: "colours", note: set.colours, takes: 480, step: "colours" },
       { kind: "set", text: "menu", note: set.menu, takes: 300 },
-      { kind: "write", text: css, gets: ["artifacts/theme.css", `${artifact}/layout`], takes: 3000, step: "theme" },
+      { kind: "write", text: css, gets: [plan.stylesheet, `${artifact}/layout`], takes: 3000, step: "theme" },
 
       { kind: "say", text: pick(["Now the parts every page shares.", "Next, what all the pages have in common.", "Now the pieces I'll use on every page."]), takes: 450 },
       { kind: "write", text: "components/rendered/FloatingBar.tsx", note: "the menu", takes: 420 },

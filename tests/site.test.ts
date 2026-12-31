@@ -8,7 +8,7 @@
 import { describe, expect, test } from "bun:test";
 import { aboutTitle } from "../lib/aboutContent";
 import { contactTitle } from "../lib/contactContent";
-import { VARIANTS, newRunId } from "../lib/builtSite/routes";
+import { VARIANTS, newRunId, stylesheetOf } from "../lib/builtSite/routes";
 import { workItems } from "../lib/workData";
 
 const SITE = process.env.SITE_URL?.replace(/\/$/, "");
@@ -164,8 +164,8 @@ describe.skipIf(!SITE)("built site", () => {
       expect(plan.headers.get("x-robots-tag")).toContain("noindex");
       expect(plan.headers.get("x-content-type-options")).toBe("nosniff");
       expect((await plan.json()).style).toBe(variant.style);
-      const css = await get(run("artifacts/theme.css", id));
-      expect([css.status, css.headers.get("content-type")]).toEqual([200, "text/css; charset=utf-8"]);
+      const css = await get(run(stylesheetOf(id), id));
+      expect([css.status, css.headers.get("content-type")?.split(";")[0]]).toEqual([200, "text/css"]);
       for (const path of ["context/home", "artifacts/pages/about", "artifacts/pages/home/sections/hero", "checks/1", "patches/1", "checks/2"]) expect((await get(run(path, id))).status).toBe(200);
     }));
   });

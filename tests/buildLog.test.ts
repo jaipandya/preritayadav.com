@@ -153,7 +153,7 @@ describe("a build of its own", () => {
   test("the lines it types are from the stylesheet, and the fix is short enough to read", () => {
     for (const style of STYLE_IDS) {
       for (const mistake of style === "quiet" ? ["contrast"] : ["contrast", "slip"]) {
-        const css = files.get(`${style}/${mistake}/theme.css`)!;
+        const css = files.get(`${JSON.parse(files.get(`${style}/${mistake}/plan.json`)!).stylesheet.replace("artifacts/", "")}.css`)!;
         expect(excerpt(css).length).toBeWithin(7, 10);
         for (const line of excerpt(css)) expect([css.includes(line), line]).toEqual([true, expect.stringMatching(/^--[\w-]+: .+;$/)]);
         const change = changeNote(JSON.parse(files.get(`${style}/${mistake}/patches/1.json`)!));

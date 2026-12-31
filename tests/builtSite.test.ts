@@ -48,6 +48,8 @@ describe("the API", () => {
   test("public/_redirects leads every run to its files", () => {
     const rules = readFileSync("public/_redirects", "utf8").split("\n").filter((line) => line.startsWith("/api"));
     expect(rules).toEqual(redirectRules());
+    // One that ended in a bare `:splat` was a 404 on Cloudflare itself (lib/builtSite/routes.ts).
+    for (const rule of rules) expect(rule).not.toMatch(/:splat 200$/);
   });
 
   test("run IDs look like IDs, say which style they are, and are never the same", () => {

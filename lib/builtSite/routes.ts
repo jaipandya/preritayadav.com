@@ -43,18 +43,23 @@ export const variantOf = (run: string): Variant | undefined => (/^run_\w+$/.test
 /** Folder of a variant in the store. */
 export const folderOf = ({ style, mistake }: Variant) => `${style}/${mistake}`;
 
+/** The stylesheet of a run, with its mistake in it: "artifacts/styles/soft-k". */
+export const stylesheetOf = (run: string) => `artifacts/styles/${variantOf(run)!.style}-${run[4]}`;
+
 /** "/rendered/work/ema" is the page "work/ema" in the API, and "/rendered" is "home". */
 export const pageId = (rendered: string) => rendered.replace(/^\/rendered\/?/, "") || "home";
 export const pagePath = (id: string) => (id === "home" ? "/rendered" : `/rendered/${id}`);
 
-/** [address, file]. The first rule that fits wins. `:splat` is what stood at the star. */
+/**
+ * [address, file]. The first rule that fits wins. `:splat` is what stood at the star. Cloudflare's own servers are pickier than its
+ * local one: `run_k:id/artifacts/*` to `.../:splat`, right before `run_k:id/*`, worked here and was a 404 there. So a letter has one
+ * rule, every file ends in something after `:splat`, and a new rule is only good when `tests/site.test.ts` passes on the live site.
+ */
 const RULES: [string, string][] = [
   [`${RUNS}/:run/context/*`, `${STORE}/context/:splat.json`],
   [`${RUNS}/:run/artifacts/pages/*`, `${STORE}/pages/:splat.json`],
-  ...Object.entries(VARIANTS).flatMap(([letter, variant]): [string, string][] => [
-    [`${RUNS}/run_${letter}:id/artifacts/*`, `${STORE}/${folderOf(variant)}/:splat`],
-    [`${RUNS}/run_${letter}:id/*`, `${STORE}/${folderOf(variant)}/:splat.json`],
-  ]),
+  [`${RUNS}/:run/artifacts/styles/*`, `${STORE}/styles/:splat.css`],
+  ...Object.entries(VARIANTS).map(([letter, variant]): [string, string] => [`${RUNS}/run_${letter}:id/*`, `${STORE}/${folderOf(variant)}/:splat.json`]),
   // Someone who opens a run in the browser finds the note.
   [`${RUNS}/:run`, "/api"],
 ];

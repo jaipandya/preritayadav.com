@@ -66,7 +66,7 @@ Static files, made with the site (`lib/builtSite/files.tsx`, served by `src/page
 | --- | --- |
 | `context/{page}` | The words of a page per section, and its facts |
 | `plan` | The idea, the choices, what each part becomes, and what will be checked. Not what that finds: it is in `checks/1` |
-| `artifacts/theme.css` | The stylesheet, **with the mistake in it** |
+| `artifacts/styles/{style}-{letter}` | The stylesheet, **with the mistake in it** |
 | `artifacts/pages/{page}/layout` and `/sections/{section}` | The page the visitor is on, piece by piece |
 | `artifacts/pages/{page}` | The other pages, whole |
 | `checks/1`, `patches/1`, `checks/2` | The mistake, the lines that change, and the check that passes |

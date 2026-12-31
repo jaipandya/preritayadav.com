@@ -19,7 +19,7 @@ import type { CheckResponse, ContextResponse, LayoutResponse, PageResponse, Patc
 import { splitPage, toDraft } from "./html";
 import { diff } from "./patch";
 import { contrast as ratio } from "@/lib/contrast";
-import { VARIANTS, folderOf, pagePath, type Variant } from "./routes";
+import { VARIANTS, folderOf, pagePath, stylesheetOf, type Variant } from "./routes";
 
 /** Every file behind the addresses in ./routes.ts. Only runs while the site is built (and in `bun dev`), never for a visitor. */
 
@@ -92,7 +92,7 @@ async function make() {
   for (const variant of Object.values(VARIANTS)) hash.update(sheets(variant).final);
   const revision = hash.digest("hex").slice(0, 10);
 
-  for (const variant of Object.values(VARIANTS)) {
+  for (const [letter, variant] of Object.entries(VARIANTS)) {
     const { style, mistake } = variant;
     const folder = folderOf(variant);
     const { first, final } = sheets(variant);
@@ -104,12 +104,13 @@ async function make() {
       revision,
       style,
       ...plan,
+      stylesheet: stylesheetOf(`run_${letter}`),
       pages: PAGES,
       checks: ["astro check", wrong ? wrong.check : "contrast check"],
       usage: { input_tokens: 1200, output_tokens: tokens(JSON.stringify(plan)) },
       note,
     } satisfies PlanResponse);
-    files.set(`${folder}/theme.css`, `${first}\n${styleNotes[style]}`);
+    files.set(`styles/${style}-${letter}.css`, `${first}\n${styleNotes[style]}`);
     json(`${folder}/checks/1`, {
       object: "check",
       status: "failed",
@@ -122,7 +123,7 @@ async function make() {
       usage: { input_tokens: 0, output_tokens: 90 },
       note,
     } satisfies CheckResponse);
-    json(`${folder}/patches/1`, { object: "patch", file: "theme.css", ...edit, usage: { input_tokens: 0, output_tokens: tokens(edit.new) }, note } satisfies PatchResponse);
+    json(`${folder}/patches/1`, { object: "patch", file: plan.css, ...edit, usage: { input_tokens: 0, output_tokens: tokens(edit.new) }, note } satisfies PatchResponse);
     json(`${folder}/checks/2`, { object: "check", status: "passed", summary: "all good", findings: [], usage: { input_tokens: 0, output_tokens: 40 }, note } satisfies CheckResponse);
   }
 

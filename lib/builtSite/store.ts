@@ -1,6 +1,6 @@
 import { STYLE_IDS, type StyleId } from "../builtStyles";
 import { get, newRun, type RequestRecord, type Run } from "./run";
-import { pageId, pagePath, variantOf } from "./routes";
+import { pageId, pagePath, stylesheetOf, variantOf } from "./routes";
 
 /**
  * Where the finished site lives: in the browser that built it. The pages at /rendered are empty shells
@@ -85,7 +85,7 @@ export async function fetchPage(path: string, style: StyleId, revision: string):
   const info = readSite();
   const run = newRun(style, "contrast", page, new AbortController().signal);
   if (info && variantOf(info.run)?.style === style) run.id = info.run;
-  await Promise.all([get(run, "artifacts/theme.css").then(() => get(run, "patches/1")), get(run, `artifacts/pages/${page}`)]);
+  await Promise.all([get(run, stylesheetOf(run.id)).then(() => get(run, "patches/1")), get(run, `artifacts/pages/${page}`)]);
   const html = run.pages[page];
   const css = run.css!;
   try {
