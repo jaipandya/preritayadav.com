@@ -209,6 +209,10 @@ SITE_URL=http://localhost:4330 bun test tests/site.test.ts tests/browser.test.ts
 
 ---
 
+## Updating packages
+
+`bun audit` lists packages with known problems, and `bun audit fix` updates what it can. The `overrides` in `package.json` are for the rest: `svgo` (used by Astro) and `miniflare` (used by `wrangler` and `cf`) ask for older versions of `css-select`, `css-what` and `ws` that have known problems. None of them reach visitors. When a new `svgo` or `miniflare` asks for the fixed versions itself, remove the override, run `bun install` and check with `bun audit`.
+
 ## Deploying
 
 `bun run deploy`. See `docs/deploying.md` for both ways to publish and `docs/hosting.md` for how hosting is set up.
