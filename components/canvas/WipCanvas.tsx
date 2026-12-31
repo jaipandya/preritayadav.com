@@ -170,8 +170,11 @@ export function WipCanvas({
             const href = getHref(shape);
             if (href) {
               desk.play(linkSound(href));
-              if (href.startsWith("mailto:") || href.startsWith("http")) {
-                window.open(href, href.startsWith("mailto:") ? "_self" : "_blank");
+              if (href.startsWith("mailto:")) {
+                window.open(href, "_self");
+              } else if (href.startsWith("http")) {
+                // The page that opens gets no hold on this one.
+                window.open(href, "_blank", "noopener");
               } else {
                 navigate(href);
               }

@@ -111,7 +111,8 @@ export class BrowserFrameShapeUtil extends ShapeUtil<BrowserFrameShape> {
             <video src={src} style={{ width: "100%", height: "100%" }} controls muted />
           )}
           {contentType === "iframe" && src && (
-            <iframe src={src} style={{ width: "100%", height: "100%", border: "none" }} title="Preview" />
+            // Locked down: a shape that was pasted can name any address.
+            <iframe src={src} sandbox="" style={{ width: "100%", height: "100%", border: "none" }} title="Preview" />
           )}
           {contentType === "contact-sketch" && <ContactSketch />}
           {contentType === "placeholder" && (
