@@ -145,6 +145,9 @@ export function readOverrides(): ContentOverrides {
   }
 }
 
+/** Whether this visitor changed anything. */
+export const hasOverrides = () => Object.keys(readOverrides()).length > 0;
+
 export function writeOverrides(overrides: ContentOverrides) {
   try {
     if (Object.keys(overrides).length === 0) localStorage.removeItem(CONTENT_OVERRIDES_KEY);

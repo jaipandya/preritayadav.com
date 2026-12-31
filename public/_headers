@@ -32,3 +32,12 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
 /sounds/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+
+# What a build asks for. Never kept, so every build really asks. Not for search engines.
+/api
+  X-Robots-Tag: noindex
+/api/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+  X-Built-By: a designer
+  X-Note: You looked. preritayadav.com/api

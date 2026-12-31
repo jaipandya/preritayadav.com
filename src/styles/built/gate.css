@@ -1,0 +1,79 @@
+/*
+ * What /rendered has before it is built: the build gate (components/rendered/BuildGate.tsx). Its own small stylesheet, because
+ * the styles of the site only arrive with a build (lib/builtSite). It looks like the quiet style, and only counts while the
+ * gate is up.
+ */
+@keyframes r-gate-enter {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.build-pending {
+
+.rendered-root {
+  --r-ink: #000000;
+  --r-text: #1a1a1a;
+  --r-body: #666666;
+  --r-muted: #737373;
+  --r-hair: #cccccc;
+  --r-tile: #f0f0f0;
+  --r-col: 540px;
+  --r-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  background: #ffffff;
+  color: var(--r-text);
+  font-family: var(--font-r-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.rendered-root ::selection { background: rgba(0, 0, 0, 0.12); }
+.rendered-root :focus-visible { outline: 2px solid var(--r-text); outline-offset: 2px; border-radius: 4px; }
+
+.r-gate .r-label { font-family: var(--font-r-mono), "SF Mono", ui-monospace, Menlo, monospace; font-size: 15px; font-weight: 400; line-height: 1.5; letter-spacing: -0.025em; color: var(--r-muted); }
+.r-gate-card { width: 100%; max-width: var(--r-col); }
+.r-gate-title {
+  margin-top: 12px;
+  font-size: 29px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--r-ink);
+  text-wrap: balance;
+}
+.r-gate-body { margin-top: 12px; font-size: 17px; line-height: 1.6; color: var(--r-body); text-wrap: pretty; }
+.r-gate-actions { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.rendered-root button.r-gate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--r-text);
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.rendered-root button.r-gate-btn:hover { background: var(--r-ink); }
+.rendered-root button.r-gate-btn:active { transform: scale(0.98); }
+.rendered-root button.r-gate-btn:focus-visible { outline-offset: 3px; border-radius: 12px; }
+.r-gate-link { font-size: 16px; color: var(--r-body); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--r-hair); }
+.r-gate-link:hover { color: var(--r-text); }
+.r-gate-progress { margin-top: 24px; height: 2px; background: var(--r-tile); border-radius: 1px; overflow: hidden; }
+.r-gate-progress > div { height: 100%; background: var(--r-text); transition: width 300ms ease-out; }
+@media (prefers-reduced-motion: no-preference) {
+  .r-gate-card { animation: r-gate-enter 360ms var(--r-ease) backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rendered-root button.r-gate-btn, .r-gate-progress > div { transition: none; }
+}
+
+}

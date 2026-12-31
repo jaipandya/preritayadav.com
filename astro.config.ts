@@ -1,6 +1,7 @@
 import react from "@astrojs/react";
 import { defineConfig, fontProviders } from "astro/config";
 import { generateImages } from "./scripts/generate-images";
+import { apiPlugin } from "./scripts/api-plugin";
 import { takesPlugin } from "./scripts/takes-plugin";
 
 export default defineConfig({
@@ -28,5 +29,5 @@ export default defineConfig({
     { provider: fontProviders.google(), name: "Young Serif", cssVariable: "--font-young", weights: [400], styles: ["normal"], subsets: ["latin"] },
     { provider: fontProviders.google(), name: "Figtree", cssVariable: "--font-figtree", weights: ["400 700"], styles: ["normal"], subsets: ["latin"] },
   ],
-  vite: { plugins: [takesPlugin()], define: { __BUILD_YEAR__: String(new Date().getFullYear()) } },
+  vite: { plugins: [takesPlugin(), apiPlugin()], define: { __BUILD_YEAR__: String(new Date().getFullYear()) } },
 });

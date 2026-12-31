@@ -1,8 +1,10 @@
 # SEO
 
+`/api` (the note) and `/api/*` (what a build asks for) are `noindex` and not in the sitemap.
+
 ## Which version is indexed
 
-The canvas site (`/`, `/work`, `/work/<slug>`, `/about`, `/contact`) is the primary version and the only one search engines index. The rendered site (`/rendered/*`) is `noindex, follow` so the two never compete as duplicates. `/md/*` (plain text copies) send `X-Robots-Tag: noindex`. The site has no other public address: `workersDev` and `previewUrls` are off in `cloudflare.config.ts`, and `www` redirects. If one is ever turned on, give it `X-Robots-Tag: noindex, nofollow` in `public/_headers`. `/blog/*` and `/meta/*` (internal reference pages) are `noindex`.
+The canvas site (`/`, `/work`, `/work/<slug>`, `/about`, `/contact`) is the primary version and the only one search engines index. The rendered site (`/rendered/*`, an empty shell until a visitor builds it) is `noindex, follow` so the two never compete as duplicates. `/md/*` (plain text copies) send `X-Robots-Tag: noindex`. The site has no other public address: `workersDev` and `previewUrls` are off in `cloudflare.config.ts`, and `www` redirects. If one is ever turned on, give it `X-Robots-Tag: noindex, nofollow` in `public/_headers`. `/blog/*` and `/meta/*` (internal reference pages) are `noindex`.
 
 ## What each page has
 

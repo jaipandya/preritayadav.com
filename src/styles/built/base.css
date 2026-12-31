@@ -55,8 +55,7 @@ body:has(.rendered-root) { background: none; }
 
 /* ---------- BUILD GATE ----------
  * Shown instead of the page until the fake build has run in this browser (components/rendered/BuildGate.tsx).
- * The head script adds `build-pending` before paint. The page is display: none, not removed, so crawlers and
- * the server HTML still get all of it. */
+ * The head script adds `build-pending` before paint. Its look is in gate.css. */
 .r-gate { display: none; }
 .build-pending .r-gate {
   display: flex;
@@ -68,3 +67,6 @@ body:has(.rendered-root) { background: none; }
 }
 /* The gate sits inside its island element, so this looks for the child that holds it. */
 .build-pending .rendered-root > :not(:has(.r-gate)) { display: none; }
+
+.r-noscript { max-width: 32em; margin: 20vh auto !important; padding: 0 24px !important; font: 400 19px/1.5 system-ui, sans-serif; }
+.r-noscript a { text-decoration: underline !important; }

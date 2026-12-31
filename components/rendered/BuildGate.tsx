@@ -4,22 +4,17 @@ import { useLayoutEffect } from "react";
 import { BuildOverlayHost } from "@/components/build/BuildOverlayHost";
 import { runBuild } from "@/lib/runBuild";
 import { savedStyle, showStyle } from "@/lib/builtStyles";
-import { isBuilt, subscribeBuildFlag } from "@/lib/buildFlag";
-import { dismissBuild, getSnapshot, openBuild, subscribe, useBuildSession } from "@/lib/buildSession";
+import { subscribeBuildFlag } from "@/lib/buildFlag";
+import { gateIsUp } from "@/lib/gateState";
+import { dismissBuild, openBuild, subscribe, useBuildSession } from "@/lib/buildSession";
 import { buildGate } from "@/lib/renderedChrome";
 
 /** The class the head script (lib/gateHead.ts) adds before paint, and this component keeps in step afterwards. */
 const PENDING_CLASS = "build-pending";
 
-/** The gate is up while the build has not run, and while a build started here is still around (until it is dismissed). */
-function gateIsUp() {
-  return !isBuilt() || getSnapshot().phase !== "idle";
-}
-
 /**
- * Stands in for the page on /rendered until the fake build has run in this browser. The page behind it is hidden
- * by CSS (`.build-pending`, rendered.css), never removed: the server HTML is always the full page, so there is
- * no hydration mismatch and no flash, and it stays `noindex` anyway. See docs/rendered-design.md 4.6.
+ * Stands in for the page on /rendered until the fake build has run in this browser. There is no page behind it: the shell
+ * is empty, and `.build-pending` (gate.css) hides it. See docs/rendered-design.md 4.6.
  */
 export function BuildGate({ path }: { path: string }) {
   return (
@@ -43,7 +38,8 @@ function Gate() {
       const up = gateIsUp();
       root.classList.toggle(PENDING_CLASS, up);
       showStyle(up ? null : savedStyle());
-      // Hand focus to the page the gate was standing in for.
+      // The page the gate was standing in for, and the focus with it. mountPage.ts brings it to life.
+      if (!up && wasUp) window.fillShell?.(document, location.pathname);
       if (!up && wasUp) document.getElementById("main")?.focus({ preventScroll: true });
       wasUp = up;
     };

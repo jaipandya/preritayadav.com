@@ -1,4 +1,5 @@
-import { BUILD_STYLE_KEY, savedStyle, type StyleId } from "./builtStyles";
+import type { StyleId } from "./builtStyles";
+import { readSite } from "./builtSite/store";
 import { isSavedCanvas } from "./canvas/snapshot";
 import { hiddenItems, readOverrides, WIP_STORAGE_PREFIX } from "./contentOverrides";
 
@@ -12,8 +13,8 @@ export type Visitor = {
   removed: number;
   /** Lines they drew with the pencil. */
   drawings: number;
-  /** The style of their last build. */
-  last?: StyleId;
+  /** The style of their last build, and what the agent calls it. */
+  last?: { style: StyleId; name: string };
   /** Width of their window. */
   width: number;
 };
@@ -54,6 +55,7 @@ export function readVisitor(path: string, edits: number, builtBefore: boolean): 
   try {
     const overrides = readOverrides();
     const here = keysOf(path);
+    const site = readSite();
     const typed = Object.entries(overrides).filter((entry): entry is [string, string] => typeof entry[1] === "string");
     const words = typed
       .filter(([, text]) => text.trim())
@@ -64,7 +66,7 @@ export function readVisitor(path: string, edits: number, builtBefore: boolean): 
       words,
       removed: typed.filter(([, text]) => !text.trim()).length + hiddenItems(overrides).length,
       drawings: countDrawings(),
-      last: builtBefore && localStorage.getItem(BUILD_STYLE_KEY) ? savedStyle() : undefined,
+      last: builtBefore && site?.name ? { style: site.style, name: site.name } : undefined,
       width,
     };
   } catch {

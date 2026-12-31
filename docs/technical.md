@@ -50,7 +50,7 @@ Each `*Canvas.tsx` calls `WipCanvas` with a `pageKey` (used for localStorage per
 
 ### The rendered site
 
-`src/pages/rendered/**`, `src/layouts/Rendered.astro`, `components/rendered/**` and `src/styles/rendered.css` make up the rendered site, with pages rendered to HTML at build time. It has six styles, and every fake build picks another one (`docs/built-styles.md`). The first, `quiet`, is one 540px column with a navigation bar (top on desktop, bottom on phones). All text comes from the same content modules in `lib/` as the canvas and is shown through the `Content*` components so overrides apply. The design, its rules and the reference study are in `docs/rendered-design.md`.
+`src/pages/rendered/**`, `src/layouts/Rendered.astro`, `components/rendered/**` and `src/styles/rendered.css` make up the rendered site. Its pages are rendered to HTML when the site is built and served by a static API (`lib/builtSite/`): `/rendered/*` itself is a shell that a visitor's build fills. It has six styles, and every fake build picks another one (`docs/built-styles.md`). The first, `quiet`, is one 540px column with a navigation bar (top on desktop, bottom on phones). All text comes from the same content modules in `lib/` as the canvas and is shown through the `Content*` components so overrides apply. The design, its rules and the reference study are in `docs/rendered-design.md`.
 
 ---
 

@@ -1,0 +1,17 @@
+---
+/** The note for whoever looks behind the build. Not linked anywhere: the answers of the API lead here (lib/noteContent.ts). */
+import "../styles/note.css";
+import Base from "../layouts/Base.astro";
+import BuiltFonts from "../layouts/BuiltFonts.astro";
+import { NotePage } from "@/components/note/NotePage";
+import { builtFiles } from "@/lib/builtSite/files";
+import { noteMeta } from "@/lib/noteContent";
+import { unlistedMetadata } from "@/lib/seo";
+
+const { files } = await builtFiles();
+---
+
+<Base meta={unlistedMetadata(noteMeta)}>
+  <BuiltFonts slot="head" />
+  <NotePage client:load files={files.size} />
+</Base>

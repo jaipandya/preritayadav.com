@@ -59,13 +59,16 @@ async function until<T>(expression: string, timeout = 5_000): Promise<T> {
   }
 }
 
+/** A rendered page is a shell: wait for the gate, or for React to have taken over the page in it. */
+const SETTLED = `((shell) => !shell || document.querySelector(".r-gate")?.checkVisibility() || Object.keys(shell).some((k) => k.startsWith("__reactContainer")))(document.getElementById("built-page"))`;
+
 async function open(path: string) {
   await send("Page.navigate", { url: "about:blank" });
   await until("location.href === 'about:blank'");
   errors = [];
   requests = [];
   await send("Page.navigate", { url: SITE + path });
-  await until(`location.pathname === ${JSON.stringify(path)} && document.readyState === "complete" && document.fonts.status === "loaded"`);
+  await until(`location.pathname === ${JSON.stringify(path)} && document.readyState === "complete" && document.fonts.status === "loaded" && ${SETTLED}`);
 }
 
 /** Open a canvas page with nothing saved, once its shapes are drawn. */
@@ -198,6 +201,7 @@ describe.skipIf(!SITE)("in Chrome", () => {
   });
 
   test("/rendered shows its content without errors", async () => {
+    await evaluate(`localStorage.setItem("${BUILD_DONE_KEY}", "1")`);
     await open("/rendered");
     expect(await evaluate<string>("document.querySelector('main').textContent")).toContain("Prerita");
     expect(errors).toEqual([]);
@@ -273,7 +277,7 @@ describe.skipIf(!SITE)("in Chrome", () => {
   });
 
   test("/rendered shows the build gate until a build has run, and the page after that", async () => {
-    const shown = (selector: string) => evaluate<boolean>(`document.querySelector("${selector}").checkVisibility()`);
+    const shown = (selector: string) => evaluate<boolean>(`!!document.querySelector("${selector}")?.checkVisibility()`);
     await open("/rendered");
     expect([await shown(".r-gate"), await shown("main")]).toEqual([true, false]);
     expect(await evaluate("[...document.querySelectorAll('main, [role=main]')].filter((e) => e.checkVisibility()).length")).toBe(1);
@@ -283,8 +287,6 @@ describe.skipIf(!SITE)("in Chrome", () => {
   });
 
   test("a build keeps running from page to page, then opens the rendered page with the canvas edits", async () => {
-    // A build that ran before takes a few seconds instead of a minute.
-    await evaluate(`localStorage.setItem("${BUILD_DONE_KEY}", "1")`);
     await openCanvas("/contact");
     const press = async (element: string) => {
       const { x, y } = await center(element);
@@ -305,7 +307,7 @@ describe.skipIf(!SITE)("in Chrome", () => {
 
     await press(button("^Build$"));
     // The preview beside the log is the real page, with the visitor's words. The agent has read them too.
-    await until("document.querySelector('.build-preview iframe')?.contentDocument?.querySelector('main h1')?.textContent === 'Say hello'");
+    await until("document.querySelector('.build-preview iframe')?.contentDocument?.querySelector('main h1')?.textContent === 'Say hello'", 25_000);
     await until(`document.querySelector('.build-terminal-scroll').textContent.includes('"Say hello"')`);
     await press(button("Run in background"));
     await evaluate("window.samePage = true");
@@ -328,6 +330,85 @@ describe.skipIf(!SITE)("in Chrome", () => {
     await open("/rendered/contact");
     await until("document.querySelector('main h1')?.textContent === 'Say hello' && !document.documentElement.classList.contains('content-pending')");
     expect(await evaluate("document.querySelector('main h1').checkVisibility({ visibilityProperty: true })")).toBe(true);
+    // Kept in this browser as it came from the API: what the visitor typed is put in when it is shown, never into the HTML.
+    expect(await evaluate("Object.keys(localStorage).filter((k) => k.startsWith('prerita-site-page:')).length")).toBe(13);
+    expect(await evaluate("localStorage['prerita-site-page:/rendered/contact'].includes('Say hello')")).toBe(false);
+    expect(errors).toEqual([]);
+  }, 60_000);
+
+  test("code that a visitor types stays text, on the page and in the preview of a build", async () => {
+    const attack = `"><img src=x onerror="top.hacked=1"><script>top.hacked=1</script>`;
+    await open("/robots.txt");
+    await evaluate(`localStorage.setItem("prerita-content-overrides", JSON.stringify({ "contact.title": ${JSON.stringify(attack)}, "contact.subtitle": ${JSON.stringify(attack)} }))`);
+    await evaluate(`localStorage.setItem("${BUILD_DONE_KEY}", "1")`);
+    await open("/rendered/contact");
+    await until(`document.querySelector("main h1").textContent === ${JSON.stringify(attack)}`);
+    await evaluate(`localStorage.removeItem("${BUILD_DONE_KEY}")`);
+    await open("/rendered/contact");
+    await evaluate("document.querySelector('.r-gate button').click()");
+    // First as plain words, then in the finished page.
+    for (const place of ["h1", "main h1"]) await until(`document.querySelector(".build-preview iframe")?.contentDocument?.querySelector(${JSON.stringify(place)})?.textContent === ${JSON.stringify(attack)}`, 25_000);
+    expect(await evaluate("[window, document.querySelector('.build-preview iframe').contentWindow].some((w) => w.hacked) || !!document.querySelector('.build-preview iframe').contentDocument.querySelector('script, [onerror]')")).toBe(false);
+    expect(await evaluate("document.querySelector('.build-preview iframe').getAttribute('sandbox')")).toBe("allow-same-origin");
+  }, 60_000);
+
+  test("a build that loses its connection says so, and what was there before stays", async () => {
+    await open("/robots.txt");
+    await evaluate(`localStorage.setItem("${BUILD_DONE_KEY}", "1")`);
+    await open("/rendered/contact");
+    const kept = "JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('prerita-site') || k.startsWith('prerita-build')).sort())";
+    const before = await evaluate<string>(kept);
+    expect(before).toContain("Get in touch");
+    await openCanvas("/contact");
+    await send("Network.enable");
+    await send("Network.setBlockedURLs", { urls: ["*/artifacts/*"] });
+    try {
+      await evaluate(`(${button("^Build$")}).click()`);
+      await until("document.querySelector('.build-status')?.dataset.status === 'stopped'", 25_000);
+      expect(await evaluate("document.querySelector('.build-terminal-scroll').textContent")).toContain("Nothing was changed");
+      expect(await evaluate<string>(kept)).toBe(before);
+      await send("Network.setBlockedURLs", { urls: ["*/api/*"] });
+      await evaluate("localStorage.removeItem('prerita-site')");
+      await send("Page.navigate", { url: `${SITE}/rendered/contact` });
+      await until("document.getElementById('built-page')?.textContent.includes('did not load')", 10_000);
+    } finally {
+      await send("Network.setBlockedURLs", { urls: [] });
+    }
+  }, 60_000);
+
+  test("a new build in another tab gives an open page its new style, and never the old one under a new name", async () => {
+    await open("/robots.txt");
+    await evaluate(`localStorage.setItem("${BUILD_DONE_KEY}", "1"); localStorage.setItem("prerita-build-style", "blush")`);
+    await open("/rendered/contact");
+    const matches = (style: string) =>
+      `document.documentElement.dataset.style === "${style}" && document.querySelector("#built-page main h1") && ((css) => css === localStorage["prerita-site-css"] && css.includes('[data-style="${style}"]'))(document.getElementById("built-style").textContent)`;
+    await until(matches("blush"));
+    // What this tab hears of it: the other one has replaced the site by then.
+    await evaluate(`localStorage.removeItem("prerita-site"); localStorage.setItem("prerita-build-style", "night"); window.dispatchEvent(new StorageEvent("storage", { key: "prerita-build-style", newValue: "night" }))`);
+    await until(matches("night"));
+    expect(errors).toEqual([]);
+  });
+
+  test("the note draws the visitor's last build, and its text stands on the grid", async () => {
+    await open("/robots.txt");
+    const run = { id: "run_eAbc", style: "night", page: "home", took: 20000, at: "2026-01-01T00:00:00Z", requests: [{ path: "plan", at: 100, took: 40, bytes: 900 }, { path: "checks/1", at: 110, took: 60, bytes: 90 }], lines: [{ at: 0, kind: "say" }] };
+    await evaluate(`localStorage.setItem("prerita-last-run", ${JSON.stringify(JSON.stringify(run))})`);
+    for (const width of [1280, 390]) {
+      await size(width, 800, false);
+      await open("/api/v1/runs/run_eAbc");
+      await until("document.querySelector('.n-id-text')?.textContent === 'run_eAbc' && document.querySelector('.n-lines')");
+      expect(await evaluate("document.querySelector('.n-stage').dataset.styleShown")).toBe("night");
+      expect(await evaluate("document.querySelector('.n-chart').previousElementSibling.textContent")).toContain("Fetching the 2 files took 0.1");
+      // The baseline of the first line of every paragraph and heading.
+      const off = `[...document.querySelectorAll(".n-section :is(h2, h3, .n-text, .n-hand, .n-end p)")].map((el) => { const s = document.createElement("span"); s.style.cssText = "display:inline-block;width:0;height:0"; el.prepend(s); const y = s.getBoundingClientRect().bottom - document.querySelector(".n-page").getBoundingClientRect().top; s.remove(); return Math.abs(y - Math.round(y / 8) * 8); }).filter((d) => d > 0.6).length`;
+      await until(`${off} === 0`);
+      expect(await evaluate("document.documentElement.scrollWidth - innerWidth")).toBe(0);
+    }
+    await key("g");
+    await until("document.querySelector('.n-grid')");
+    await evaluate(`[...document.querySelectorAll(".n-button")].find((b) => /Undo/.test(b.textContent)).click()`);
+    await until("document.querySelector('.n-eye').matches('[data-undone]')");
+    await size(1280, 800, false);
     expect(errors).toEqual([]);
   });
 

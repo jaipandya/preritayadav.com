@@ -7,8 +7,8 @@ The site is static files on Cloudflare (Workers static assets). There is no Work
 | File | What it does |
 |---|---|
 | `cloudflare.config.ts` | Project name, the account that owns the site, clean URLs (`/about` serves `about.html`, `/about/` redirects) and the 404 page |
-| `public/_headers` | Security headers, `noindex` for the plain text copies, and how long browsers keep files |
-| `public/_redirects` | Old share image addresses, and `/md/*` as another address for the `.md` copies |
+| `public/_headers` | Security headers, `noindex` for the plain text copies and the API, and how long browsers keep files |
+| `public/_redirects` | Old share image addresses, `/md/*` as another address for the `.md` copies, and the addresses of the build API (`docs/built-styles.md`) |
 
 ## Caching
 
@@ -34,7 +34,7 @@ This runs Cloudflare's own server, with the headers and redirects, on http://loc
 
 See `docs/deploying.md`. The account ID is in the `deploy` script and in `cloudflare.config.ts`, so a login that sees several accounts cannot deploy to the wrong one. It is not a secret.
 
-Limits on the free plan: 20,000 files and 25 MiB per file. The site has fewer than 500 files.
+Limits on the free plan: 20,000 files and 25 MiB per file. The site has about 830 files. A visitor's build asks for about 30 of them, all static, so it is free too.
 
 ## Watching the site
 

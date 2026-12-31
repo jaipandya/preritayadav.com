@@ -8,8 +8,7 @@
 import { describe, expect, test } from "bun:test";
 import { aboutTitle } from "../lib/aboutContent";
 import { contactTitle } from "../lib/contactContent";
-import { buildLines } from "../lib/buildLog";
-import { caseStudyFacts } from "../lib/caseStudyFacts";
+import { VARIANTS, newRunId } from "../lib/builtSite/routes";
 import { workItems } from "../lib/workData";
 
 const SITE = process.env.SITE_URL?.replace(/\/$/, "");
@@ -88,6 +87,9 @@ describe.skipIf(!SITE)("built site", () => {
       const page = await html(path);
       expect(meta(page, "robots")).toBe("noindex, follow");
       expect(canonical(page)).toBeUndefined();
+      // The page is made by a build. Until then there is only the shell.
+      expect(page).toContain('id="built-page"');
+      expect(page).not.toContain('id="main"');
     }
   );
 
@@ -152,10 +154,45 @@ describe.skipIf(!SITE)("built site", () => {
     expect((await get("/")).headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
   });
 
+  const run = (path: string, id = newRunId({ style: "night", mistake: "contrast" })) => `/api/v1/runs/${id}/${path}`;
+
+  test("every run has its own addresses, in every style, and nobody keeps or indexes them", async () => {
+    await Promise.all(Object.values(VARIANTS).map(async (variant) => {
+      const id = newRunId(variant);
+      const plan = await get(run("plan", id));
+      expect([plan.status, plan.headers.get("content-type"), plan.headers.get("cache-control")]).toEqual([200, "application/json", "no-store"]);
+      expect(plan.headers.get("x-robots-tag")).toContain("noindex");
+      expect(plan.headers.get("x-content-type-options")).toBe("nosniff");
+      expect((await plan.json()).style).toBe(variant.style);
+      const css = await get(run("artifacts/theme.css", id));
+      expect([css.status, css.headers.get("content-type")]).toEqual([200, "text/css; charset=utf-8"]);
+      for (const path of ["context/home", "artifacts/pages/about", "artifacts/pages/home/sections/hero", "checks/1", "patches/1", "checks/2"]) expect((await get(run(path, id))).status).toBe(200);
+    }));
+  });
+
+  test("the API only reads, stays inside its folder and never leads to another site", async () => {
+    for (const method of ["POST", "PUT", "DELETE"]) expect((await fetch(SITE + run("plan"), { method })).status).toBe(405);
+    for (const path of ["nope", "../../../../_headers", "..%2f..%2f..%2f..%2f_headers", "artifacts/%2e%2e/%2e%2e/_redirects", "/evil.example", "artifacts/https://evil.example/"]) {
+      const res = await get(run(path));
+      // An address that ends up at a run shows the note, like any run does. Never a file.
+      if (res.status === 200) expect([path, h1s(await res.text())]).toEqual([path, ["You looked."]]);
+      const to = res.headers.get("location");
+      if (to) expect(new URL(to, SITE).origin).toBe(new URL(SITE!).origin);
+    }
+    expect((await get(run("plan", "run_ZZZZ"))).status).toBe(404);
+  });
+
+  test("the note is there for who looks, and only for them", async () => {
+    const [page, opened] = await Promise.all([html("/api"), html("/api/v1/runs/run_kAbc")]);
+    expect(h1s(page)).toEqual(["You looked."]);
+    expect(h1s(opened)).toEqual(["You looked."]);
+    expect(meta(page, "robots")).toContain("noindex");
+    expect(await (await get("/sitemap.xml")).text()).not.toContain("/api");
+  });
+
   test("every image a page asks for exists, in every size", async () => {
     const found = new Set<string>();
-    for (const path of ["/rendered", "/rendered/about", "/rendered/work", ...workItems.map((w) => `/rendered/work/${w.slug}`)]) {
-      const page = await html(path);
+    for (const { html: page } of await Promise.all(["home", "about", "work", ...workItems.map((w) => `work/${w.slug}`)].map(async (id) => (await get(run(`artifacts/pages/${id}`))).json() as Promise<{ html: string }>))) {
       for (const m of page.matchAll(/<img[^>]*>/g)) {
         found.add(attr(m[0], "src")!);
         for (const candidate of (m[0].match(/srcset="([^"]*)"/i)?.[1] ?? "").split(", ").filter(Boolean)) found.add(candidate.split(" ")[0]);
@@ -165,18 +202,4 @@ describe.skipIf(!SITE)("built site", () => {
     const statuses = await Promise.all([...found].map(async (p) => `${(await get(p)).status} ${p}`));
     expect(statuses.filter((s) => !s.startsWith("200"))).toEqual([]);
   }, 30_000);
-});
-
-test.skipIf(!SITE)("every part the build log turns to is on its finished page", async () => {
-  const pages = ["/", "/work", "/about", "/contact", ...workItems.map((w) => `/work/${w.slug}`)];
-  for (const path of pages) {
-    const slug = path.match(/^\/work\/(.+)$/)?.[1];
-    const page = await html(path === "/" ? "/rendered" : `/rendered${path}`);
-    const classes = new Set([...page.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
-    for (const { shows } of buildLines(path, 0, slug ? caseStudyFacts(slug) : undefined)) {
-      // One of a list is enough: the last case study has no pair of next projects.
-      const found = !shows || shows.split(",").some((part) => [...part.replace(/:not\([^)]*\)/g, "").matchAll(/\.([\w-]+)/g)].every((m) => classes.has(m[1])));
-      if (!found) throw new Error(`${path}: ${shows} is not on the page`);
-    }
-  }
 });

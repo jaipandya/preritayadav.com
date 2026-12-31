@@ -25,7 +25,7 @@ export function ContentItem({ id, children }: { id: string; children: React.Reac
 /** A single text value. `inline` turns line breaks into spaces (for a field stored on two lines but shown as one). */
 export function Content({ k, fallback, inline }: { k: string; fallback: string; inline?: boolean }) {
   const text = useContent(k, fallback);
-  return <>{inline ? text.replace(/\s*\n\s*/g, " ") : text}</>;
+  return <>{inline ? text.split("\n").map((line) => line.trim()).filter(Boolean).join(" ") : text}</>;
 }
 
 /**

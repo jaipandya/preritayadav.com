@@ -1,7 +1,7 @@
 /*
  * The rendered site in its quiet style: minimal, one narrow column. See docs/rendered-design.md.
  * This is the style without a name on <html>. The others start from base.css instead, so nothing here reaches them
- * (docs/built-styles.md). The build gate always looks like this. `:where` keeps the wrapper out of the specificity.
+ * (docs/built-styles.md). `:where` keeps the wrapper out of the specificity.
  */
 
 @keyframes r-enter {
@@ -701,48 +701,5 @@ a.r-row:active { background: #f3f3f3; }
 /* A watercolor that fades into the page, like the outside work thumbnails: no box. */
 .r-portrait { margin: 24px -12px 0; }
 .r-portrait img { width: 100%; height: auto; }
-
-.r-gate-card { width: 100%; max-width: var(--r-col); }
-.r-gate-title {
-  margin-top: 12px;
-  font-size: 29px;
-  line-height: 1.25;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--r-ink);
-  text-wrap: balance;
-}
-.r-gate-body { margin-top: 12px; font-size: 17px; line-height: 1.6; color: var(--r-body); text-wrap: pretty; }
-.r-gate-actions { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
-.rendered-root button.r-gate-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 22px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--r-text);
-  color: #fff;
-  font: inherit;
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  cursor: pointer;
-  transition: background-color 150ms ease, transform 150ms ease;
-}
-.rendered-root button.r-gate-btn:hover { background: var(--r-ink); }
-.rendered-root button.r-gate-btn:active { transform: scale(0.98); }
-.rendered-root button.r-gate-btn:focus-visible { outline-offset: 3px; border-radius: 12px; }
-.r-gate-link { font-size: 16px; color: var(--r-body); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--r-hair); }
-.r-gate-link:hover { color: var(--r-text); }
-.r-gate-progress { margin-top: 24px; height: 2px; background: var(--r-tile); border-radius: 1px; overflow: hidden; }
-.r-gate-progress > div { height: 100%; background: var(--r-text); transition: width 300ms ease-out; }
-@media (prefers-reduced-motion: no-preference) {
-  .r-gate-card { animation: r-enter 360ms var(--r-ease) backwards; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rendered-root button.r-gate-btn, .r-gate-progress > div { transition: none; }
-}
 
 }

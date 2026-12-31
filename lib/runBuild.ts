@@ -1,22 +1,14 @@
 import { isBuilt } from "./buildFlag";
-import { buildLines } from "./buildLog";
+import { ABOUT, LOST_LINES, answered, buildLines, openingLines, starting } from "./buildLog";
 import { getSnapshot, openBuild, startBuild } from "./buildSession";
 import { readVisitor } from "./buildVisitor";
-import { pickStyle, type StyleId } from "./builtStyles";
+import { pickStyle } from "./builtStyles";
+import { pageId, pickMistake } from "./builtSite/routes";
 import { commitOverridesFromCanvases } from "./contentOverrides";
-
-/** The text of each stylesheet, loaded when a build needs it. */
-const STYLESHEETS: Record<StyleId, () => Promise<{ default: string }>> = {
-  quiet: () => import("../src/styles/rendered.css?raw"),
-  soft: () => import("../src/styles/built/soft.css?raw"),
-  editorial: () => import("../src/styles/built/editorial.css?raw"),
-  blocks: () => import("../src/styles/built/blocks.css?raw"),
-  night: () => import("../src/styles/built/night.css?raw"),
-  blush: () => import("../src/styles/built/blush.css?raw"),
-};
+import { renderedPath } from "./renderedPath";
 
 /** Starts a build, or brings the running one back. Used by the Build button and by the gate on /rendered. */
-export async function runBuild(from: HTMLElement | null) {
+export function runBuild(from: HTMLElement | null) {
   if (getSnapshot().phase !== "idle") {
     openBuild(from);
     return;
@@ -24,12 +16,23 @@ export async function runBuild(from: HTMLElement | null) {
   const edits = commitOverridesFromCanvases();
   // The gate stands on the finished page, the button on the sketch: both mean the same page.
   const path = window.location.pathname.replace(/^\/rendered/, "").replace(/\/$/, "") || "/";
-  const slug = path.match(/^\/work\/([^/]+)$/)?.[1];
-  // Only case studies need their data, so the other pages do not load it.
-  const caseStudy = slug ? await import("./caseStudyFacts").then((m) => m.caseStudyFacts(slug), () => undefined) : undefined;
-  // A new look every time, and the agent explains the one it picked. It shows some of the real stylesheet.
+  const page = pageId(renderedPath(path));
+  // A new look every time, and one mistake in it.
   const style = pickStyle(isBuilt());
-  const css = await STYLESHEETS[style]().then((m) => m.default, () => undefined);
-  if (getSnapshot().phase !== "idle") return;
-  startBuild(buildLines(path, edits, caseStudy, style, { random: Math.random, visitor: readVisitor(path, edits, isBuilt()), css }), from, path, style);
+  const own = { random: Math.random, visitor: readVisitor(path, edits, isBuilt()) };
+  void startBuild(
+    {
+      path,
+      page,
+      style,
+      mistake: pickMistake(style, page),
+      opening: openingLines(page, edits, own),
+      rest: ({ plan, context }) => buildLines(plan!, context!, edits, own),
+      about: ABOUT,
+      lost: LOST_LINES,
+      starting,
+      answered,
+    },
+    from
+  );
 }

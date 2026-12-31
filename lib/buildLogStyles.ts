@@ -20,10 +20,13 @@ export type StyleLog = {
   contact: [title: string, email: string, socials: string];
   caseStudy: { header: string; facts: string; screenshots: string; drawing: string; steps: string; titles: string; end: string };
   /** A colour that was too weak against another one, and its fix. `was` is the ratio it had. */
-  /** `pages` when it can only be seen on some of them. On the others the agent finds `slip` instead. */
-  contrast: { say: string; token: string; from: string; to: string; on: string; was: string; pages?: string[] };
-  /** Another mistake, one that really happened while this style was made. `to` is in the CSS. */
-  slip?: { check: string; found: string; say: string; what: string; from: string; to: string };
+  contrast: { say: string; token: string; from: string; to: string; on: string; was: string };
+  /**
+   * Another mistake, one that really happened while this style was made. `right` is in the CSS, and `wrong` is what stood
+   * there first. */
+  slip?: { check: string; found: string; say: string; right: string; wrong: string };
+  /** The first choices, put on the plain words before there is a stylesheet: typeface, colours and the width of the page. */
+  look: { font: string; weight: number; page: string; ink: string; width: number };
 };
 
 export const STYLE_LOGS: Record<StyleId, StyleLog> = {
@@ -51,7 +54,8 @@ export const STYLE_LOGS: Record<StyleId, StyleLog> = {
       titles: "small grey labels, and an index beside the text",
       end: "links to the next case studies",
     },
-    contrast: { say: "The small grey text is too light to read comfortably", token: "--r-muted", from: "#808080", to: "#737373", on: "#ffffff", was: "3.9" },
+    look: { font: "--font-r-sans", weight: 400, page: "#ffffff", ink: "#1a1a1a", width: 540 },
+    contrast: { say: "The small grey text is too light to read comfortably", token: "--r-muted", from: "#818181", to: "#737373", on: "#ffffff", was: "3.9" },
   },
   soft: {
     css: "src/styles/built/soft.css",
@@ -77,8 +81,9 @@ export const STYLE_LOGS: Record<StyleId, StyleLog> = {
       titles: "on the left, with the text beside them",
       end: "cards for the next case studies",
     },
+    look: { font: "--font-onest", weight: 400, page: "#ffffff", ink: "#17181a", width: 1160 },
     contrast: { say: "The grey text is too light to read comfortably", token: "--r-muted", from: "#8a8d93", to: "#5f6166", on: "#ffffff", was: "3.3" },
-    slip: { check: "check at 390px", found: "the email breaks in two", say: "On a phone the email address does not fit on one line. The envelope beside it can go, that is enough.", what: ".r-email .r-mark", from: "grid", to: "none" },
+    slip: { check: "check at 390px", found: "the email breaks in two", say: "On a phone the email address does not fit on one line. The envelope beside it can go, that is enough.", right: '.r-email .r-mark { display: none; }', wrong: '.r-email .r-mark { display: grid; }' },
   },
   editorial: {
     css: "src/styles/built/editorial.css",
@@ -104,8 +109,9 @@ export const STYLE_LOGS: Record<StyleId, StyleLog> = {
       titles: "in the margin, and they stay while you read",
       end: "the next features, side by side",
     },
+    look: { font: "--font-newsreader", weight: 400, page: "#ffffff", ink: "#111111", width: 1520 },
     contrast: { say: "The grey captions are too light on white", token: "--r-muted", from: "#8c8c8c", to: "#5b5b5b", on: "#ffffff", was: "3.4" },
-    slip: { check: "compare with the plan", found: "1 rule loses", say: "The closing line of a case study should be the largest text on the page, and another rule keeps it small. Making mine win.", what: '[data-section="outcome"].r-block', from: "24px", to: "clamp(32px, 4.4vw, 68px)" },
+    slip: { check: "compare with the plan", found: "1 rule loses", say: "The closing line of a case study should be the largest text on the page, and another rule keeps it small. Making mine win.", right: 'font-size: clamp(32px, 4.4vw, 68px);', wrong: 'font-size: 24px;' },
   },
   blocks: {
     css: "src/styles/built/blocks.css",
@@ -131,8 +137,9 @@ export const STYLE_LOGS: Record<StyleId, StyleLog> = {
       titles: "huge, with the text beside them",
       end: "a band for each of the next ones",
     },
-    contrast: { say: "White words on the red band are hard to read", token: "--on-red", from: "#ffffff", to: "#0b0b0b", on: "#ff5b3a", was: "3.1", pages: ["home", "about"] },
-    slip: { check: "check at 390px", found: "a word breaks in two", say: "The headline of the about page is too wide for a phone, it splits a word at the edge. Sizing it by its longest word instead.", what: ".r-page-head .r-title", from: "72px", to: "var(--fit)" },
+    look: { font: "--font-archivo", weight: 500, page: "#ffffff", ink: "#0b0b0b", width: 1280 },
+    contrast: { say: "White words on the red band are hard to read", token: "--on-red", from: "#ffffff", to: "#0b0b0b", on: "#ff5b3a", was: "3.1" },
+    slip: { check: "check at 390px", found: "a word breaks in two", say: "The headline of the about page is too wide for a phone, it splits a word at the edge. Sizing it by its longest word instead.", right: 'font-size: min(clamp(52px, 16.4vw, 120px), var(--fit));', wrong: 'font-size: 72px;' },
   },
   night: {
     css: "src/styles/built/night.css",
@@ -158,8 +165,9 @@ export const STYLE_LOGS: Record<StyleId, StyleLog> = {
       titles: "large, with a list of them on the left",
       end: "panels for the next case studies",
     },
+    look: { font: "--font-instrument", weight: 400, page: "#170f1c", ink: "#f4e9f1", width: 1440 },
     contrast: { say: "The quiet text is too dark on plum", token: "--r-muted", from: "#7d6a7d", to: "#b7a3b6", on: "#170f1c", was: "3.8" },
-    slip: { check: "click every link", found: "7 do not respond", say: "An empty part of the text lies over the list of sections, so it takes the clicks. A margin does the same job without covering anything.", what: ".r-block", from: "padding-left", to: "margin" },
+    slip: { check: "click every link", found: "7 do not respond", say: "An empty part of the text lies over the list of sections, so it takes the clicks. A margin does the same job without covering anything.", right: '.r-block { margin: 104px 0 0 calc(33.333% + 16px);', wrong: '.r-block { margin: 104px 0 0; padding-left: calc(33.333% + 16px);' },
   },
   blush: {
     css: "src/styles/built/blush.css",
@@ -185,7 +193,8 @@ export const STYLE_LOGS: Record<StyleId, StyleLog> = {
       titles: "serif, with the text beside them",
       end: "boxes for the next case studies",
     },
+    look: { font: "--font-figtree", weight: 500, page: "#ffd3dc", ink: "#5c0a24", width: 1080 },
     contrast: { say: "The red ink is too light on the pink paper", token: "--ox", from: "#c0395c", to: "#5c0a24", on: "#ffd3dc", was: "3.9" },
-    slip: { check: "check at 360px", found: "the email breaks in two", say: "The email address is a little too wide for a small phone. Letting it shrink further.", what: ".r-email .r-row-title", from: "22px", to: "clamp(19px, 5vw, 58px)" },
+    slip: { check: "check at 360px", found: "the email breaks in two", say: "The email address is a little too wide for a small phone. Letting it shrink further.", right: 'font-size: clamp(19px, 5vw, 58px);', wrong: 'font-size: 22px;' },
   },
 };

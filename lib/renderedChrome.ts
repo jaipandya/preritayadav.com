@@ -24,6 +24,12 @@ export const buildGate = {
   ready: { title: "Your build is ready.", body: "The rendered site is waiting.", open: "Open the page" },
 };
 
+/** Without JavaScript there is nothing to build the page with. The sketch has the same words. */
+export const noScript = { text: "This page is built in your browser, which needs JavaScript.", link: "Read the same page as a sketch" };
+
+/** When the page could not be fetched. */
+export const lostPage = { text: "This page did not load. Check your connection and try again.", link: "Read the same page as a sketch" };
+
 /** Accessible text added to links that open another site or a new tab. */
 export const newTabLabel = "opens in a new tab";
 export const skipToContentLabel = "Skip to content";

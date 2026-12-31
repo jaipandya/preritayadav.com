@@ -79,7 +79,7 @@ Text edited on the WIP canvas is carried to the rendered site (same browser only
 
 ### The built site has six styles
 
-Every fake build picks one of six looks for `/rendered` (`lib/builtStyles.ts`). The HTML and words are the same in all, only the CSS differs: `src/styles/rendered.css` is `quiet`, the others are in `src/styles/built/`. See one with `?style=soft|editorial|blocks|night|blush` in `bun dev`. After changing the HTML, a class or the content of a rendered page, look at it in every style, on a phone too. A new project needs its colours in `skeleton.css`, `blocks.css` and `night.css`. How it works and how to add a style is in `docs/built-styles.md`.
+Every fake build picks one of six looks for `/rendered` (`lib/builtStyles.ts`). The HTML and words are the same in all, only the CSS differs: `src/styles/rendered.css` is `quiet`, the others are in `src/styles/built/`. `/rendered/*` is an empty shell: a build asks a static API (`lib/builtSite/`, rules in `public/_redirects`) for the stylesheet and pages and keeps them in the browser. What a visitor typed never goes into that HTML or a request. See one with `?style=soft|editorial|blocks|night|blush` in `bun dev`. After changing the HTML, a class or the content of a rendered page, look at it in every style, on a phone too. A new project needs its colours in `skeleton.css`, `blocks.css` and `night.css`. How it works and how to add a style is in `docs/built-styles.md`. The hidden note at `/api` speaks as Prerita: its words are in `lib/noteContent.ts`, and she approves changes to them.
 
 ### Fake build log stays in sync with /rendered
 
@@ -89,7 +89,7 @@ Update it when a change to `/rendered` (or the content it reads) makes a line wr
 
 ### SEO
 
-The canvas site is the one search engines index; `/rendered/*`, `/md/*`, `/blog/*` and `/meta/*` are `noindex`. Every new public page needs `pageMetadata` from `lib/seo.ts`, an entry in `shareImages` (`lib/og/shareImages.tsx`) and an entry in `src/pages/sitemap.xml.ts`. Details and the Search Console steps are in `docs/seo.md`.
+The canvas site is the one search engines index; `/rendered/*`, `/api/*`, `/md/*`, `/blog/*` and `/meta/*` are `noindex`. Every new public page needs `pageMetadata` from `lib/seo.ts`, an entry in `shareImages` (`lib/og/shareImages.tsx`) and an entry in `src/pages/sitemap.xml.ts`. Details and the Search Console steps are in `docs/seo.md`.
 
 **Keep SEO in sync with structure.** SEO depends on routes, layouts and content shapes, so when you change any of them, update the SEO pieces in the same change and `docs/seo.md` if the description is now wrong. Check these:
 - A page or route is added, removed, renamed or moved: its `pageMetadata` and canonical path, share image, sitemap entry and the JSON-LD for it (`Person` in `Base.astro`, `ProfilePage` on `/about`, `ItemList` on `/work`, `CreativeWork` and `BreadcrumbList` on case studies).

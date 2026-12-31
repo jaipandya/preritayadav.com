@@ -6,6 +6,7 @@
  * Falls back to memory when storage throws (private modes), so a build still opens the page on that page view.
  */
 
+import { clearSite } from "./builtSite/store";
 import { BUILD_STYLE_KEY, saveStyle, type StyleId } from "./builtStyles";
 
 export const BUILD_DONE_KEY = "prerita-build-done";
@@ -42,6 +43,7 @@ export function clearBuilt() {
   try {
     localStorage.removeItem(BUILD_DONE_KEY);
   } catch {}
+  clearSite();
   notify();
 }
 

@@ -1,37 +1,35 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { Root } from "react-dom/client";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { BuildSnapshot } from "@/lib/buildSession";
-import { previewState, showPreview } from "@/lib/buildPreview";
-import { readOverrides } from "@/lib/contentOverrides";
+import { previewState, showPreview, type PreviewState } from "@/lib/buildPreview";
+import { editedSections } from "@/lib/builtSite/edited";
+import { SHELL_ID, SHELL_STYLE_ID } from "@/lib/gateHead";
 import { renderedPath } from "@/lib/renderedPath";
 
 /** The window the page thinks it is in: the visitor's own on a phone, a laptop otherwise. */
 const LAPTOP = 1280;
 
-/** The page with the visitor's words in it. Loaded only when there are any, since the page itself has the defaults. */
-async function editedPage(path: string): Promise<ReactNode> {
-  const slug = path.match(/^\/rendered\/work\/([^/]+)$/)?.[1];
-  if (slug) return import("@/components/rendered/pages/CaseStudyPage").then(({ CaseStudyPage }) => <CaseStudyPage slug={slug} />);
-  if (path === "/rendered/work") return import("@/components/rendered/pages/WorkPage").then(({ WorkPage }) => <WorkPage />);
-  if (path === "/rendered/about") return import("@/components/rendered/pages/AboutPage").then(({ AboutPage }) => <AboutPage />);
-  if (path === "/rendered/contact") return import("@/components/rendered/pages/ContactPage").then(({ ContactPage }) => <ContactPage />);
-  return import("@/components/rendered/pages/HomePage").then(({ HomePage }) => <HomePage />);
-}
+/** The style element that says where the fonts are stays on for the plain words. */
+const hasFonts = (sheet: CSSStyleSheet) => [...sheet.cssRules].some((rule) => rule.cssText.startsWith("@font-face"));
 
 /**
- * The page the visitor is on, coming together while the log runs. It is the real finished page: its HTML is fetched and put
- * into an empty frame without its scripts (the site does not allow its pages inside a frame, see public/_headers), and
- * lib/buildPreview.ts holds back what is not made yet. Only to look at, so it is hidden from the keyboard and screen readers.
+ * The page the visitor is on, coming together while the log runs. The shell of the page (src/layouts/Rendered.astro) is
+ * fetched and put in an empty frame without its scripts, since the site does not allow its pages inside a frame
+ * (public/_headers). lib/buildPreview.ts fills it with what has come back from the API, with the visitor's own words.
+ * Only to look at, so it is hidden from the keyboard and screen readers.
  */
 export function BuildPreview({ snap }: { snap: BuildSnapshot }) {
-  const { path, style } = snap;
+  const { path, run } = snap;
   const page = renderedPath(path);
   const paneRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [html, setHtml] = useState<string>();
-  const [ready, setReady] = useState(false);
+  /** The sections with the visitor's words. `null` until it is known whether there are any. */
+  const [edited, setEdited] = useState<Record<string, string> | undefined | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [pane, setPane] = useState({ width: 0, height: 0 });
   const state = previewState(snap);
+  const before = useRef<PreviewState | undefined>(undefined);
+  const style = run?.style;
 
   useEffect(() => {
     let gone = false;
@@ -39,12 +37,14 @@ export function BuildPreview({ snap }: { snap: BuildSnapshot }) {
       .then((response) => (response.ok ? response.text() : Promise.reject(new Error(String(response.status)))))
       .then((text) => {
         const doc = new DOMParser().parseFromString(text, "text/html");
-        doc.querySelectorAll("script, link[rel=modulepreload], .r-gate").forEach((el) => el.remove());
+        doc.querySelectorAll("script, noscript, link[rel=modulepreload], .r-gate").forEach((el) => el.remove());
         doc.documentElement.removeAttribute("class");
-        if (style !== "quiet") doc.documentElement.dataset.style = style;
-        const held = doc.createElement("style");
-        held.id = "build-preview";
-        doc.head.append(held);
+        if (style && style !== "quiet") doc.documentElement.dataset.style = style;
+        for (const id of [SHELL_STYLE_ID, "build-preview"]) {
+          const el = doc.createElement("style");
+          el.id = id;
+          doc.head.append(el);
+        }
         if (!gone) setHtml(`<!doctype html>${doc.documentElement.outerHTML}`);
       })
       // No preview, the log goes on.
@@ -54,6 +54,15 @@ export function BuildPreview({ snap }: { snap: BuildSnapshot }) {
     };
   }, [page, style]);
 
+  const pageName = run?.page;
+  useEffect(() => {
+    let gone = false;
+    if (pageName) editedSections(pageName).catch(() => undefined).then((sections) => !gone && setEdited(sections));
+    return () => {
+      gone = true;
+    };
+  }, [pageName]);
+
   useLayoutEffect(() => {
     const el = paneRef.current;
     if (!el) return;
@@ -62,48 +71,36 @@ export function BuildPreview({ snap }: { snap: BuildSnapshot }) {
     return () => observer.disconnect();
   }, []);
 
-  // The visitor's own words replace the defaults.
-  const root = useRef<Root | null>(null);
-  const loaded = useCallback(async () => {
-    const doc = frameRef.current?.contentDocument;
-    if (!doc?.querySelector(".rendered-root")) return;
-    const host = doc.querySelector("[data-content-gate]")?.parentElement;
-    if (host && Object.keys(readOverrides()).length > 0) {
-      try {
-        const [{ createRoot }, element] = await Promise.all([import("react-dom/client"), editedPage(page)]);
-        if (!host.isConnected) return;
-        root.current = createRoot(host);
-        root.current.render(element);
-      } catch {
-        // The page with its defaults is still a preview.
-      }
-    }
-    setReady(true);
-  }, [page]);
-  useEffect(() => () => {
-    const old = root.current;
-    root.current = null;
-    // Not while React is rendering this component away.
-    setTimeout(() => old?.unmount());
-  }, []);
-
-  const { bare, css, look } = state;
+  // After every line and every answer: a run is filled in place, so the snapshot is what tells something is new.
+  const ready = loaded && edited !== null;
   useLayoutEffect(() => {
     const doc = frameRef.current?.contentDocument;
-    const held = doc?.getElementById("build-preview");
-    if (!ready || !doc || !held) return;
-    showPreview(doc, held, { bare, css });
-  }, [ready, bare, css]);
+    const shell = doc?.getElementById(SHELL_ID);
+    const [theme, held] = [SHELL_STYLE_ID, "build-preview"].map((id) => doc?.getElementById(id));
+    if (!ready || !doc || !shell || !theme || !held || !run) return;
+    const next = previewState(snap);
+    const css = next.stage === "page" ? run.css ?? "" : "";
+    if (theme.textContent !== css) theme.textContent = css;
+    if (held.textContent !== next.css) held.textContent = next.css;
+    const bare = next.stage !== "page";
+    for (const sheet of doc.styleSheets) if (sheet.ownerNode !== held) sheet.disabled = bare && !hasFonts(sheet);
+    doc.querySelectorAll<HTMLElement>("astro-island, .r-skip, .r-bar-wrap").forEach((el) => (el.hidden = bare));
+    showPreview(shell, next, before.current, run, edited);
+    before.current = next;
+  }, [ready, snap, run, edited]);
 
   // Follow the agent down the page, and end at the top of it.
+  const { look, stage } = state;
+  const arrived = state.shown.length;
   useEffect(() => {
     const view = frameRef.current?.contentWindow;
     if (!ready || !look || !view) return;
     const target = look === "body" ? null : view.document.querySelector(look);
     const top = target ? target.getBoundingClientRect().top + view.scrollY - 60 : 0;
+    if (look !== "body" && !target) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     view.scrollTo({ top: Math.max(0, top), behavior: calm ? "instant" : "smooth" });
-  }, [ready, look]);
+  }, [ready, look, stage, arrived]);
 
   const width = window.innerWidth < 720 ? window.innerWidth : LAPTOP;
   const scale = pane.width / width;
@@ -116,10 +113,10 @@ export function BuildPreview({ snap }: { snap: BuildSnapshot }) {
           <iframe
             ref={frameRef}
             tabIndex={-1}
-            // No scripts inside. Same origin, so this component can reach the page.
+            // No scripts inside, whatever is in it. Same origin, so this component can reach the page.
             sandbox="allow-same-origin"
             srcDoc={html}
-            onLoad={loaded}
+            onLoad={() => setLoaded(true)}
             style={{ width, height: pane.height / scale, transform: `scale(${scale})`, opacity: ready ? 1 : 0 }}
           />
         )}

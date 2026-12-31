@@ -59,10 +59,13 @@ describe("picking a style", () => {
   });
 });
 
-test("every style has a stylesheet, and the rendered pages load it", () => {
-  const layout = readFileSync("src/layouts/Rendered.astro", "utf8");
+test("every style has a stylesheet of its own", () => {
   for (const style of STYLE_IDS.filter((id) => id !== "quiet")) {
-    expect(layout).toContain(`../styles/built/${style}.css`);
     expect(readFileSync(`src/styles/built/${style}.css`, "utf8")).toContain(`html[data-style="${style}"]`);
   }
+});
+
+test("a rendered page is an empty shell: what a build makes does not come with it", () => {
+  const layout = readFileSync("src/layouts/Rendered.astro", "utf8");
+  expect([...layout.matchAll(/import "([^"]+\.css)"/g)].map((m) => m[1])).toEqual(["../styles/built/base.css", "../styles/built/gate.css"]);
 });
