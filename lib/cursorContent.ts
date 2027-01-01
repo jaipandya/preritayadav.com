@@ -69,11 +69,14 @@ export const lines = {
   },
   cards: { start: "what if these were the other way round", hate: "no", more: "no no no", done: "ok. it was right the first time" },
   chai: { note: "chai, back in 5", back: "ok. chai secured", done: "where was I" },
-  travel: {
-    start: "26 countries and I still draw mountains like this",
-    more: "we sold everything we owned and went",
-    end: "best design course I ever took",
-  },
+  /** The first once the mountains are drawn, the rest in this order after the sun and the road. */
+  travel: [
+    "29 countries and the sun still goes in the corner",
+    "not to scale. not to anything, really",
+    "I've seen real mountains, I promise",
+    "drawn from memory, sorry to the mountains",
+    "could be anywhere. that's the style",
+  ],
   stakeholder: {
     sticky: "Can the name be BIGGER? Can it pop more?",
     name: `${hero.name.replace(/\.$/, "")}!!!`,

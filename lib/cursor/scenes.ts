@@ -114,6 +114,7 @@ export const scenes: Act[] = [
     pages: ["home"],
     anchor: CTA,
     async perform(d) {
+      const [first, ...rest] = lines.travel;
       const { x, y } = freeSpot(d);
       const at = (points: number[][]) => points.map(([px, py]) => ({ x: x + px, y: y + py }));
       await d.draw([
@@ -121,11 +122,10 @@ export const scenes: Act[] = [
         at([[43, 25], [50, 30], [56, 25], [62, 29]]),
         at([[101, 14], [109, 20], [117, 14], [124, 19]]),
       ]);
-      await d.say(lines.travel.start);
+      await d.say(first);
       d.hush();
       await d.draw([circle(x + 196, y + 14, 11), at([[74, 96], [84, 84], [70, 76], [80, 69]]), at([[104, 96], [100, 84], [84, 76], [87, 69]])]);
-      await d.say(lines.travel.more);
-      await d.say(lines.travel.end);
+      for (const line of rest) await d.say(line);
       d.hush();
       await d.think(3000);
     },
