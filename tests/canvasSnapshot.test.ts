@@ -23,22 +23,25 @@ const records = [
 
 describe("saved canvas", () => {
   test("round trips records, page meta and camera", () => {
-    const saved = serializeCanvas(records, { boundKeys: ["k"] }, { x: 5, y: 6, z: 0.5 });
+    const saved = serializeCanvas(records, { boundKeys: ["k"] }, { x: 5, y: 6, z: 0.5 }, 838);
     expect(saved.format).toBe(SNAPSHOT_FORMAT);
     expect(saved.document.store[PAGE_RECORD_ID]).toMatchObject({ typeName: "page", meta: { boundKeys: ["k"] } });
     const loaded = parseCanvas(JSON.parse(JSON.stringify(saved)))!;
     expect(loaded.records).toEqual(records);
     expect(loaded.pageMeta).toEqual({ boundKeys: ["k"] });
     expect(loaded.camera).toEqual({ x: 5, y: 6, z: 0.5 });
+    expect(loaded.width).toBe(838);
   });
 
   test("broken records are skipped, a bad camera is dropped", () => {
-    const saved = serializeCanvas(records, {}, { x: 0, y: 0, z: 1 });
+    const saved = serializeCanvas(records, {}, { x: 0, y: 0, z: 1 }, 838);
     (saved.document.store as Record<string, unknown>)["shape:bad"] = { id: "shape:bad", typeName: "shape", type: "annotation" };
     saved.session = { camera: { x: 0, y: 0, z: 0 } };
     const loaded = parseCanvas(saved)!;
     expect(loaded.records.map((r) => r.id)).toEqual(["shape:a", "shape:b"]);
     expect(loaded.camera).toBeNull();
+    // Saved before the width was.
+    expect(loaded.width).toBeNull();
   });
 
   test("a canvas saved by the tldraw version, or anything else, is not loaded", () => {

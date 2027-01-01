@@ -505,7 +505,7 @@ export class Editor {
   }
 
   getSnapshot(): SavedCanvas {
-    return serializeCanvas(this.store.all() as any, this.pageMeta, this.engine.camera);
+    return serializeCanvas(this.store.all() as any, this.pageMeta, this.engine.camera, this.getViewportScreenBounds().width);
   }
 
   focus() {

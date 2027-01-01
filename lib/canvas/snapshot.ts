@@ -1,7 +1,7 @@
 /**
  * What a WIP canvas saves to localStorage, and how it is read back. No DOM or React here, so it is easy to test.
  *
- * Saved shape: `{ format, document: { store: { [id]: record } }, session: { camera } }`. The store holds the Quickdraw
+ * Saved shape: `{ format, document: { store: { [id]: record } }, session: { camera, width } }`. The store holds the Quickdraw
  * records (shapes, image assets) plus one `page` record whose `meta` keeps what the layout created (see
  * `lib/contentOverrides.ts`). `collectOverrides` reads this same envelope.
  *
@@ -18,7 +18,7 @@ type StoredRecord = { id: string; typeName: string; [key: string]: unknown };
 export type SavedCanvas = {
   format: typeof SNAPSHOT_FORMAT;
   document: { store: Record<string, StoredRecord> };
-  session?: { camera?: Camera };
+  session?: { camera?: Camera; width?: number };
 };
 
 export type LoadedCanvas = {
@@ -26,18 +26,21 @@ export type LoadedCanvas = {
   records: StoredRecord[];
   pageMeta: Record<string, unknown>;
   camera: Camera | null;
+  /** How wide the canvas was on screen when the camera was saved. Null if that was not saved yet. */
+  width: number | null;
 };
 
 export function serializeCanvas(
   records: Iterable<StoredRecord>,
   pageMeta: Record<string, unknown>,
-  camera: Camera
+  camera: Camera,
+  width: number
 ): SavedCanvas {
   const store: Record<string, StoredRecord> = {
     [PAGE_RECORD_ID]: { id: PAGE_RECORD_ID, typeName: "page", meta: pageMeta },
   };
   for (const record of records) store[record.id] = record;
-  return { format: SNAPSHOT_FORMAT, document: { store }, session: { camera: { ...camera } } };
+  return { format: SNAPSHOT_FORMAT, document: { store }, session: { camera: { ...camera }, width } };
 }
 
 function isCamera(value: unknown): value is Camera {
@@ -75,7 +78,8 @@ function readOwn(store: Record<string, unknown>, session: unknown): LoadedCanvas
     records.push(record as StoredRecord);
   }
   const camera = isObject(session) && isCamera(session.camera) ? session.camera : null;
-  return { records, pageMeta, camera };
+  const width = isObject(session) && typeof session.width === "number" ? session.width : null;
+  return { records, pageMeta, camera, width };
 }
 
 function isValidShape(record: Record<string, unknown>) {

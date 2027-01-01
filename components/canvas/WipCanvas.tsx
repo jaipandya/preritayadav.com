@@ -9,7 +9,7 @@ import { QuickdrawCanvas } from "./QuickdrawCanvas";
 import { canvasImageUrl } from "@/components/shapes/CanvasImageShapeUtil";
 import { getHref, isNavigable } from "@/lib/canvasMeta";
 import { BOUND_KEYS_META, ITEM_KEYS_META, boundKeysOf, itemKeysOf } from "@/lib/contentOverrides";
-import { CANVAS_W, centerCamera } from "@/lib/layoutHelpers";
+import { centerCamera, isPhoneWindow, keepCentered, openingZoom, restoreCamera } from "@/lib/layoutHelpers";
 import { attachCanvasSounds } from "@/lib/canvasSounds";
 import { desk } from "@/lib/foley";
 import { CursorLayer } from "@/components/cursor/CursorLayer";
@@ -43,12 +43,6 @@ function recordBoundKeys(editor: Editor) {
   editor.setPageMeta({ [BOUND_KEYS_META]: boundKeysOf(shapes), [ITEM_KEYS_META]: itemKeysOf(shapes) });
 }
 
-/** On mobile, zoom out so the canvas content fits better on the small screen, and a little more on the narrowest phones. */
-function applyMobileCamera(editor: Editor) {
-  if (window.innerWidth >= 768) return;
-  centerCamera(editor, { z: Math.min(0.5, editor.getViewportScreenBounds().width / CANVAS_W) });
-}
-
 export function WipCanvas({
   pageKey,
   onCreateLayout,
@@ -78,7 +72,7 @@ export function WipCanvas({
       });
       editor.clearHistory();
       editor.setCurrentTool("browse");
-      applyMobileCamera(editor);
+      centerCamera(editor, { z: openingZoom(editor) });
     });
   }, [reset, onCreateLayout]);
 
@@ -97,7 +91,10 @@ export function WipCanvas({
       // Browse is the default tool (the pen is already set to a thin stroke).
       editor.setCurrentTool("browse");
 
-      applyMobileCamera(editor);
+      // A phone always starts at the top, zoomed out. Elsewhere the page is where the visitor left it.
+      if (isPhoneWindow()) centerCamera(editor, { z: openingZoom(editor) });
+      else if (initial) restoreCamera(editor, initial.width);
+      cleanups.push(keepCentered(editor));
 
       // Cmd+0 / Ctrl+0 to reset zoom
       const handleKeyDown = (e: KeyboardEvent) => {
@@ -191,7 +188,7 @@ export function WipCanvas({
         cleanups.forEach((cleanup) => cleanup());
       };
     },
-    [needsInitialLayout, onCreateLayout, attach]
+    [needsInitialLayout, onCreateLayout, attach, initial]
   );
 
   if (loadingState.status === "loading" || !store) {
