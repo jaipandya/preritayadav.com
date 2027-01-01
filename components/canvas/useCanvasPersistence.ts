@@ -37,8 +37,8 @@ export function useCanvasPersistence(pageKey: string) {
     status: "loading",
   });
   const [needsInitialLayout, setNeedsInitialLayout] = useState(false);
-  /** Page meta and camera of the saved canvas, handed to the editor when it mounts. */
-  const [initial, setInitial] = useState<Pick<LoadedCanvas, "pageMeta" | "camera"> | null>(null);
+  /** Page meta, camera and width of the saved canvas, handed to the editor when it mounts. */
+  const [initial, setInitial] = useState<Pick<LoadedCanvas, "pageMeta" | "camera" | "width"> | null>(null);
   const cancelSaveRef = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export function useCanvasPersistence(pageKey: string) {
     if (loaded) {
       store.loadSnapshot({ document: { store: Object.fromEntries(loaded.records.map((r) => [r.id, r])) } } as never);
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setInitial({ pageMeta: loaded.pageMeta, camera: loaded.camera });
+      setInitial({ pageMeta: loaded.pageMeta, camera: loaded.camera, width: loaded.width });
     } else {
       setNeedsInitialLayout(true);
     }

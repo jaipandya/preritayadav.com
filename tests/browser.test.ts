@@ -402,7 +402,7 @@ describe.skipIf(!SITE)("in Chrome", () => {
       // The baseline of the first line of every paragraph and heading.
       const off = `[...document.querySelectorAll(".n-section :is(h2, h3, .n-text, .n-hand, .n-end p)")].map((el) => { const s = document.createElement("span"); s.style.cssText = "display:inline-block;width:0;height:0"; el.prepend(s); const y = s.getBoundingClientRect().bottom - document.querySelector(".n-page").getBoundingClientRect().top; s.remove(); return Math.abs(y - Math.round(y / 8) * 8); }).filter((d) => d > 0.6).length`;
       await until(`${off} === 0`);
-      expect(await evaluate("document.documentElement.scrollWidth - innerWidth")).toBe(0);
+      expect(await evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")).toBe(0);
     }
     await key("g");
     await until("document.querySelector('.n-grid')");

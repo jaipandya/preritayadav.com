@@ -7,12 +7,15 @@ const FOOTER_LINKS = [
   { href: "/contact", label: "Contact" },
 ];
 
+/** Room for the wobble of the line above the footer. */
+const LINE_H = 6;
+
 const noUpdates = () => () => {};
 
 export function Footer() {
   // The page is built once and can be read in a later year: start from the year it was built, then show the real one.
   const year = useSyncExternalStore(noUpdates, () => new Date().getFullYear(), () => __BUILD_YEAR__);
-  const linePath = wobblyLine("footer-hr", 4, 0, 520, 0, 1.5);
+  const linePath = wobblyLine("footer-hr", 0, LINE_H / 2, 520, LINE_H / 2, 1.5);
 
   const linkStyle: React.CSSProperties = {
     fontFamily: "'Loranthus', sans-serif",
@@ -27,19 +30,23 @@ export function Footer() {
     <footer
       style={{
         flexShrink: 0,
-        padding: "0 16px 10px",
+        position: "relative",
+        padding: "6px 16px 10px",
         pointerEvents: "auto",
         background: colors.paper,
       }}
     >
+      {/* The line hangs over the end of the canvas, with paper only below it, so the page runs right up to the line. */}
       <svg
         width="100%"
-        height={12}
-        viewBox="0 0 528 12"
+        height={LINE_H}
+        viewBox={`0 0 520 ${LINE_H}`}
         preserveAspectRatio="none"
-        style={{ display: "block", margin: "0 auto" }}
+        aria-hidden="true"
+        style={{ display: "block", position: "absolute", left: 0, bottom: "100%", marginBottom: -1, pointerEvents: "none" }}
       >
-        <path d={linePath} fill="none" stroke={colors.softLine} strokeWidth={1} transform="translate(4,6)" />
+        <path d={`${linePath} V${LINE_H} H0 Z`} fill={colors.paper} />
+        <path d={linePath} fill="none" stroke={colors.softLine} strokeWidth={1} vectorEffect="non-scaling-stroke" />
       </svg>
 
       <div

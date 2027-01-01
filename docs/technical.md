@@ -122,7 +122,7 @@ lib/
   createUiComponentsLayout.ts  ← Meta: UI components
 ```
 
-`lib/layoutHelpers.ts` exports the shared canvas width, padding, camera centering, and a `createBackButton` helper used by all layouts that include a "← Back home" button.
+`lib/layoutHelpers.ts` exports the shared canvas width, padding, camera centering (also when a saved page opens in another window size, and while the window is resized), and a `createBackButton` helper used by all layouts that include a "← Back home" button.
 
 **To change what appears on a page**, edit the relevant `create*Layout.ts` file. Shape coordinates are in canvas page space (origin top-left, x increases right, y increases down).
 

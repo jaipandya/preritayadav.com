@@ -47,8 +47,10 @@ Quickdraw cancels `touchstart` on the canvas, so browsers send no mouse or click
 `components/canvas/useCanvasPersistence.ts` saves `editor.getSnapshot()` under `prerita-wip-<pageKey>` half a second after any change:
 
 ```
-{ format: "quickdraw-1", document: { store: { "page:page": { typeName: "page", meta }, [id]: record } }, session: { camera } }
+{ format: "quickdraw-1", document: { store: { "page:page": { typeName: "page", meta }, [id]: record } }, session: { camera, width } }
 ```
+
+`width` is how wide the canvas was. The saved camera is only used in a canvas as wide; in any other the page goes back to the middle at the same height (`restoreCamera` in `lib/layoutHelpers.ts`). `keepCentered` does the same while the window is resized or a phone is turned.
 
 The page record's `meta` holds what the layout created (`boundKeys`, `itemKeys`), which Build needs. `collectOverrides` reads this envelope the same way it read tldraw's.
 
